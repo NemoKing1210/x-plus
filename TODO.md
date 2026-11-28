@@ -35,6 +35,19 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Stop the grown Shorts post from being cut off at the sides ~1h #shorts @NemoKing1210 2026-11-29
+  - [x] X clips the timeline inside a `relative overflow-hidden` wrapper as wide as the column; the card scales about its middle, so at 120 % a 734px card became 881px and lost ~66px per side
+  - [x] `measureClip()` collects, with the other layout reads, the clipping ancestors the card would cross (gap smaller than the overhang; scrollers skipped), `applyClip()` marks them `data-xp-shorts-unclip` and sizes `--xp-shorts-bleed`
+  - [x] `shorts.css` gives the marked wrappers `overflow: clip` plus `overflow-clip-margin`: the margin widens paint and hit-testing only, and `clip` makes no scroll container, so no horizontal scrollbar appears and X's tab slide stays clipped but for that bleed; the margin is only honoured with both axes `clip`
+  - [x] Wrappers that still fit the card are left alone, nothing is marked at 100 % or with the mode off, and marks / the variable are cleared in `clearMarks()`
+  - [x] Modern harness fixture gained X's clipping wrapper (`.feed-clip`, cards inset 8px); verified at 120 %: one mark, bleed 55px, the card paints and hits 40px outside the wrapper, `scrollWidth` unchanged against the mode off; legacy fixture unchanged (no wrapper, no marks)
+  - [x] Verified the same geometry on the live modern page (wrapper 750px, card 734 → 881, bleed 70px, hits outside the wrapper, no horizontal scrollbar); CSS test pins the rule; changelog, version 0.16.7, docs and READMEs updated
+- [x] Make the Shorts look settings affect the whole post card on the modern build ~1h #shorts @NemoKing1210 2026-11-29
+  - [x] `scale`, `blur`, `prevOpacity` and `nextOpacity` styled the `<article>`, but on X's 2026 design the rounded card is the cell's inner `div` and the article inside it is narrower, so the card stayed put and only its content grew / faded
+  - [x] New `dom.getPostSurface(article)` capability: the article on the legacy build, the cell's direct-child card on the modern one
+  - [x] The engine marks each unit cell's card with `data-xp-shorts-surface`; `styles/shorts.css` applies the effects to that mark and no longer to `article:not(article article)`
+  - [x] Quote embeds stay out by construction (the surface is the cell's own card, not a nested article); profile and CSS tests pin it; docs, changelog and version 0.16.6 updated
+  - [x] `npm run ci` green and root artifacts rebuilt; verified in the harness on both fixtures (`/legacy` and `/modern`): the card carries the scale / fade / blur, the article keeps `transform: none`, steps re-mark the new card, hidden non-post cells stay untouched, and the marks clear when the mode is off
 - [x] Turn the screenshot button into a capture menu ~6h #screenshot @NemoKing1210 2026-11-27
   - [x] The camera click now opens an anchored popover instead of capturing at once: copy image, preview in the photo gallery, save PNG, save JPEG (quality 0.92, transparent falls back to the theme colour), copy post text and copy post link
   - [x] Preview renders the post to a PNG and opens it in the full-screen gallery (`openGalleryView`), where the in-memory blob can be zoomed, saved or copied without re-fetching; the view is marked external so media settings scans do not close it

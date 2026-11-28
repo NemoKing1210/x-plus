@@ -85,7 +85,9 @@ Both fixtures run the built bundle: <http://localhost:5179/> (legacy) and
 (and `/home/*`) — the real home-timeline path — so the rules that only answer
 there, such as the feed tabs, can be exercised. A page whose build is not recognised yet is
 handled by the modern profile first (`XP-3001` warns), and the layer detects
-again after the next scan.
+again after the next scan. The modern fixture also mirrors X's `overflow: hidden`
+wrapper around the timeline (`.feed-clip`, cards inset by 8 px), which is what
+the Shorts clip-margin bleed has to cross.
 
 ### Where X knowledge lives
 
@@ -191,7 +193,10 @@ Post appearance uses
 cell's own `div` on the modern one, which is the block X rounds and colours
 (the article inside it is narrower). Because that block is also the card, post
 spacing pads the legacy wrapper but *moves* the modern surface with margins:
-padding on the surface would sit inside the card and read as none.
+padding on the surface would sit inside the card and read as none. The same
+split is exposed to JS as `dom.getPostSurface(article)`, so effects that grow
+or fade a whole post (Shorts' scale / blur / opacity) style the card rather
+than the narrower article.
 
 "Legacy only" is temporary: once the modern marker is known, add it as a
 `css` fragment to the modern profile and drop `generations` from the rule.

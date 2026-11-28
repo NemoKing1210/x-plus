@@ -153,6 +153,21 @@ const api = {
     return node?.closest?.('article') || null;
   },
 
+  /**
+   * The rounded, hoverable card around the post: the cell's direct child that
+   * holds the article. The article inside it is narrower (the card carries the
+   * padding), so effects that grow or fade a whole post target the card.
+   */
+  getPostSurface(article) {
+    if (!article) return null;
+    const cell = api.getPostCell(article);
+    if (!cell || cell === article) return article;
+    for (const child of cell.children) {
+      if (child.contains?.(article)) return child;
+    }
+    return article;
+  },
+
   getPostCell(article) {
     return (
       article?.closest?.('li[data-index]') ||

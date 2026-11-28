@@ -37,6 +37,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The “Show N posts” switch is hidden on the new design instead of staying on and doing nothing
 - “Scroll the feed tabs with the page” no longer dims and blurs the whole timeline on the new design until the next scroll: the un-stuck page header keeps its position for X’s frosted backdrop
 
+## [0.16.7] - 2026-11-29
+
+### Fixed
+
+- Shorts mode no longer cuts the grown post off at the sides: X clips the feed inside a wrapper as wide as the column, so at any scale over 100 % the card lost its edges. The wrappers the card would cross now get an `overflow-clip-margin` sized from the growth, which widens what is painted and hit-tested but not what is scrolled — no horizontal scrollbar appears and the rest of the timeline stays clipped. Below 100 % and with the mode off nothing is touched
+
+## [0.16.6] - 2026-11-29
+
+### Fixed
+
+- Shorts mode scales, blurs and fades the whole post card on the new X design instead of only the content inside it: the look settings now act on the block X rounds and colours, so the card grows together with its text and media, and the neighbour opacity no longer leaves an opaque card behind
+
 ## [0.16.5] - 2026-11-27
 
 ### Fixed
@@ -246,7 +258,9 @@ First release.
 - UI in 8 languages: English, Russian, Chinese, Spanish, Portuguese, German, French, Japanese
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
-[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.16.5...HEAD
+[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.16.6...HEAD
+[0.16.7]: https://github.com/NemoKing1210/x-plus/compare/v0.16.6...v0.16.7
+[0.16.6]: https://github.com/NemoKing1210/x-plus/compare/v0.16.5...v0.16.6
 [0.16.5]: https://github.com/NemoKing1210/x-plus/compare/v0.16.4...v0.16.5
 [0.16.4]: https://github.com/NemoKing1210/x-plus/compare/v0.16.3...v0.16.4
 [0.16.3]: https://github.com/NemoKing1210/x-plus/compare/v0.16.2...v0.16.3

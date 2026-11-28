@@ -320,6 +320,11 @@ const api = {
     return node?.closest?.(SEL.article) || null;
   },
 
+  /** The legacy article inside a timeline cell *is* the rounded card around the post. */
+  getPostSurface(article) {
+    return article || null;
+  },
+
   getPostCell(article) {
     return article?.closest?.(SEL.cell) || article || null;
   },

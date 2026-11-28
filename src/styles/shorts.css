@@ -1,15 +1,18 @@
 /* X Plus — Shorts mode: the current post grows, the others are blurred */
 
-/* Effects sit on the article: X moves the cell itself with transforms.
-   Only the top-level article: a quote embed nests its own <article>, and
-   matching it would scale the quote twice and inherit the outer origin.
+/* Effects sit on the post's surface — the card X rounds and colours, marked by
+   the engine through `dom.getPostSurface` (the article on the legacy build, the
+   cell's inner <div> on the modern one, where the article is narrower than the
+   card). Scaling or fading the article instead would grow the content inside a
+   card that stays put. The cell itself is never touched: X positions cells with
+   transforms.
 
    `filter` is deliberately not transitioned: while a blur animates, Chrome
    re-rasterises the whole post every frame, and with three posts moving that
    is the main source of stutter while stepping (measured in the harness: ~8
    dropped frames per 10 steps with the transition, ~2 without). The blur
    switches at once instead; transform and opacity carry the motion. */
-html[data-xp-shorts-on] [data-xp-shorts] article:not(article article) {
+html[data-xp-shorts-on] [data-xp-shorts-surface] {
   position: relative;
   transform-origin: center center;
   transition:
@@ -18,40 +21,53 @@ html[data-xp-shorts-on] [data-xp-shorts] article:not(article article) {
 }
 
 /* Own compositor layer for the three posts that are on screen (not for every post X keeps in the DOM). */
-html[data-xp-shorts-on] [data-xp-shorts='active'] article:not(article article),
-html[data-xp-shorts-on] [data-xp-shorts='prev'] article:not(article article),
-html[data-xp-shorts-on] [data-xp-shorts='next'] article:not(article article) {
+html[data-xp-shorts-on] [data-xp-shorts='active'] [data-xp-shorts-surface],
+html[data-xp-shorts-on] [data-xp-shorts='prev'] [data-xp-shorts-surface],
+html[data-xp-shorts-on] [data-xp-shorts='next'] [data-xp-shorts-surface] {
   will-change: transform, opacity;
 }
 
 /* Posts further away only fade: they never scale, so transform can snap. */
-html[data-xp-shorts-on] [data-xp-shorts='far'] article:not(article article) {
+html[data-xp-shorts-on] [data-xp-shorts='far'] [data-xp-shorts-surface] {
   transition: opacity var(--xp-shorts-time, 0.5s) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-html[data-xp-shorts-on] [data-xp-shorts='active'] article:not(article article) {
+html[data-xp-shorts-on] [data-xp-shorts='active'] [data-xp-shorts-surface] {
   z-index: 1;
   /* All posts of a thread share one origin (set by the engine), so the joins stay put. */
   transform-origin: 50% var(--xp-shorts-oy, 50%);
   transform: scale(var(--xp-shorts-scale, 1.05));
 }
 
-html[data-xp-shorts-on] [data-xp-shorts='prev'] article:not(article article),
-html[data-xp-shorts-on] [data-xp-shorts='next'] article:not(article article),
-html[data-xp-shorts-on] [data-xp-shorts='far'] article:not(article article) {
+html[data-xp-shorts-on] [data-xp-shorts='prev'] [data-xp-shorts-surface],
+html[data-xp-shorts-on] [data-xp-shorts='next'] [data-xp-shorts-surface],
+html[data-xp-shorts-on] [data-xp-shorts='far'] [data-xp-shorts-surface] {
   filter: blur(var(--xp-shorts-blur, 3px));
 }
 
-html[data-xp-shorts-on] [data-xp-shorts='prev'] article:not(article article) {
+html[data-xp-shorts-on] [data-xp-shorts='prev'] [data-xp-shorts-surface] {
   opacity: var(--xp-shorts-prev-opacity, 0.55);
 }
 
-html[data-xp-shorts-on] [data-xp-shorts='next'] article:not(article article) {
+html[data-xp-shorts-on] [data-xp-shorts='next'] [data-xp-shorts-surface] {
   opacity: var(--xp-shorts-next-opacity, 0.55);
 }
 
-html[data-xp-shorts-on] [data-xp-shorts='far'] article:not(article article) {
+html[data-xp-shorts-on] [data-xp-shorts='far'] [data-xp-shorts-surface] {
   opacity: var(--xp-shorts-far-opacity, 0.55);
+}
+
+/* X clips the feed inside wrappers as wide as the column, so the grown card —
+   which scales about its middle — would lose its edges. The engine marks the
+   wrappers the card would cross and sizes --xp-shorts-bleed from the overhang;
+   `overflow: clip` with a clip margin lets the card paint and take clicks
+   outside them. `clip` (unlike `hidden`) makes no scroll container and honours
+   the margin (which needs both axes to be `clip`), so no horizontal scrollbar
+   appears, and everything else in the wrapper — X's tab slide — stays clipped
+   but for that small bleed. */
+html[data-xp-shorts-on] [data-xp-shorts-unclip] {
+  overflow: clip !important;
+  overflow-clip-margin: var(--xp-shorts-bleed, 0px) !important;
 }
 
 /* Previous / next buttons beside the current post: one glass toolbar so the
@@ -364,7 +380,7 @@ html[data-xp-shorts-on] [data-xp-shorts='far'] article:not(article article) {
     animation: none;
   }
 
-  html[data-xp-shorts-on] [data-xp-shorts] article:not(article article) {
+  html[data-xp-shorts-on] [data-xp-shorts-surface] {
     transition-duration: 0.01s;
   }
 }

@@ -559,6 +559,22 @@ test('css marks the post surface X rounds and colours', () => {
   assert.equal(modern.css.postSurface, 'li[data-index] > div:has(article)');
 });
 
+test('getPostSurface returns the card, not the narrower article on the modern build', () => {
+  // The legacy article is the card itself.
+  const legacyArticle = {};
+  assert.equal(legacy.api.getPostSurface(legacyArticle), legacyArticle);
+
+  // The modern card is the cell's direct child that holds the article.
+  const article = {};
+  const card = { contains: (node) => node === article };
+  const cell = { children: [card] };
+  article.closest = (selector) => (selector === 'li[data-index]' ? cell : null);
+  assert.equal(modern.api.getPostSurface(article), card);
+
+  assert.equal(legacy.api.getPostSurface(null), null);
+  assert.equal(modern.api.getPostSurface(null), null);
+});
+
 test('modern getNavItem finds the account switcher below the nav', () => {
   const avatar = { getAttribute: (name) => (name === 'alt' ? '@jack' : null) };
   const button = {

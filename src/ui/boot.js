@@ -79,7 +79,7 @@ function isOnScreen(node) {
 /** Soft entrance for the posts that are on screen when the veil lifts. */
 function cascadePosts() {
   const root = document.documentElement;
-  // Shorts mode animates these same articles (scale / blur / opacity): skip it.
+  // Shorts mode animates the same posts (their surface: scale / blur / opacity): skip it.
   if (root.hasAttribute(SHORTS_ATTR)) return;
 
   const posts = dom

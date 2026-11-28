@@ -55,6 +55,7 @@ export const KINDS = Object.freeze({
   getFeedTabsBlock: 'element-single',
   getPostCell: 'element-single',
   getPostArticle: 'element-single',
+  getPostSurface: 'element-single',
   getNavTemplate: 'element-single',
 
   // element-list: the owner profile answers; no cross-profile union.

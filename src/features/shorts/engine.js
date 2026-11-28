@@ -1,6 +1,6 @@
 import { emit } from '../../core/bus.js';
 import { dom } from '../../core/compat/index.js';
-import { SHORTS_CELL_ATTR, SHORTS_FOCUS_ATTR, SHORTS_SETTLED_ATTR } from '../../core/constants.js';
+import { SHORTS_CELL_ATTR, SHORTS_FOCUS_ATTR, SHORTS_SETTLED_ATTR, SHORTS_SURFACE_ATTR, SHORTS_UNCLIP_ATTR } from '../../core/constants.js';
 import { isVerbose, logInfo } from '../../core/debug.js';
 import { getFeatureSettings, updateFeatureSettings } from '../../core/settings.js';
 import { isAutoPaused, runAutoplay, setAutoPaused, stopAutoplay } from './autoplay.js';
@@ -19,8 +19,10 @@ import { startVideos, stopVideos, syncVideos } from './videos.js';
  * are one "post" here: they are marked, scaled, centred and stepped over together.
  *
  * We never touch X's own layout: marks go on the timeline cells
- * (`data-xp-shorts`), the visual effect is applied to the article inside them
- * (X positions the cells themselves with transforms), and scrolling is a plain
+ * (`data-xp-shorts`), the visual effect is applied to each cell's post surface
+ * (the card X rounds and colours — the article on the legacy build, the cell's
+ * inner div on the modern one, where the article is narrower than the card; X
+ * positions the cells themselves with transforms), and scrolling is a plain
  * `window.scrollTo` driven by our own tween, so X's virtualization and infinite
  * scroll keep working.
  */
@@ -58,6 +60,8 @@ const REMEASURE_FRAMES = 4;
 const RECENTRE_AFTER_MS = 350;
 /** Moves smaller than this (px) are not worth a correction. */
 const RECENTRE_MIN = 6;
+/** Spare pixels on top of the growth when widening a clip wrapper (scale rounding). */
+const CLIP_PAD = 4;
 
 /** Duration multiplier of the transitions (scroll and grow / blur) per `speed` setting. */
 const SPEED = { slow: 1.7, normal: 1, fast: 0.55, instant: 0 };
@@ -103,6 +107,9 @@ let settleTarget = null;
 let settleTimer = 0;
 let settleFired = false;
 const linesCache = new WeakMap();
+/** Wrappers currently widened for the grown post, and the margin written for them. */
+let unclipNodes = [];
+let unclipBleed = '';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -282,6 +289,85 @@ function collect() {
   return units;
 }
 
+/** The card of a cell: cached while X keeps the node inside the same cell. */
+const surfaceCache = new WeakMap();
+
+/**
+ * The element that carries the scale / blur / fade of a cell's post: the card
+ * X rounds and colours (`dom.getPostSurface`), not the article inside it — on
+ * the modern build the article is narrower than the card, so scaling it would
+ * grow the content inside a card that stays put.
+ * @param {Element} cell
+ * @returns {Element | null}
+ */
+function surfaceOf(cell) {
+  const cached = surfaceCache.get(cell);
+  if (cached?.isConnected && cell.contains(cached)) return cached;
+  const article = cellPosts(dom.getArticles(cell))[0];
+  const surface = article ? dom.getPostSurface(article) : null;
+  if (surface) surfaceCache.set(cell, surface);
+  return surface;
+}
+
+/**
+ * Wrappers whose clipping would cut the grown current post (read-only: called
+ * with the other layout reads, before anything is written back).
+ *
+ * X clips the feed inside `overflow: hidden` wrappers as wide as the column, and
+ * the card scales about its middle, so half of the growth hangs outside them and
+ * is cut off at the sides. Each such wrapper gets an `overflow-clip-margin`
+ * (styles/shorts.css) at least as wide as the overhang: the margin widens what
+ * is painted and hit-tested, but not what is scrolled — `overflow: clip` makes
+ * no scroll container, so no horizontal scrollbar appears, and X's tab slide
+ * stays clipped except for that small bleed. Wrappers the card still fits
+ * inside are left alone, so the page frame is not touched for a typical scale.
+ * @param {Element | null} surface  the grown card
+ * @param {number} scale            1 = not grown
+ * @returns {{ nodes: Element[], bleed: number }}
+ */
+function measureClip(surface, scale) {
+  const result = { nodes: [], bleed: 0 };
+  if (!surface || !(scale > 1)) return result;
+  // Layout width: the box's own rect is already scaled (and the scale is being animated).
+  const half = surface.offsetWidth / 2;
+  if (!(half > 0)) return result;
+  const rect = surface.getBoundingClientRect();
+  const middle = (rect.left + rect.right) / 2;
+  const left = middle - half;
+  const right = middle + half;
+  const overhang = half * (scale - 1) + CLIP_PAD;
+  for (let node = surface.parentElement; node && node !== document.body; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    const x = style.overflowX;
+    const y = style.overflowY;
+    // A real scroller must keep scrolling: only wrappers that already clip are widened.
+    if (x === 'auto' || x === 'scroll' || y === 'auto' || y === 'scroll') continue;
+    if (x !== 'hidden' && x !== 'clip' && y !== 'hidden' && y !== 'clip') continue;
+    const box = node.getBoundingClientRect();
+    const gap = Math.min(left - box.left, box.right - right);
+    if (gap >= overhang) continue; // the grown card still fits inside this one
+    result.nodes.push(node);
+    result.bleed = Math.max(result.bleed, Math.ceil(overhang - gap));
+  }
+  return result;
+}
+
+/** Put the marks and the margin on the wrappers `measureClip` found (writes only). */
+function applyClip(measured) {
+  for (const node of unclipNodes) {
+    if (!measured.nodes.includes(node)) node.removeAttribute(SHORTS_UNCLIP_ATTR);
+  }
+  for (const node of measured.nodes) {
+    if (!node.hasAttribute(SHORTS_UNCLIP_ATTR)) node.setAttribute(SHORTS_UNCLIP_ATTR, '');
+  }
+  unclipNodes = measured.nodes;
+  const bleed = `${measured.bleed}px`;
+  if (bleed !== unclipBleed) {
+    unclipBleed = bleed;
+    document.documentElement.style.setProperty('--xp-shorts-bleed', bleed);
+  }
+}
+
 /** Distance from the middle of the screen; 0 while the post covers it. */
 function distanceToMiddle(rect) {
   const middle = window.innerHeight / 2;
@@ -373,6 +459,8 @@ function update(units = null) {
   const current = pickActive(list);
   const cfg = getFeatureSettings('shorts');
   const at = list.indexOf(current);
+  // Read before anything is written: the grown post may hang over a wrapper X clips.
+  const clip = measureClip(current ? surfaceOf(current.cell) : null, cfg.scale / 100);
 
   // Place the controls before writing cell attributes: `place()` reads layout,
   // and interleaving reads after writes forces a synchronous reflow.
@@ -392,12 +480,18 @@ function update(units = null) {
   else clearOverlayRecheck();
 
   const seen = new Set();
+  const surfaces = new Set();
   list.forEach((unit, index) => {
     const state = index === at ? 'active' : index === at - 1 ? 'prev' : index === at + 1 ? 'next' : 'far';
     // The current thread grows from its own middle, so the joins between its posts stay put.
     const origin = (unit.rect.top + unit.rect.bottom) / 2;
     unit.cells.forEach((cell, i) => {
       seen.add(cell);
+      const surface = surfaceOf(cell);
+      if (surface) {
+        surfaces.add(surface);
+        if (!surface.hasAttribute(SHORTS_SURFACE_ATTR)) surface.setAttribute(SHORTS_SURFACE_ATTR, '');
+      }
       if (cell.getAttribute(CELL_ATTR) !== state) cell.setAttribute(CELL_ATTR, state);
       if (state === 'active') {
         const offset = `${Math.round(origin - unit.tops[i])}px`;
@@ -409,6 +503,10 @@ function update(units = null) {
   for (const cell of document.querySelectorAll(`[${CELL_ATTR}]`)) {
     if (!seen.has(cell)) cell.removeAttribute(CELL_ATTR);
   }
+  for (const surface of document.querySelectorAll(`[${SHORTS_SURFACE_ATTR}]`)) {
+    if (!surfaces.has(surface)) surface.removeAttribute(SHORTS_SURFACE_ATTR);
+  }
+  applyClip(clip);
   syncVideos(!tween);
   trackSettled(current, cfg.translateOnlyCurrent);
 }
@@ -440,6 +538,15 @@ function clearMarks() {
     cell.removeAttribute(CELL_ATTR);
     cell.style.removeProperty('--xp-shorts-oy');
   }
+  for (const surface of document.querySelectorAll(`[${SHORTS_SURFACE_ATTR}]`)) {
+    surface.removeAttribute(SHORTS_SURFACE_ATTR);
+  }
+  for (const node of document.querySelectorAll(`[${SHORTS_UNCLIP_ATTR}]`)) {
+    node.removeAttribute(SHORTS_UNCLIP_ATTR);
+  }
+  unclipNodes = [];
+  unclipBleed = '';
+  document.documentElement.style.removeProperty('--xp-shorts-bleed');
 }
 
 /* ------------------------------------------------------------------ */

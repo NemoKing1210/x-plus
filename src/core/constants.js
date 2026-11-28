@@ -43,6 +43,10 @@ export const ROOT_ATTR = 'data-xp-root';
 export const SHORTS_CELL_ATTR = 'data-xp-shorts';
 export const SHORTS_SETTLED_ATTR = 'data-xp-shorts-settled';
 export const SHORTS_FOCUS_ATTR = 'data-xp-shorts-focus';
+/** The card element of a marked cell (`dom.getPostSurface`), which carries the scale / blur / fade. */
+export const SHORTS_SURFACE_ATTR = 'data-xp-shorts-surface';
+/** A wrapper X clips the feed with, widened while the current post is grown (`overflow-clip-margin`). */
+export const SHORTS_UNCLIP_ATTR = 'data-xp-shorts-unclip';
 /** Set on <html> with the detected X theme (light | dim | dark). */
 export const THEME_ATTR = 'data-xp-theme';
 
