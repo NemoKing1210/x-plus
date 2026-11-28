@@ -8,17 +8,14 @@
 }
 
 /* ── Scroll lock (modal overlays) ── */
-html.xp-scroll-lock,
-html.xp-scroll-lock body.xp-scroll-lock {
+/* Only the viewport's overflow is hidden, and only on <html>: the body keeps
+   its place in the flow. A fixed body collapsed the document height, and X's
+   virtualised timeline then threw its cells away and reloaded the feed when
+   the overlay closed; hiding the body's overflow on top of the root collapsed
+   it just the same. */
+html.xp-scroll-lock {
   overflow: hidden !important;
   overscroll-behavior: none;
-}
-
-body.xp-scroll-lock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  width: 100%;
 }
 
 /* ── Toasts (X elevated chrome) ── */

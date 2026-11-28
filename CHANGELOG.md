@@ -37,6 +37,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The “Show N posts” switch is hidden on the new design instead of staying on and doing nothing
 - “Scroll the feed tabs with the page” no longer dims and blurs the whole timeline on the new design until the next scroll: the un-stuck page header keeps its position for X’s frosted backdrop
 
+## [0.16.8] - 2026-11-29
+
+### Fixed
+
+- Closing the photo gallery or the settings panel no longer reloads the feed: the scroll lock used to fix the body in place, which collapsed the document height, so X's virtualised timeline threw its cells away and fetched the feed again. The lock now only hides the viewport's overflow, so the page keeps its height and scroll offset, and nothing behind the overlay reloads
+
 ## [0.16.7] - 2026-11-29
 
 ### Fixed
@@ -259,6 +265,7 @@ First release.
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
 [Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.16.6...HEAD
+[0.16.8]: https://github.com/NemoKing1210/x-plus/compare/v0.16.7...v0.16.8
 [0.16.7]: https://github.com/NemoKing1210/x-plus/compare/v0.16.6...v0.16.7
 [0.16.6]: https://github.com/NemoKing1210/x-plus/compare/v0.16.5...v0.16.6
 [0.16.5]: https://github.com/NemoKing1210/x-plus/compare/v0.16.4...v0.16.5

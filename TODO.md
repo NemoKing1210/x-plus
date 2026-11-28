@@ -35,6 +35,13 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Stop the feed from reloading when the gallery closes ~1h #media @NemoKing1210 2026-11-29
+  - [x] The modal scroll lock fixed the body (`position: fixed` + `top: -scrollY`), which collapsed the document from ~13 000px to one screen; X's virtualised timeline dropped its cells and refetched on unlock
+  - [x] The lock now only hides the viewport's overflow (`html`, not `body`): the document keeps its height and scroll offset, so nothing behind the overlay is reloaded — and hiding the body's overflow under the locked root collapsed it just the same
+  - [x] Verified live: with the old lock the document went 13 835 → 1 000px, 13 → 9 cells and new requests on close; with the CSS-only lock the height, the cells and the request count stay put through open → wheel → Esc, and X's own wheel scrolling leaves the page alone while our dialog is open
+  - [x] Unit tests pin the CSS (no body rule, no fixed positioning) and the counted lock (root class only, offset restored only if something moved it); harness: gallery opens, wheel zooms without scrolling the page, closing clears the class
+  - [x] Changelog, version 0.16.8 and README badges updated
+
 - [x] Stop the grown Shorts post from being cut off at the sides ~1h #shorts @NemoKing1210 2026-11-29
   - [x] X clips the timeline inside a `relative overflow-hidden` wrapper as wide as the column; the card scales about its middle, so at 120 % a 734px card became 881px and lost ~66px per side
   - [x] `measureClip()` collects, with the other layout reads, the clipping ancestors the card would cross (gap smaller than the overhang; scrollers skipped), `applyClip()` marks them `data-xp-shorts-unclip` and sizes `--xp-shorts-bleed`
