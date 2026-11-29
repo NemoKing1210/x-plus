@@ -2,7 +2,7 @@ import { dom } from '../../core/compat/index.js';
 import { UI_ATTR } from '../../core/constants.js';
 import { getQuoteCard, getTweetArticle } from './author.js';
 import { ATTR } from './config.js';
-import { buttonBelongsToScope } from './ownership.js';
+import { buttonBelongsToArticle } from './ownership.js';
 
 /**
  * Where the translate chrome lives inside X's tweet DOM:
@@ -69,15 +69,23 @@ export function getTranslateButton(postEl) {
 
   const scope = getQuoteCard(postEl) || getTweetArticle(postEl);
   if (!scope) return null;
-  // A post embedded in an X Article has its own button; never adopt it for the
-  // outer post that merely contains it.
+  // The button belongs to the article of *this* text root. A post embedded in an
+  // X Article has its own button (never adopt it for the outer post), and on the
+  // new design a quote card wraps an article of its own: comparing against the
+  // article around the scope instead rejected a quote's own button, so every
+  // scan mounted a fresh one and the quote header grew without end.
+  const owner = getTweetArticle(postEl);
   const candidates = scope.querySelectorAll(
     `.xp-header-action [${ATTR.button}], [${ATTR.button}][data-xp-header="1"]`,
   );
+  const matches = [];
   for (const btn of candidates) {
-    if (buttonBelongsToScope(btn, scope, dom.getPostArticle)) return btn;
+    if (buttonBelongsToArticle(btn, owner, dom.getPostArticle)) matches.push(btn);
   }
-  return null;
+  // Drop leftovers of an earlier pass (or of an older build of this script): a
+  // post has exactly one Translate control.
+  for (const extra of matches.slice(1)) (extra.closest?.('.xp-header-action') || extra).remove();
+  return matches[0] || null;
 }
 
 /* ------------------------------------------------------------------ */

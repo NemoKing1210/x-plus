@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.2] - 2026-11-29
+
+### Fixed
+
+- A quoted post keeps a single Translate button again instead of filling its header with copies: on the new X design the quote wraps an article of its own, so the button-ownership check rejected the quote’s own control on every scan and mounted another one; copies stacked by the previous version are removed on the next pass
+
 ## [0.17.1] - 2026-11-29
 
 ### Fixed
@@ -296,7 +302,8 @@ First release.
 - UI in 8 languages: English, Russian, Chinese, Spanish, Portuguese, German, French, Japanese
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
-[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.1...HEAD
+[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.2...HEAD
+[0.17.2]: https://github.com/NemoKing1210/x-plus/compare/v0.17.1...v0.17.2
 [0.17.1]: https://github.com/NemoKing1210/x-plus/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/NemoKing1210/x-plus/compare/v0.16.9...v0.17.0
 [0.16.9]: https://github.com/NemoKing1210/x-plus/compare/v0.16.8...v0.16.9

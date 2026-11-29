@@ -39,6 +39,13 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Stop a quoted post from growing a column of Translate buttons ~30m #translate @NemoKing1210 2026-11-29
+  - [x] Reported: in some posts a Translate button kept appearing until a vertical stack of copies filled the quote
+  - [x] Cause: on the new X design a quote frame wraps an `<article>` of its own; `getTranslateButton` compared each candidate with the article around the *scope* (the frame answers the outer post) instead of the article around the *text root* (the quoted one), so the quote’s own button failed the ownership check and `ensureButton` mounted a new one on every scan
+  - [x] `buttonBelongsToArticle` now takes the article of the text root, and `getTranslateButton` keeps the first match, removing any duplicates an earlier pass or version left in the same post
+  - [x] `test/translate-ownership.test.js` covers the new-design quote and the legacy case; harness `/modern` after 8 s shows exactly one button per text root (the quote previously had three), `/legacy` one per text root too
+  - [x] `npm run ci` green and the root artifacts rebuilt; ships as 0.17.2
+
 - [x] Keep the post's font in screenshots ~1h #screenshot @NemoKing1210 2026-11-29
   - [x] X keeps its Chirp `@font-face` rules in a cross-origin stylesheet (`abs.twimg.com`), so `modern-screenshot` could not read them, fell back to system fonts, re-broke every line at different positions and clipped or padded the capture under the fixed height
   - [x] New `screenshot/fonts.js` mirrors the unreadable stylesheets' `@font-face` blocks into one same-origin `<style data-xp-fonts>` before the render, resolving relative URLs; fetched once per page, bounded at 4 s and non-fatal
