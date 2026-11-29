@@ -39,6 +39,14 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Stop posts without a header row from growing a column of screenshot buttons ~45m #screenshot @NemoKing1210 2026-11-29
+  - [x] Reported: some posts (promoted, photo, thread) kept adding “Screenshot post” buttons until a full block of copies filled the space under the post
+  - [x] Cause: the fallback called `ensureToolbar(article)`, but that helper re-places its bar after a *text root*; it adopted Translate's in-post toolbar and moved it out, Translate rebuilt its own on the next scan, and the camera button then lived outside the article, so `ensureButton` mounted another one every scan
+  - [x] The fallback now anchors to `dom.getPostText(article)` (the article itself only when the post has no text), `findExistingButton` reuses the control mounted in the shared toolbar, and `removeDuplicates` drops stacked copies and the stray toolbars left after the post
+  - [x] The fallback control handles clicks from a capture listener on the toolbar: Translate's own capture handler stops the event before it reaches the button
+  - [x] `test/screenshot-lookup.test.js` plus the source checks cover the lookup; harness `/legacy` and `/modern` keep one camera button per post after repeated scans, including the cleanup and no-text cases
+  - [x] `npm run ci` green and the root artifacts rebuilt; ships as 0.17.3
+
 - [x] Stop a quoted post from growing a column of Translate buttons ~30m #translate @NemoKing1210 2026-11-29
   - [x] Reported: in some posts a Translate button kept appearing until a vertical stack of copies filled the quote
   - [x] Cause: on the new X design a quote frame wraps an `<article>` of its own; `getTranslateButton` compared each candidate with the article around the *scope* (the frame answers the outer post) instead of the article around the *text root* (the quoted one), so the quote’s own button failed the ownership check and `ensureButton` mounted a new one on every scan

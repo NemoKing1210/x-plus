@@ -52,8 +52,22 @@ function bodyOf(name) {
 
 test('a post without a header row still gets the button', () => {
   const body = bodyOf('placeButton');
-  assert.match(body, /ensureToolbar/, 'the button falls back to a toolbar under the post');
+  assert.match(body, /ensureToolbar\(anchor\)/, 'the fallback toolbar takes the post text root');
   assert.doesNotMatch(body, /if \(!slot\) return false;/);
+});
+
+test('the fallback hangs the toolbar off the post text root, like Translate', () => {
+  // `ensureToolbar` re-places the bar after the node it is given. Passing the
+  // article made it steal Translate's in-post toolbar; Translate then rebuilt
+  // its own and every scan stacked another camera button.
+  const body = bodyOf('fallbackAnchor');
+  assert.match(body, /dom\.getPostText\(article\)/);
+  assert.match(body, /\|\| article/, 'a post without text falls back to the article');
+});
+
+test('the scan reuses a control mounted in the fallback toolbar', () => {
+  const body = bodyOf('ensureButton');
+  assert.match(body, /findExistingButton\(article, anchor, getToolbar, selector\)/);
 });
 
 test('the scan refreshes a label that changed with the locale', () => {

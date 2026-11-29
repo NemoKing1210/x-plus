@@ -1,21 +1,56 @@
+import { UI_ATTR } from '../../core/constants.js';
 import { dom } from '../../core/compat/index.js';
 import { isLoading, setButtonLabel } from '../../ui/action-button.js';
 import { el, silencePointerEvents } from '../../utils/dom.js';
 import {
   ensureToolbar,
   findHeaderActionsSlot,
+  getToolbar,
   mountHeaderButton,
 } from '../translate/placement.js';
 import { ATTR, cfg, ss } from './config.js';
 import { copyPost } from './copy.js';
+import { findExistingButton } from './lookup.js';
 import { openCaptureMenu } from './menu.js';
 import { isOursOrNested } from './nesting.js';
 
 /**
  * The screenshot control: one camera button in every post's header actions
- * row, placed after Translate when that feature is on. Mounting is idempotent
- * and runs from the shared debounced scan, so X re-renders repair themselves.
+ * row, placed after Translate when that feature is on, with a toolbar under
+ * the text as the fallback. Mounting is idempotent and runs from the shared
+ * debounced scan, so X re-renders repair themselves.
  */
+
+/**
+ * The fallback toolbar hangs off the post's text root, exactly like Translate's
+ * (`ensureToolbar` is written for text roots). Passing the article made it
+ * adopt Translate's in-post toolbar, move it out of the post, and let Translate
+ * replace it — a fresh toolbar and camera button on every scan.
+ */
+function fallbackAnchor(article) {
+  return dom.getPostText(article) || article;
+}
+
+/**
+ * One control per post. Older builds stacked a camera button into a new
+ * fallback toolbar on every scan; drop those copies and the toolbars left
+ * behind after the post.
+ */
+function removeDuplicates(article, keep) {
+  const scopes = [article, keep.parentElement];
+  for (const scope of scopes) {
+    for (const extra of scope?.querySelectorAll?.(`[${ATTR.button}]`) || []) {
+      if (extra !== keep) extra.remove();
+    }
+  }
+  const parent = article.parentElement;
+  if (!parent) return;
+  for (const node of [...parent.children]) {
+    if (node === article || node.contains(keep)) continue;
+    if (!node.hasAttribute?.(UI_ATTR)) continue;
+    if (node.querySelector?.(`[${ATTR.button}]`)) node.remove();
+  }
+}
 
 function createButton() {
   const btn = el('button', 'xp-btn xp-btn--header xp-shot-btn');
@@ -23,6 +58,35 @@ function createButton() {
   btn.setAttribute(ATTR.button, '1');
   setButtonLabel(btn, ss('button'), { glyph: 'camera' });
   return btn;
+}
+
+/**
+ * Fallback toolbars are shared with Translate, whose own capture handler
+ * stops the click before it reaches any button inside the bar. A capture
+ * listener on the bar still runs (propagation only stops on the way down), so
+ * the fallback control is handled there; the map keeps its post current.
+ * @type {WeakMap<Element, Element>}
+ */
+const fallbackArticles = new WeakMap();
+const boundFallbackToolbars = new WeakSet();
+
+function bindFallbackToolbar(bar) {
+  if (boundFallbackToolbars.has(bar)) return;
+  boundFallbackToolbars.add(bar);
+  bar.addEventListener(
+    'click',
+    (event) => {
+      const btn = event.target.closest?.(`[${ATTR.button}]`);
+      const article = fallbackArticles.get(bar);
+      if (!btn || !article || !bar.contains(btn)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (isLoading(btn)) return;
+      if (cfg().menu) openCaptureMenu(article, btn);
+      else copyPost(article, btn);
+    },
+    true,
+  );
 }
 
 function bindButton(btn, article) {
@@ -42,18 +106,20 @@ function bindButton(btn, article) {
   );
 }
 
-function placeButton(article, btn) {
+function placeButton(article, anchor, btn) {
   const slot = findHeaderActionsSlot(article);
   if (!slot) {
     // No header actions row (yet): X's modern layout sometimes mounts it after
     // the post, and some post kinds have none at all. Keep the control usable
-    // under the post; a later scan moves it into the header once it appears.
+    // under the text; a later scan moves it into the header once it appears.
     btn.classList.remove('xp-btn--header');
     btn.removeAttribute('data-xp-header');
     const orphan = btn.closest('.xp-header-action');
-    const bar = ensureToolbar(article);
+    const bar = ensureToolbar(anchor);
     if (orphan) orphan.replaceWith(btn);
     if (btn.parentElement !== bar) bar.appendChild(btn);
+    fallbackArticles.set(bar, article);
+    bindFallbackToolbar(bar);
     return true;
   }
 
@@ -75,12 +141,14 @@ function placeButton(article, btn) {
 }
 
 function ensureButton(article) {
-  let btn = article.querySelector(`[${ATTR.button}]`);
-  if (!btn) btn = createButton();
+  const anchor = fallbackAnchor(article);
+  const selector = `[${ATTR.button}]`;
+  const btn = findExistingButton(article, anchor, getToolbar, selector) || createButton();
+  removeDuplicates(article, btn);
   // Rescans also run after a locale change: refresh the label, keeping a
   // capture that is still in flight in its loading state.
   setButtonLabel(btn, ss('button'), { glyph: 'camera', loading: isLoading(btn) });
-  if (!placeButton(article, btn)) return;
+  if (!placeButton(article, anchor, btn)) return;
   bindButton(btn, article);
 }
 

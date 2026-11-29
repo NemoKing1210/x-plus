@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.3] - 2026-11-29
+
+### Fixed
+
+- A post with no header actions row no longer sprouts an endless column of “Screenshot post” buttons: the fallback control hangs off the post's text root like Translate's, reuses the control already mounted in the shared toolbar, and drops the copies left behind after the post by earlier versions
+
 ## [0.17.2] - 2026-11-29
 
 ### Fixed
@@ -302,7 +308,8 @@ First release.
 - UI in 8 languages: English, Russian, Chinese, Spanish, Portuguese, German, French, Japanese
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
-[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.2...HEAD
+[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.3...HEAD
+[0.17.3]: https://github.com/NemoKing1210/x-plus/compare/v0.17.2...v0.17.3
 [0.17.2]: https://github.com/NemoKing1210/x-plus/compare/v0.17.1...v0.17.2
 [0.17.1]: https://github.com/NemoKing1210/x-plus/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/NemoKing1210/x-plus/compare/v0.16.9...v0.17.0
