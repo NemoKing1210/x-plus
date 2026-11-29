@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-11-29
+
+### Fixed
+
+- Post screenshots keep the post's real font again: X keeps its Chirp `@font-face` rules in a cross-origin stylesheet that the renderer cannot read, so the capture fell back to system fonts, re-broke every line at different positions and clipped or padded the image; the rules are now mirrored into the page so the capture embeds Chirp and matches what the post looks like
+- Post screenshots include the rounded card and its padding on the new X design instead of the narrower article inside it, so the text no longer touches the image edges
+
 ## [0.17.0] - 2026-11-29
 
 ### Added
@@ -289,7 +296,8 @@ First release.
 - UI in 8 languages: English, Russian, Chinese, Spanish, Portuguese, German, French, Japanese
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
-[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.1...HEAD
+[0.17.1]: https://github.com/NemoKing1210/x-plus/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/NemoKing1210/x-plus/compare/v0.16.9...v0.17.0
 [0.16.9]: https://github.com/NemoKing1210/x-plus/compare/v0.16.8...v0.16.9
 [0.16.8]: https://github.com/NemoKing1210/x-plus/compare/v0.16.7...v0.16.8

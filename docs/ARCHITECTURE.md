@@ -492,6 +492,8 @@ action-row switch.
 
 ```
 capturePost(article, overrides)               # modern-screenshot
+      → dom.getPostSurface(article)               # the rounded card, or the article
+      → ensureCaptureFonts()                      # fonts.js, see below
       → clone → computed styles / fonts / images embedded
       → [data-xp-ui] filtered out; poster-less <video> filtered
       → PNG or JPEG blob
@@ -507,8 +509,24 @@ format (`.png` / `.jpg`).
 
 `modern-screenshot` clones the article and renders it through an SVG
 `foreignObject`. X's CDNs send `access-control-allow-origin: *` and x.com's CSP
-allows `data:`/`blob:` images, so the library's own fetch embeds avatars,
-photos and the Chirp font; `fetchFn` is the escape hatch if that ever breaks.
+allows `data:`/`blob:` images, so the library's own fetch embeds avatars and
+photos; `fetchFn` is the escape hatch if that ever breaks. Fonts are different:
+the library reads `@font-face` rules from `document.styleSheets`, but X's CSS
+lives on `abs.twimg.com` cross-origin and the browser hides those rules
+(`SecurityError`), so the capture silently fell back to system fonts and
+re-broke every line under the fixed height. `fonts.js` closes that gap before
+the render: it collects the hrefs of unreadable stylesheets, fetches them (the
+same CDN CORS allows it), extracts the `@font-face` blocks, resolves their
+relative URLs and mirrors them into one same-origin `<style data-xp-fonts>`.
+The renderer then finds Chirp like any other same-origin rule and embeds it as
+a data URL. The mirror is added once per page and the fetch is bounded, cached
+and non-fatal: if it fails the capture still renders, just with system fonts.
+
+The rendered element is `dom.getPostSurface(article)`: on the modern design the
+rounded card around the article carries the padding (the article inside it is
+narrower), so rendering the article alone lost the padding and put the text on
+the image edges; on the legacy design the article is the card. The optional
+action-row trim is measured from the same surface.
 
 `capture.js` resolves the canvas background through `background.js`: `theme`
 (default) uses the first opaque page color from `<body>`/`<html>` or above the

@@ -3,6 +3,7 @@ import { dom } from '../../core/compat/index.js';
 import { THEME_ATTR, UI_ATTR } from '../../core/constants.js';
 import { Codes, fail } from '../../core/debug.js';
 import { ensureOpaque, resolveBackground, solidColor } from './background.js';
+import { ensureCaptureFonts } from './fonts.js';
 import {
   CAPTURE_TIMEOUT_MS,
   JPEG_QUALITY,
@@ -49,8 +50,8 @@ function findOwnActionRow(article) {
  * Height of everything above the action row. X renders that row last, so the
  * capture can be trimmed by its offset instead of leaving an empty gap.
  */
-function trimmedHeight(article, row) {
-  const box = article.getBoundingClientRect();
+function trimmedHeight(surface, row) {
+  const box = surface.getBoundingClientRect();
   const top = Math.ceil(row.getBoundingClientRect().top - box.top);
   return top > 0 && top < box.height ? top : 0;
 }
@@ -69,7 +70,12 @@ function shouldSkip(node, hiddenRow) {
 }
 
 /**
- * Render one post article to an image blob, as it appears on the page.
+ * Render one post to an image blob, as it appears on the page.
+ *
+ * The modern design paints the post on a rounded card and leaves the
+ * `<article>` inside it narrower (the card carries the padding), so the card
+ * is captured instead — otherwise the image has no padding and the text
+ * touches its edges. On the legacy design the article *is* the card.
  *
  * `overrides` lets the capture menu use a background / scale / action-row
  * choice for a single action without waiting for the settings round-trip.
@@ -80,8 +86,9 @@ function shouldSkip(node, hiddenRow) {
 export async function capturePost(article, overrides = {}) {
   const settings = { ...cfg(), ...overrides };
   const format = settings.format === 'jpeg' ? 'jpeg' : 'png';
+  const surface = dom.getPostSurface(article) || article;
   const hiddenRow = settings.actions ? null : findOwnActionRow(article);
-  const height = hiddenRow ? trimmedHeight(article, hiddenRow) : 0;
+  const height = hiddenRow ? trimmedHeight(surface, hiddenRow) : 0;
   const theme = pageTheme();
   const resolved = resolveBackground(
     settings.background,
@@ -115,7 +122,12 @@ export async function capturePost(article, overrides = {}) {
     );
   });
   try {
-    return await Promise.race([domToBlob(article, options), deadline]);
+    // Make X's webfonts part of the render, or the clone re-flows every line
+    // under the fixed height and the post no longer looks like the page.
+    return await Promise.race([
+      ensureCaptureFonts().then(() => domToBlob(surface, options)),
+      deadline,
+    ]);
   } catch (error) {
     throw fail(
       Codes.SCREENSHOT_FAILED,

@@ -39,6 +39,14 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Keep the post's font in screenshots ~1h #screenshot @NemoKing1210 2026-11-29
+  - [x] X keeps its Chirp `@font-face` rules in a cross-origin stylesheet (`abs.twimg.com`), so `modern-screenshot` could not read them, fell back to system fonts, re-broke every line at different positions and clipped or padded the capture under the fixed height
+  - [x] New `screenshot/fonts.js` mirrors the unreadable stylesheets' `@font-face` blocks into one same-origin `<style data-xp-fonts>` before the render, resolving relative URLs; fetched once per page, bounded at 4 s and non-fatal
+  - [x] `capturePost` awaits it inside the existing capture deadline; `test/screenshot-fonts.test.js` covers rule parsing, URL resolution, sheet selection, dedupe and the injected style
+  - [x] Reproduced on a standalone page with the real cross-origin Chirp stylesheet: before the mirror the capture wrapped differently from the page, after it matched line for line
+  - [x] Reproduced on a live x.com post: the modern article sits inside a padded 16px card (`dom.getPostSurface`), so the capture had no padding and the text touched the edges; `capturePost` now renders the surface (the article is still the legacy card) and trims the action row relative to it
+  - [x] ARCHITECTURE and CHANGELOG `[0.17.1]` updated; `npm run ci` green and the root artifacts rebuilt
+
 - [x] Full performance and reliability audit ~4h #perf @NemoKing1210 2026-11-29
   - [x] Scanner: bounded debounce (`SCAN_MAX_WAIT_MS` 1 s), removals of our chrome and additions inside enhanced posts are relevant, per-scan epochs let the compat resolver share page answers and negative element lookups
   - [x] Photo viewer input only queries the page while the viewer is open; Shorts caches the chrome nodes, collects the timeline once per step, ignores input inside our own UI and skips the idle autoplay stop
