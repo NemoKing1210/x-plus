@@ -21,12 +21,13 @@
 
 使用已构建的用户脚本在已登录的真实 x.com 上截取。
 
-![X Plus 设置面板，包含“通用”“翻译”“截图”“媒体”“Shorts”“界面”“过滤”“缓存”“备份”“更新”和“关于”标签页](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
+![X Plus 设置面板，包含“通用”“翻译”“截图”“媒体”“Shorts”“外观”“界面”“过滤”“缓存”“备份”“更新”和“关于”标签页](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
 | ![俄语帖子原位翻译，带“显示原文”和相机按钮](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/translation.png)<br>**翻译** — 原位显示，带*显示原文*、相机按钮和图片 | ![Shorts 模式：当前帖子居中，相邻帖子模糊](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/shorts.png)<br>**Shorts** — 一次一条帖子，箭头按钮，相邻帖子模糊 |
 | ![下载选择器列出 1080p、720p、360p 和 270p 及码率](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/media-download.png)<br>**媒体下载** — 每个清晰度及码率，或最佳 / 限制分辨率 / 最小 | ![“过滤”标签页中的规则和条件](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/filtering.png)<br>**过滤** — 规则构建器，可按作者、文本、语言、媒体和标记设置条件 |
+| ![“外观”标签页：紫色强调色、着色背景，并将配色应用到 X](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/appearance.png)<br>**外观** — 主题、强调色预设、背景、字体和效果，用于 X Plus，也可选择应用到 X 本身 | |
 
 此外：X 文章逐段翻译、将帖子复制为 PNG、快速照片画廊，以及悬停即可预览任意清理规则。
 

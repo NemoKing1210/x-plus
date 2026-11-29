@@ -23,12 +23,13 @@ layout a página está usando e se adapta sozinho.
 
 Feitas com o userscript compilado em uma sessão real do x.com com login.
 
-![Painel de configurações do X Plus com as abas Geral, Tradução, Captura, Mídia, Shorts, Interface, Filtragem, Cache, Backup, Novidades e Sobre](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
+![Painel de configurações do X Plus com as abas Geral, Tradução, Captura, Mídia, Shorts, Aparência, Interface, Filtragem, Cache, Backup, Novidades e Sobre](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
 | ![Publicação em russo traduzida no lugar, com Mostrar original e o botão de câmera](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/translation.png)<br>**Tradução** — no lugar, com *Mostrar original*, o botão de câmera e a imagem | ![Modo Shorts com a publicação atual centralizada e as vizinhas desfocadas](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/shorts.png)<br>**Shorts** — uma publicação por vez, botões de seta, vizinhas desfocadas |
 | ![Seletor de download com 1080p, 720p, 360p e 270p e suas taxas de bits](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/media-download.png)<br>**Download de mídia** — cada versão com sua taxa de bits, ou a melhor / um limite de resolução / a menor | ![Aba Filtragem com regras e condições](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/filtering.png)<br>**Filtragem** — um construtor de regras com condições de autor, texto, idioma, mídia e sinalizadores |
+| ![A aba Aparência com um destaque violeta, fundo tingido e as cores aplicadas ao X](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/appearance.png)<br>**Aparência** — temas, predefinições de destaque, fundos, fontes e efeitos, para o X Plus e, opcionalmente, para o X | |
 
 Também: artigos do X traduzidos parágrafo a parágrafo, uma publicação copiada
 para a área de transferência como PNG, galeria rápida de fotos e prévia de cada

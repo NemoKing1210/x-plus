@@ -185,11 +185,11 @@ Release steps:
 
 ## README screenshots
 
-`docs/screenshots/` holds five PNGs referenced by every README:
+`docs/screenshots/` holds six PNGs referenced by every README:
 `settings-panel.png`, `translation.png`, `shorts.png`, `media-download.png`,
-`filtering.png`. Refresh exactly these files:
+`filtering.png`, `appearance.png`. Refresh exactly these files:
 
-- **Same files, same framing, no gallery.** Replace the five images, keep their
+- **Same files, same framing, no gallery.** Replace the six images, keep their
   names and approximate composition. Do not invent new shots. If a frame stays
   flaky after two or three attempts, simplify the composition rather than
   iterating for an hour.

@@ -23,12 +23,13 @@
 
 Снято со встроенного скрипта в реальной сессии x.com с выполненным входом.
 
-![Панель настроек X Plus с вкладками «Общие», «Перевод», «Скриншот», «Медиа», «Shorts», «Интерфейс», «Фильтрация», «Кэш», «Резервная копия», «Обновления» и «О скрипте»](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
+![Панель настроек X Plus с вкладками «Общие», «Перевод», «Скриншот», «Медиа», «Shorts», «Оформление», «Интерфейс», «Фильтрация», «Кэш», «Резервная копия», «Обновления» и «О скрипте»](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
 | ![Русский пост, переведённый на месте, с «Показать оригинал» и кнопкой камеры](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/translation.png)<br>**Перевод** — на месте, с *«Показать оригинал»*, кнопкой камеры и изображением | ![Режим Shorts: текущий пост по центру, соседние размыты](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/shorts.png)<br>**Shorts** — по одному посту, кнопки-стрелки, размытые соседние посты |
 | ![Выбор качества скачивания: 1080p, 720p, 360p и 270p с битрейтом](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/media-download.png)<br>**Скачивание медиа** — все варианты с битрейтом, либо лучший / с ограничением разрешения / самый лёгкий | ![Вкладка «Фильтрация» с правилами и условиями](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/filtering.png)<br>**Фильтрация** — конструктор правил с условиями по автору, тексту, языку, медиа и признакам |
+| ![Вкладка «Оформление» с фиолетовым акцентом, тонированным фоном и цветами, применёнными к X](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/appearance.png)<br>**Оформление** — темы, пресеты акцента, фоны, шрифты и эффекты — для X Plus и, по желанию, для самого X | |
 
 Ещё: перевод статей X по абзацам, копирование поста в PNG, быстрая галерея
 фото и предпросмотр любого правила очистки при наведении.

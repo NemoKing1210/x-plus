@@ -23,12 +23,13 @@ detecta qué maquetación usa la página y se adapta solo.
 
 Realizadas con el userscript compilado en una sesión real de x.com con sesión iniciada.
 
-![Panel de ajustes de X Plus con las pestañas General, Traducción, Captura, Medios, Shorts, Interfaz, Filtrado, Caché, Copia de seguridad, Novedades y Acerca de](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
+![Panel de ajustes de X Plus con las pestañas General, Traducción, Captura, Medios, Shorts, Apariencia, Interfaz, Filtrado, Caché, Copia de seguridad, Novedades y Acerca de](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
 | ![Publicación en ruso traducida en el sitio, con Mostrar original y el botón de cámara](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/translation.png)<br>**Traducción** — en el sitio, con *Mostrar original*, el botón de cámara y la imagen | ![Modo Shorts con la publicación actual centrada y las vecinas desenfocadas](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/shorts.png)<br>**Shorts** — una publicación a la vez, botones de flecha, vecinas desenfocadas |
 | ![Selector de descarga con 1080p, 720p, 360p y 270p y sus bitrates](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/media-download.png)<br>**Descarga de medios** — cada versión con su bitrate, o la mejor / un límite de resolución / la más ligera | ![Pestaña Filtrado con reglas y condiciones](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/filtering.png)<br>**Filtrado** — un constructor de reglas con condiciones sobre autor, texto, idioma, medios y marcas |
+| ![La pestaña Apariencia con un acento violeta, un fondo tintado y los colores aplicados a X](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/appearance.png)<br>**Apariencia** — temas, preajustes de acento, fondos, fuentes y efectos, para X Plus y opcionalmente para X | |
 
 Además: artículos de X traducidos párrafo a párrafo, publicaciones copiadas al
 portapapeles como PNG, galería rápida de fotos y vista previa de cada regla de
