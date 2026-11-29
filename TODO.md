@@ -42,6 +42,7 @@ you are about to work on here.
   - [x] Resizable from the left edge by drag or arrow keys (Home / End); the width is persisted in `xp_settings_dock_v1`, kept through window resizes and never lets the panel touch the content
   - [x] `<div role="complementary">` instead of `<aside>`, navigation buttons with `aria-current` instead of `role="tab"`: X's own sidebar and feed-tab CSS no longer repaint the panel
   - [x] Escape closes only when no visible X dialog or menu is open (`isVisible()`); `/` and Ctrl / Cmd + K focus the search, which now sits in the panel header between the title and the close button (results replace the tab content)
+  - [x] The tab rail marks the active tab with a soft accent pill that slides between tabs (`moveInk()` follows `offsetTop`/`offsetHeight`, so it works in the compact rail too); no bold on selection, a small icon pop and a fade-and-rise on the tab content
   - [x] `test/settings-dock.test.js` pins the clamp, the page minimum and the dock CSS; `npm run ci` green; harness checked at 1920, 1440 and 1024 in the dark, dim and light themes
   - [x] New English screenshot, ARCHITECTURE and all eight READMEs updated, changelog entry under Unreleased
 

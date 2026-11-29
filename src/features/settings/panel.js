@@ -58,8 +58,8 @@ const TAB_ICONS = {
 };
 
 /** @type {null | { root: HTMLElement, panel: HTMLElement, strip: HTMLElement,
- *   body: HTMLElement, tabTitle: HTMLElement, tabBadge: HTMLElement,
- *   status: HTMLElement, resizer: HTMLElement,
+ *   ink: HTMLElement, body: HTMLElement, tabTitle: HTMLElement,
+ *   tabBadge: HTMLElement, status: HTMLElement, resizer: HTMLElement,
  *   draft: object, baseline: object, tabs: object[], active: string,
  *   rendered: Map<string, { panel: HTMLElement, view: ReturnType<typeof renderTab> }>,
  *   search: object, width: number, wanted: number, compact: boolean,
@@ -108,6 +108,7 @@ function syncDockMode() {
   state.root.classList.toggle('is-compact', compact);
   document.documentElement.classList.add('xp-settings-docked');
   setVar('--xp-settings-dock', `${state.width + DOCK_GAP}px`);
+  moveInk();
 }
 
 function applyWidth(width, { persist = false } = {}) {
@@ -180,6 +181,19 @@ function ensurePanel(tab) {
   return entry;
 }
 
+/**
+ * Park the sliding pill on the active tab. `offsetTop`/`offsetHeight` are read
+ * from the rail, so the pill follows the tabs through label wrapping, the
+ * compact rail and the rail's own scrolling.
+ */
+function moveInk() {
+  if (!state?.ink) return;
+  const active = state.strip.querySelector('.xp-settings__tab.is-active');
+  if (!active) return;
+  state.ink.style.height = `${active.offsetHeight}px`;
+  state.ink.style.transform = `translateY(${active.offsetTop}px)`;
+}
+
 function activateTab(tabId) {
   const tab = state.tabs.find((candidate) => candidate.id === tabId);
   if (!tab) return;
@@ -198,6 +212,7 @@ function activateTab(tabId) {
     entry.panel.classList.toggle('is-active', on);
     entry.panel.hidden = !on;
   }
+  moveInk();
   state.body.scrollTop = 0;
   updateHeader();
   state.strip
@@ -609,6 +624,12 @@ function buildPanel(tabs, active) {
   const strip = el('div', 'xp-settings__tabs');
   strip.setAttribute('role', 'navigation');
   strip.setAttribute('aria-label', SCRIPT_NAME);
+  // The pill glides between tabs; it starts without a transition so opening the
+  // panel does not fly it in from the top of the rail.
+  const ink = el('div', 'xp-settings__tab-ink');
+  ink.setAttribute('aria-hidden', 'true');
+  ink.style.transition = 'none';
+  strip.appendChild(ink);
   for (const tab of tabs) strip.appendChild(tabButton(tab, tab.id === active));
 
   const content = el('div', 'xp-settings__content');
@@ -684,7 +705,7 @@ function buildPanel(tabs, active) {
     buttons[next].focus();
   });
 
-  return { root, panel, strip, body, tabTitle, tabBadge, status, resizer, search: searchUi.search };
+  return { root, panel, strip, ink, body, tabTitle, tabBadge, status, resizer, search: searchUi.search };
 }
 
 function onViewportResize() {
@@ -739,6 +760,8 @@ export function openSettings(tabId) {
     state.root.classList.add('is-open');
     // Start the page shift on the same frame the rail slides in.
     setVar('--xp-settings-dock', `${state.width + DOCK_GAP}px`);
+    // The pill is in place; from now on it animates between tabs.
+    state.ink.style.transition = '';
   });
   state.panel.focus({ preventScroll: true });
 }

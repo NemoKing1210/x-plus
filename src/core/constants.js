@@ -12,8 +12,6 @@ export const AUTHOR_NAME = 'NemoKing';
 export const AUTHOR_HANDLE = 'NemoKing1210';
 export const AUTHOR_EMAIL = 'nemoking1210@gmail.com';
 export const AUTHOR_URL = 'https://github.com/NemoKing1210';
-export const AUTHOR_AVATAR_URL =
-  'https://avatars.githubusercontent.com/u/58397369?v=4';
 
 /* ------------------------------------------------------------------ */
 /* Storage                                                             */

@@ -187,6 +187,7 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
 
 /* Vertical tab rail */
 .xp-settings__tabs {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex: 0 0 148px;
@@ -199,6 +200,24 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   border-right: 1px solid var(--xp-border);
   background: var(--xp-elevated);
   scrollbar-width: thin;
+}
+
+/* The pill that glides to the active tab; JS moves it with translateY. */
+.xp-settings__tab-ink {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 0;
+  border-radius: 10px;
+  background: var(--xp-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--xp-accent-ring);
+  pointer-events: none;
+  z-index: 0;
+  transform: translateY(0);
+  transition:
+    transform 0.34s var(--xp-ease-out),
+    height 0.24s var(--xp-ease-out);
 }
 
 .xp-settings__tab {
@@ -245,31 +264,36 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   overflow-wrap: break-word;
 }
 
-.xp-settings__tab:hover {
+.xp-settings__tab:hover:not(.is-active) {
   color: var(--xp-fg);
   background: var(--xp-hover);
 }
 
+/* The ink pill is the selection marker: the label keeps its weight, so the
+   text never jumps when the active tab changes. */
 .xp-settings__tab.is-active {
   color: var(--xp-fg);
-  background: var(--xp-hover);
-  font-weight: 700;
-}
-
-.xp-settings__tab.is-active::before {
-  content: '';
-  position: absolute;
-  top: 9px;
-  bottom: 9px;
-  left: -8px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--xp-accent);
 }
 
 .xp-settings__tab.is-active .xp-settings__tab-icon {
   color: var(--xp-accent);
   opacity: 1;
+}
+
+.xp-settings__tab.is-active .xp-settings__tab-icon svg {
+  animation: xp-tab-icon-pop 0.34s var(--xp-ease-out);
+}
+
+@keyframes xp-tab-icon-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .xp-settings__tab:focus-visible {
@@ -288,8 +312,9 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   padding: 10px 0;
 }
 
-.xp-settings-dock.is-compact .xp-settings__tab.is-active::before {
-  left: -6px;
+.xp-settings-dock.is-compact .xp-settings__tab-ink {
+  left: 6px;
+  right: 6px;
 }
 
 .xp-settings-dock.is-compact .xp-settings__tab-label {
@@ -364,7 +389,7 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   display: flex;
   flex-direction: column;
   gap: 0;
-  animation: xp-settings-panel-in 0.18s ease;
+  animation: xp-settings-panel-in 0.24s var(--xp-ease-out);
 }
 
 .xp-settings__panel[hidden] {
@@ -374,9 +399,11 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
 @keyframes xp-settings-panel-in {
   from {
     opacity: 0;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
+    transform: none;
   }
 }
 
@@ -796,8 +823,14 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   }
 
   .xp-settings,
+  .xp-settings__tab-ink,
   html.xp-settings-docked body {
     transition: none;
+  }
+
+  .xp-settings__panel,
+  .xp-settings__tab.is-active .xp-settings__tab-icon svg {
+    animation: none;
   }
 }
 
@@ -966,15 +999,6 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   border-top: 1px solid var(--xp-border);
   border-bottom: 1px solid var(--xp-border);
   background: transparent;
-}
-
-.xp-about__avatar {
-  flex: 0 0 auto;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--xp-elevated);
 }
 
 .xp-about__meta {

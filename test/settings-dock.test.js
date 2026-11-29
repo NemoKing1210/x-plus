@@ -107,3 +107,10 @@ test('the search field lives in the panel header', () => {
   assert.doesNotMatch(body, /padding:/, 'the header owns the spacing');
   assert.match(css, /\.xp-settings\.is-searching \.xp-settings__content-head\s*\{\s*display:\s*none/);
 });
+
+test('the active tab is marked by the sliding pill, not by bold text', () => {
+  assert.doesNotMatch(ruleBody('.xp-settings__tab.is-active {'), /font-weight/);
+  assert.match(ruleBody('.xp-settings__tab-ink {'), /transition:/);
+  assert.match(panelSource, /strip\.appendChild\(ink\)/);
+  assert.match(panelSource, /function moveInk\(\)/);
+});

@@ -10,12 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Settings open as a docked panel on the right that pushes the page aside instead of covering it: every switch, rule and slider is applied to the live timeline at once and the footer marks it “Previewing — not saved”, **Save** keeps the changes and **Cancel** puts the previous settings back; the panel is resizable (drag or arrow keys), remembers its width, keeps a free gap to the content and drops the tab labels when it has to narrow; the settings search moved into the panel header
+- The settings tab rail marks the active tab with a soft accent pill that slides between tabs (the label keeps its weight, so the text no longer jumps), the tab icon gives a small pop and the tab content fades in with a short rise
 - Screenshot capture menu: the camera button now opens a popover to copy the post as an image, preview it in the photo gallery, save it as PNG or JPEG, copy its text or link, and change the background, scale and action row on the spot; a “Screenshot settings…” shortcut opens the full tab
 - A “Profile hover card” clean-up switch hides the mini profile card X opens when a name or avatar is hovered
 - Works with the new X design, with backward compatibility for the previous one: every feature detects which build of the site is running and adapts, so translation, media, screenshots, Shorts, filtering, clean-up and the settings entry keep working through the roll-out
 
 ### Changed
 
+- About: the author’s avatar is gone; the name, handle, email and repository link stay
 - Screenshot: the camera button opens the capture menu by default; the new “Open the capture menu on click” switch restores one-click copying
 - Shorts: the previous / next / auto-scroll controls are one glass toolbar with equal hit targets and roomier spacing, the auto-scroll ring fits inside it, and the tooltips show the hotkeys; the ring disappears while the countdown is paused or off, and a key press flashes the matching button in place
 

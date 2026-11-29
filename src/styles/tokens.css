@@ -3,6 +3,8 @@
 html[data-xp-theme='light'] {
   --xp-accent: #1d9bf0;
   --xp-accent-hover: #1a8cd8;
+  --xp-accent-soft: rgba(29, 155, 240, 0.1);
+  --xp-accent-ring: rgba(29, 155, 240, 0.22);
   --xp-danger: #f4212e;
   --xp-danger-bg: rgba(244, 33, 46, 0.1);
   --xp-danger-border: rgba(244, 33, 46, 0.4);
@@ -30,6 +32,8 @@ html[data-xp-theme='light'] {
 html[data-xp-theme='dim'] {
   --xp-accent: #1d9bf0;
   --xp-accent-hover: #1a8cd8;
+  --xp-accent-soft: rgba(29, 155, 240, 0.16);
+  --xp-accent-ring: rgba(29, 155, 240, 0.3);
   --xp-danger: #f4212e;
   --xp-danger-bg: rgba(244, 33, 46, 0.12);
   --xp-danger-border: rgba(244, 33, 46, 0.45);
@@ -58,6 +62,8 @@ html[data-xp-theme='dark'],
 html:not([data-xp-theme]) {
   --xp-accent: #1d9bf0;
   --xp-accent-hover: #1a8cd8;
+  --xp-accent-soft: rgba(29, 155, 240, 0.16);
+  --xp-accent-ring: rgba(29, 155, 240, 0.3);
   --xp-danger: #f4212e;
   --xp-danger-bg: rgba(244, 33, 46, 0.12);
   --xp-danger-border: rgba(244, 33, 46, 0.45);
