@@ -72,10 +72,11 @@ node -e "console.log(Buffer.from(JSON.stringify({appearance:{theme:'light',accen
 ## Screenshots
 
 README screenshots live in `docs/screenshots/`. They are captures of the
-**built** bundle in the local harness (mock posts); refresh the matching image
-when a change alters the injected UI, and keep the filenames referenced by
-`README.md` the same in every localized README. Reference them with absolute
-`raw.githubusercontent.com` URLs so they also render on Greasy Fork / ScriptCat.
+**built** bundle in a real, signed-in x.com session with the English interface;
+refresh the matching image when a change alters the injected UI, and keep the
+filenames referenced by `README.md` the same in every localized README.
+Reference them with absolute `raw.githubusercontent.com` URLs so they also
+render on Greasy Fork / ScriptCat.
 
 ## DOM generations
 

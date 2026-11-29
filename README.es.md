@@ -4,7 +4,7 @@
 [![CI](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![Versión](https://img.shields.io/badge/version-0.17.1-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/version-0.17.2-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 [English](https://github.com/NemoKing1210/x-plus/blob/main/README.md) · [Русский](https://github.com/NemoKing1210/x-plus/blob/main/README.ru.md) · [中文](https://github.com/NemoKing1210/x-plus/blob/main/README.zh.md) · **Español** · [Português](https://github.com/NemoKing1210/x-plus/blob/main/README.pt.md) · [Deutsch](https://github.com/NemoKing1210/x-plus/blob/main/README.de.md) · [Français](https://github.com/NemoKing1210/x-plus/blob/main/README.fr.md) · [日本語](https://github.com/NemoKing1210/x-plus/blob/main/README.ja.md)
 <!-- /xp:readme -->
@@ -21,14 +21,13 @@ detecta qué maquetación usa la página y se adapta solo.
 
 ## Capturas
 
-Realizadas con el userscript compilado en el banco de pruebas local de X
-(publicaciones simuladas).
+Realizadas con el userscript compilado en una sesión real de x.com con sesión iniciada.
 
 ![Panel de ajustes de X Plus con las pestañas General, Traducción, Captura, Medios, Shorts, Interfaz, Filtrado, Caché, Copia de seguridad, Novedades y Acerca de](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
-| ![Publicación en ruso traducida en el sitio, con Mostrar original y el botón de cámara](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/translation.png)<br>**Traducción** — en el sitio, con *Mostrar original*, el botón de cámara y la cita traducida | ![Modo Shorts con la publicación actual centrada y las vecinas desenfocadas](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/shorts.png)<br>**Shorts** — una publicación a la vez, botones de flecha, vecinas desenfocadas |
+| ![Publicación en ruso traducida en el sitio, con Mostrar original y el botón de cámara](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/translation.png)<br>**Traducción** — en el sitio, con *Mostrar original*, el botón de cámara y la imagen | ![Modo Shorts con la publicación actual centrada y las vecinas desenfocadas](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/shorts.png)<br>**Shorts** — una publicación a la vez, botones de flecha, vecinas desenfocadas |
 | ![Selector de descarga con 1080p, 720p, 360p y 270p y sus bitrates](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/media-download.png)<br>**Descarga de medios** — cada versión con su bitrate, o la mejor / un límite de resolución / la más ligera | ![Pestaña Filtrado con reglas y condiciones](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/filtering.png)<br>**Filtrado** — un constructor de reglas con condiciones sobre autor, texto, idioma, medios y marcas |
 
 Además: artículos de X traducidos párrafo a párrafo, publicaciones copiadas al

@@ -4,7 +4,7 @@
 [![CI](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml)
 [![Установить юзерскрипт](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![Лицензия: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![Версия](https://img.shields.io/badge/version-0.17.1-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![Версия](https://img.shields.io/badge/version-0.17.2-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 [English](https://github.com/NemoKing1210/x-plus/blob/main/README.md) · **Русский** · [中文](https://github.com/NemoKing1210/x-plus/blob/main/README.zh.md) · [Español](https://github.com/NemoKing1210/x-plus/blob/main/README.es.md) · [Português](https://github.com/NemoKing1210/x-plus/blob/main/README.pt.md) · [Deutsch](https://github.com/NemoKing1210/x-plus/blob/main/README.de.md) · [Français](https://github.com/NemoKing1210/x-plus/blob/main/README.fr.md) · [日本語](https://github.com/NemoKing1210/x-plus/blob/main/README.ja.md)
 <!-- /xp:readme -->
@@ -21,13 +21,13 @@
 
 ## Скриншоты
 
-Снято со встроенного скрипта на локальном X-стенде проекта (моковые посты).
+Снято со встроенного скрипта в реальной сессии x.com с выполненным входом.
 
 ![Панель настроек X Plus с вкладками «Общие», «Перевод», «Скриншот», «Медиа», «Shorts», «Интерфейс», «Фильтрация», «Кэш», «Резервная копия», «Обновления» и «О скрипте»](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
-| ![Русский пост, переведённый на месте, с «Показать оригинал» и кнопкой камеры](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/translation.png)<br>**Перевод** — на месте, с *«Показать оригинал»*, кнопкой камеры и переводом цитаты | ![Режим Shorts: текущий пост по центру, соседние размыты](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/shorts.png)<br>**Shorts** — по одному посту, кнопки-стрелки, размытые соседние посты |
+| ![Русский пост, переведённый на месте, с «Показать оригинал» и кнопкой камеры](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/translation.png)<br>**Перевод** — на месте, с *«Показать оригинал»*, кнопкой камеры и изображением | ![Режим Shorts: текущий пост по центру, соседние размыты](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/shorts.png)<br>**Shorts** — по одному посту, кнопки-стрелки, размытые соседние посты |
 | ![Выбор качества скачивания: 1080p, 720p, 360p и 270p с битрейтом](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/media-download.png)<br>**Скачивание медиа** — все варианты с битрейтом, либо лучший / с ограничением разрешения / самый лёгкий | ![Вкладка «Фильтрация» с правилами и условиями](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/filtering.png)<br>**Фильтрация** — конструктор правил с условиями по автору, тексту, языку, медиа и признакам |
 
 Ещё: перевод статей X по абзацам, копирование поста в PNG, быстрая галерея

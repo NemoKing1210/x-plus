@@ -183,6 +183,46 @@ Release steps:
 - Put an X selector in a feature: add it to a profile (or add a capability)
   and reach it through `dom` / `cssFor`.
 
+## README screenshots
+
+`docs/screenshots/` holds five PNGs referenced by every README:
+`settings-panel.png`, `translation.png`, `shorts.png`, `media-download.png`,
+`filtering.png`. Refresh exactly these files:
+
+- **Same files, same framing, no gallery.** Replace the five images, keep their
+  names and approximate composition. Do not invent new shots. If a frame stays
+  flaky after two or three attempts, simplify the composition rather than
+  iterating for an hour.
+- **Real x.com only.** Capture from a real, signed-in session in the Aside
+  browser with the interface in English (X via `/settings/language`, X Plus via
+  General → Interface language). The harness is for smoke tests; mock pages are
+  never acceptable for README screenshots.
+- **Crop in the page, with the right scale.** Aside saves the bitmap at
+  `devicePixelRatio` (0.9 in this setup), so convert every CSS rectangle with
+  `img.width / innerWidth`. `page.screenshot({ clip })` ignores `x`/`y` and
+  `locator.screenshot()` captures the viewport top-left — take a full-viewport
+  screenshot and crop it on a canvas.
+- **Expect flakiness.** Real x.com often answers with
+  `browser CDP command timed out`: retry up to five times, freeze animations and
+  transitions, pause videos, dismiss the cookie banner, and wait out
+  auto-translation and images.
+- **Aside cannot write into the repo.** POST the PNG to a tiny local HTTP
+  receiver on `127.0.0.1` started in the background; do not fight the sandbox.
+- **The installed build may be older than the working tree.** Guard the frame:
+  avoid quote cards (duplicate Translate buttons up to 0.17.1) or prune the
+  duplicates, and mention the version shown on the panel if it differs from
+  `package.json`.
+- **Panel shots at 1920×1080.** The dock is 440 px; for the Filtering tab widen
+  it to 640 px through the `--xp-settings-panel` / `--xp-settings-dock` CSS
+  variables instead of persisting a dock width.
+- **Never expose the maintainer's own data.** Enter demo filter rules as a
+  draft and press **Cancel**, never Save.
+- **Restore everything afterwards:** X display language, X Plus interface
+  language, media quality, shorts switch, dock width and any open draft.
+- **Sync the docs.** If the frames change meaningfully, update the
+  "Captured with…" note and captions in all eight READMEs and
+  `docs/DEVELOPMENT.md`, then run `npm run check:readmes`.
+
 ## Local testing
 
 ```bash
