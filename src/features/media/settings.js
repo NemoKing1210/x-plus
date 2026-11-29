@@ -13,6 +13,13 @@ export const mediaTabs = [
         descKey: 'media.sectionViewerDesc',
         controls: [
           { type: 'switch', path: 'photoGallery', labelKey: 'media.photoGallery', hintKey: 'media.photoGalleryHint' },
+          {
+            type: 'switch',
+            path: 'photoPostNav',
+            labelKey: 'media.photoPostNav',
+            hintKey: 'media.photoPostNavHint',
+            showIf: (s) => s.photoGallery,
+          },
           { type: 'switch', path: 'photoZoom', labelKey: 'media.photoZoom', hintKey: 'media.photoZoomHint' },
           { type: 'switch', path: 'photoGrid', labelKey: 'media.photoGrid', hintKey: 'media.photoGridHint', showIf: (s) => s.photoZoom },
         ],

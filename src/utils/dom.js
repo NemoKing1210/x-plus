@@ -28,13 +28,49 @@ export function isVisible(node) {
   return node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
 }
 
-export function debounce(fn, wait) {
+/**
+ * Debounce `fn`. With `maxWait > 0` the call is also forced once `maxWait`
+ * has passed since the first call of the current burst, even if calls keep
+ * arriving: the shared DOM scan needs that bound, because X's timeline can
+ * mutate faster than the debounce and postpone every rescan indefinitely.
+ */
+export function debounce(fn, wait, maxWait = 0) {
   let timer = 0;
-  const debounced = function debounced(...args) {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn.apply(this, args), wait);
+  let firstAt = -1;
+  let lastArgs = null;
+  let lastThis = null;
+
+  const run = () => {
+    timer = 0;
+    firstAt = -1;
+    const args = lastArgs;
+    const context = lastThis;
+    lastArgs = null;
+    lastThis = null;
+    fn.apply(context, args);
   };
-  debounced.cancel = () => clearTimeout(timer);
+
+  const debounced = function debounced(...args) {
+    lastArgs = args;
+    lastThis = this;
+    const now = Date.now();
+    if (firstAt < 0) firstAt = now;
+    clearTimeout(timer);
+    let delay = wait;
+    if (maxWait > 0) {
+      const remaining = Math.max(0, firstAt + maxWait - now);
+      if (remaining < delay) delay = remaining;
+    }
+    timer = setTimeout(run, delay);
+  };
+
+  debounced.cancel = () => {
+    clearTimeout(timer);
+    timer = 0;
+    firstAt = -1;
+    lastArgs = null;
+    lastThis = null;
+  };
   return debounced;
 }
 

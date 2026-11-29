@@ -8,6 +8,19 @@ import { dom } from '../../core/compat/index.js';
 export const PHOTO_IMG = 'img[src*="pbs.twimg.com/media/"]';
 
 /**
+ * Sensitive-content photos stay behind X's own warning: a blurred ancestor
+ * means the photo must not be shown in the gallery.
+ */
+export function isBlurred(img, host) {
+  // Unit tests run without a layout engine.
+  if (typeof getComputedStyle !== 'function') return false;
+  for (let node = img; node && node !== host.parentElement; node = node.parentElement) {
+    if (/blur/.test(getComputedStyle(node).filter)) return true;
+  }
+  return false;
+}
+
+/**
  * The photo a click landed on inside a media host. A host usually holds one
  * photo, but a modern photo grid packs several into one media block, so the
  * click has to pick one: the image itself or the wrapper around it.
@@ -37,4 +50,22 @@ export function feedPhotoImages(root = document, api = dom) {
     }
   }
   return [...images];
+}
+
+/**
+ * Photos of the post itself in display order, for the gallery's post
+ * navigation: video hosts, quoted posts and photos behind a sensitive-content
+ * warning are left out.
+ * @returns {HTMLImageElement[]}
+ */
+export function articlePhotoImages(article, api = dom) {
+  if (!article) return [];
+  const images = [];
+  for (const host of api.getMediaHosts(article)) {
+    if (host.kind !== 'photo' || host.owner !== 'main') continue;
+    for (const img of host.el.querySelectorAll(PHOTO_IMG)) {
+      if (!isBlurred(img, host.el)) images.push(img);
+    }
+  }
+  return images;
 }

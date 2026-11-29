@@ -32,8 +32,53 @@ you are about to work on here.
   - [ ] Place one button per photo image (or resolve the clicked image) so each photo downloads its own file and `n` token  
   - [ ] The gallery already enumerates images per host (`photoAt`); reuse that lookup in `media/ui.js`  
   - [ ] Verify on the `/modern` harness grid: photos 1, 2 and 3 download with the right names  
+- [ ] Trim the scan-time work left by the audit ~2h #perf  
+  - [ ] `translate/post-menu.js` still resolves the menu list (and, for a menu without known words, every article) on each 40 ms mutation burst; keep the resolved handle for the open menu and only run the article fallback when no menu was known before  
+  - [ ] `interface/engine.js` runs the page-level rule pass on additions outside posts; it is throttled but still runs while the feed scrolls — skip it during a scroll and run one pass when it settles  
+  - [ ] Measure `media/ui.js` and the translate post pass on a long feed with the harness Performance panel before changing them: both still walk every post in the document per scan
 
 ### Done ✓
+
+- [x] Full performance and reliability audit ~4h #perf @NemoKing1210 2026-11-29
+  - [x] Scanner: bounded debounce (`SCAN_MAX_WAIT_MS` 1 s), removals of our chrome and additions inside enhanced posts are relevant, per-scan epochs let the compat resolver share page answers and negative element lookups
+  - [x] Photo viewer input only queries the page while the viewer is open; Shorts caches the chrome nodes, collects the timeline once per step, ignores input inside our own UI and skips the idle autoplay stop
+  - [x] Removed the always-on `backdrop-filter` from the dock pills, the Shorts toolbar and the reveal animation; the interface page pass no longer reruns for removals inside posts; feed-image restore is gated on an actual upgrade
+  - [x] Translate: a failed automatic post retries after a minute instead of being marked done, stopping clears the queue flags, a fallback placement moves back into the header when it appears, only on-screen posts are re-queued, relabelling happens on locale/settings changes only, the peek badge self-cleans and a removed result panel no longer claims a translation
+  - [x] Settings: quick actions and export use the persisted snapshot, a failed backup file read shows a toast, and a theme event can no longer undo the appearance being applied
+  - [x] Filter: a shared thread cell stays hidden while any post matches; the rule preview writes all marks before reading layout
+  - [x] Screenshot: the camera button falls back under the post when there is no header row, follows the UI language and asks `dom` for nesting
+  - [x] The fifth toast no longer freezes the tab; every fix has a test (`npm test`: 346), `npm run ci` green
+
+- [x] Add on-screen previous / next post buttons to the photo gallery ~45m #media @NemoKing1210 2026-11-29
+  - [x] The bottom control row now holds a chevron-up / chevron-down pill beside the zoom pill (`xp-gallery__postnav`, `xp-gallery__pbtn`), built with `iconButton` and the existing `chevronUp` / `chevronDown` icons
+  - [x] Both buttons call the same `goPost(±1)` as the keys, so they get the slide swap, the smooth post scroll and the video handling for free; tooltips / labels carry the shortcuts
+  - [x] `updatePostNav()` hides the pill when `photoPostNav` is off or the view has no article (screenshot preview), and disables each button when `neighbourPost` finds no post with photos in that direction; it runs on open and after every post step
+  - [x] Three strings (`galleryPostNav`, `galleryPostPrev`, `galleryPostNext`) in all eight locales; READMEs, ARCHITECTURE and CHANGELOG `[Unreleased]` updated
+  - [x] Harness on both builds: buttons enabled / disabled at the ends, next → single-photo post, previous → grid, hidden with the setting off, layout checked in a screenshot; `npm run test` (313), `check:readmes`, `build` and `verify:artifacts` green
+
+- [x] Smooth-scroll the timeline to the post reached with ↑ / ↓ in the gallery ~30m #media @NemoKing1210 2026-11-29
+  - [x] `scrollToPost` in `post-nav.js` scrolls the target post's cell (`dom.getPostCell`, falling back to the article) to the middle of the page with `behavior: 'smooth'`; `gallery.js` drops to `'auto'` when `prefers-reduced-motion` is set
+  - [x] `keepPageScroll()` in `ui/scroll-lock.js` lets the open lock adopt the new offset; the gallery calls it in `destroy()` only after a post step, so a gallery that did not move still restores the pre-open position
+  - [x] `test/media-post-nav.test.js` covers the cell / article target, the smooth and reduced-motion options and a missing target; `test/scroll-lock.test.js` covers the kept offset and the no-lock case
+  - [x] READMEs, ARCHITECTURE and CHANGELOG `[Unreleased]` updated; `npm run ci` green and the root artifacts rebuilt
+  - [x] Harness: `↓` moved the document from 0 to ~1.6k with the post centred, `↑` centred the grid post again, and closing kept the offset instead of jumping back
+
+- [x] Pause every video while the photo gallery is open ~30m #media @NemoKing1210 2026-11-29
+  - [x] `pause-videos.js` pauses every video that is playing when the gallery opens and remembers it; a capture-phase `play` listener pauses any video X starts while the overlay is up
+  - [x] Closing the gallery resumes only the videos this pause stopped that are still connected and still paused; videos the user had paused stay paused, and the listener is removed
+  - [x] `gallery.js` holds one release function for the view's lifetime and calls it in `destroy()`, so settings passes, navigation and Escape all restore playback
+  - [x] `test/media-pause-videos.test.js` covers pause, restore, a late `play`, user-paused videos and disconnected / ended ones
+  - [x] READMEs, ARCHITECTURE and CHANGELOG `[Unreleased]` updated; `npm run ci` green and the root artifacts rebuilt
+  - [x] Harness: a fake playing video is paused on open and played on close, and a `play` event dispatched while the gallery is up is paused at once
+
+- [x] Switch posts with ↑ / ↓ in the photo gallery ~2h #media @NemoKing1210 2026-11-29
+  - [x] `post-nav.js` walks `dom.getArticles(document)` from the article the gallery opened on to the nearest post in the pressed direction whose own photos can be shown; the first / last post stops quietly
+  - [x] `photos.js` gained `articlePhotoImages` (own media hosts only — video hosts, quoted posts and sensitive-content photos are skipped) and owns the moved `isBlurred` helper
+  - [x] `gallery.js` keeps the article and post context in its state, rebuilds the thumbnail strip in place and swaps slides / counter / preview on `ArrowUp` / `ArrowDown` with the zoom reset; `←` / `→` still browse the current post, and an external `openGalleryView` preview has no article so nothing moves
+  - [x] New `photoPostNav` field (default on) and its Media → Photo viewer switch (shown with the gallery); strings in all eight locales
+  - [x] `test/media-post-nav.test.js` covers direction, skipped posts, quote / video hosts and the ends; `test/media-photos.test.js` covers `articlePhotoImages`
+  - [x] Both harness fixtures gained a single-photo post after the grid; verified `↓` grid → single photo and `↑` back, the boundaries, `←` / `→` in the new post, and that turning the switch off leaves `↓` without effect
+  - [x] READMEs, ARCHITECTURE and CHANGELOG `[Unreleased]` updated; `npm run ci` green and the root artifacts rebuilt
 
 - [x] Add an Appearance tab: themes, accent presets, backgrounds, fonts and effects ~1d #appearance @NemoKing1210 2026-11-29
   - [x] New `field.color` + pure `src/utils/color.js` (hex normalize, mix, luminance, contrast, on-accent text; `ensureContrast` adjusts only as far as needed so muted text stays muted)

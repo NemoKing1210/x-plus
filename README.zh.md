@@ -4,7 +4,7 @@
 [![CI](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![版本](https://img.shields.io/badge/version-0.16.9-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.17.0-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 [English](https://github.com/NemoKing1210/x-plus/blob/main/README.md) · [Русский](https://github.com/NemoKing1210/x-plus/blob/main/README.ru.md) · **中文** · [Español](https://github.com/NemoKing1210/x-plus/blob/main/README.es.md) · [Português](https://github.com/NemoKing1210/x-plus/blob/main/README.pt.md) · [Deutsch](https://github.com/NemoKing1210/x-plus/blob/main/README.de.md) · [Français](https://github.com/NemoKing1210/x-plus/blob/main/README.fr.md) · [日本語](https://github.com/NemoKing1210/x-plus/blob/main/README.ja.md)
 <!-- /xp:readme -->
@@ -103,8 +103,9 @@ https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js
   自己的图片版本
 - 照片画廊（可选）：点击帖子中的照片会打开快速全屏画廊，而不是 X 的照片
   页面——不加载回复或时间线；显示帖子的所有照片和缩略图（可用滚轮横向滚动），
-  支持 `←` / `→`、
-  滑动、缩放、下载、复制到剪贴板和打开原图（Ctrl / Cmd / Shift 单击仍会打开 X 的查看器）
+  支持 `←` / `→`（`↑` / `↓` 或缩略图上方的按钮切换到上一条 / 下一条带图片的帖子，页面会平滑滚动到该帖子）、
+  滑动、缩放、下载、复制到剪贴板和打开原图；图库打开时页面上的视频会暂停
+  （Ctrl / Cmd / Shift 单击仍会打开 X 的查看器）
 - 照片查看器缩放：滚轮、拖动、双击、`+` / `-` / `0`，触摸屏上支持双指缩放
 
 ### 短视频式模式

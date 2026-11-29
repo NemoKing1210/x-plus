@@ -4,7 +4,7 @@
 [![CI](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml)
 [![Установить юзерскрипт](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![Лицензия: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![Версия](https://img.shields.io/badge/version-0.16.9-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![Версия](https://img.shields.io/badge/version-0.17.0-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 [English](https://github.com/NemoKing1210/x-plus/blob/main/README.md) · **Русский** · [中文](https://github.com/NemoKing1210/x-plus/blob/main/README.zh.md) · [Español](https://github.com/NemoKing1210/x-plus/blob/main/README.es.md) · [Português](https://github.com/NemoKing1210/x-plus/blob/main/README.pt.md) · [Deutsch](https://github.com/NemoKing1210/x-plus/blob/main/README.de.md) · [Français](https://github.com/NemoKing1210/x-plus/blob/main/README.fr.md) · [日本語](https://github.com/NemoKing1210/x-plus/blob/main/README.ja.md)
 <!-- /xp:readme -->
@@ -120,8 +120,11 @@ https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js
   медиа) восстанавливает собственные варианты X
 - Галерея фото (по желанию): клик по фото в посте открывает быструю
   полноэкранную галерею вместо страницы фото X — без ответов и ленты; все фото
-  поста с миниатюрами (полоса прокручивается колесом), `←` / `→`, свайп, зум,
-  скачивание, копирование в буфер обмена и открытие оригинала
+  поста с миниатюрами (полоса прокручивается колесом), `←` / `→` (а `↑` / `↓` и
+  кнопки над миниатюрами — предыдущий / следующий пост с фото, к которому
+  страница плавно прокручивается), свайп, зум,
+  скачивание, копирование в буфер обмена и открытие оригинала; видео на
+  странице встают на паузу, пока открыта галерея
   (Ctrl / Cmd / Shift-клик по-прежнему открывает просмотрщик X)
 - Зум в просмотрщике фото: колесо, перетаскивание, двойной клик, `+` / `-` /
   `0`, пинч на сенсорных экранах

@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-11-29
+
 ### Added
 
+- Photo gallery: `↑` / `↓` open the previous / next post on the page that has photos without closing the viewer, and the new “Previous / next post with ↑ / ↓” switch under Media → Photo viewer turns it off
+- Photo gallery: moving to another post with `↑` / `↓` smooth-scrolls the timeline to that post (instant with reduced motion) and keeps that position on close, so the feed is left where the last photo came from
+- Photo gallery: a chevron-up / chevron-down pill above the thumbnails steps to the previous / next post with photos — the same action as `↑` / `↓`, disabled at the ends and hidden when the feature is off
+- Photo gallery: videos behind the overlay pause while it is open — including ones X starts meanwhile — and play again on close; videos the user had paused stay paused
 - Appearance tab: a theme (auto / light / dim / dark) that the X Plus interface follows even when X is in another one, nine accent presets plus a color picker and hex field, a background of the theme, an accent tint or any color, five font choices with an optional custom stack, glass panels and reduced motion — with readable text, borders and button ink derived from the actual surface; “Apply colors to X” (off by default) repaints X itself through its design tokens on the current build and falls back to background, text and font on the older one
 - Settings open as a docked panel on the right that pushes the page aside instead of covering it: every switch, rule and slider is applied to the live timeline at once and the footer marks it “Previewing — not saved”, **Save** keeps the changes and **Cancel** puts the previous settings back; the panel is resizable (drag or arrow keys), remembers its width, keeps a free gap to the content and drops the tab labels when it has to narrow; the settings search moved into the panel header
 - The settings tab rail marks the active tab with a soft accent pill that slides between tabs (the label keeps its weight, so the text no longer jumps), the tab icon gives a small pop and the tab content fades in with a short rise
@@ -41,6 +47,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A native translation notice or media block that X mounts after the post was first read is hidden / gets its download button on the next scan
 - The “Show N posts” switch is hidden on the new design instead of staying on and doing nothing
 - “Scroll the feed tabs with the page” no longer dims and blurs the whole timeline on the new design until the next scroll: the un-stuck page header keeps its position for X’s frosted backdrop
+- Post action buttons (translate, screenshot, download) no longer go missing while the timeline keeps mutating: a rescan can no longer be postponed forever, removals of our chrome re-mount it, and a button placed under the post moves back into the header row when X mounts it late
+- Scrolling is smoother: the photo viewer only looks for its photo while the viewer is open, the fixed dock pills and the Shorts toolbar no longer blur the feed behind them, the clean-up engine no longer re-runs its page-wide rules for every post text re-render, and Shorts stops re-reading the page chrome on every wheel tick and every scan
+- Automatic translation retries a post after a failed request instead of marking it done forever, stopping and restarting the mode no longer leaves posts stuck as “queued”, the result panel stops claiming a translation after X removes it, and the hover-peek language badge cleans up when its post leaves the page
+- Quick actions in the settings panel and “Backup → Export” now use the saved settings, not an unsaved preview draft, so a quick toggle can no longer persist or export previewed values
+- The fifth toast no longer freezes the tab: the oldest toast is dismissed with a bounded loop instead of waiting forever for an asynchronous removal
+- Filtering: a timeline cell shared by several posts stays hidden while any of them matches, and the rule preview no longer forces a layout for every matching post
+- The screenshot camera button also appears on posts without a header actions row and follows a UI language change
+- Feed images are no longer restored on every scan when no image was ever upgraded
 
 ## [0.16.9] - 2026-11-29
 
@@ -275,7 +289,8 @@ First release.
 - UI in 8 languages: English, Russian, Chinese, Spanish, Portuguese, German, French, Japanese
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
-[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.16.8...HEAD
+[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/NemoKing1210/x-plus/compare/v0.16.9...v0.17.0
 [0.16.9]: https://github.com/NemoKing1210/x-plus/compare/v0.16.8...v0.16.9
 [0.16.8]: https://github.com/NemoKing1210/x-plus/compare/v0.16.7...v0.16.8
 [0.16.7]: https://github.com/NemoKing1210/x-plus/compare/v0.16.6...v0.16.7

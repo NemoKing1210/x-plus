@@ -4,6 +4,7 @@ import { showToast } from '../../../ui/toast.js';
 import { el } from '../../../utils/dom.js';
 import { createButton, createButtonRow, createHint, createSection } from '../controls.js';
 import { reloadDraft } from '../panel.js';
+import { readBackupFile } from './backup-file.js';
 
 /**
  * Backup tab: export / import the whole settings object as JSON. Both actions
@@ -91,7 +92,12 @@ function render() {
     const picked = file.files?.[0];
     file.value = '';
     if (!picked) return;
-    applyImport(await picked.text());
+    const text = await readBackupFile(picked);
+    if (text === null) {
+      showToast(t('backup.importFailed'), { type: 'error', force: true });
+      return;
+    }
+    applyImport(text);
   });
 
   importBlock.body.append(

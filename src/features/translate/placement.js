@@ -2,6 +2,7 @@ import { dom } from '../../core/compat/index.js';
 import { UI_ATTR } from '../../core/constants.js';
 import { getQuoteCard, getTweetArticle } from './author.js';
 import { ATTR } from './config.js';
+import { buttonBelongsToScope } from './ownership.js';
 
 /**
  * Where the translate chrome lives inside X's tweet DOM:
@@ -68,10 +69,15 @@ export function getTranslateButton(postEl) {
 
   const scope = getQuoteCard(postEl) || getTweetArticle(postEl);
   if (!scope) return null;
-  return (
-    scope.querySelector(`.xp-header-action [${ATTR.button}]`) ||
-    scope.querySelector(`[${ATTR.button}][data-xp-header="1"]`)
+  // A post embedded in an X Article has its own button; never adopt it for the
+  // outer post that merely contains it.
+  const candidates = scope.querySelectorAll(
+    `.xp-header-action [${ATTR.button}], [${ATTR.button}][data-xp-header="1"]`,
   );
+  for (const btn of candidates) {
+    if (buttonBelongsToScope(btn, scope, dom.getPostArticle)) return btn;
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ */

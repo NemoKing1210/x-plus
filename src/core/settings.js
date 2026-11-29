@@ -3,6 +3,7 @@ import { emit } from './bus.js';
 import { Codes, logError } from './debug.js';
 import { getFeatures } from './features.js';
 import { defaultsOf, normalizeFields } from './schema.js';
+import { mergeFeaturePatch } from './settings-merge.js';
 import { getValue, setValue } from './storage.js';
 
 /**
@@ -15,6 +16,13 @@ import { getValue, setValue } from './storage.js';
 
 /** @type {Record<string, any> | null} */
 let settings = null;
+/**
+ * The last saved (normalized) settings. The docked panel previews edits by
+ * replacing `settings` without touching this object, so a quick action and a
+ * backup always work on what is actually stored, never on an unsaved draft.
+ * @type {Record<string, any> | null}
+ */
+let persisted = null;
 
 function featureFields() {
   const map = {};
@@ -44,6 +52,7 @@ export function normalizeSettings(raw) {
 
 export function loadSettings() {
   settings = normalizeSettings(getValue(SETTINGS_KEY, null));
+  persisted = settings;
   return settings;
 }
 
@@ -56,7 +65,7 @@ export function getFeatureSettings(id) {
 }
 
 function persist() {
-  if (!setValue(SETTINGS_KEY, settings)) {
+  if (!setValue(SETTINGS_KEY, persisted ?? settings)) {
     logError(Codes.SETTINGS_PERSIST, 'failed to persist settings');
   }
 }
@@ -85,6 +94,7 @@ function announce(prev, next) {
 export function saveSettings(next) {
   const prev = getSettings();
   settings = normalizeSettings(next);
+  persisted = settings;
   persist();
   announce(prev, settings);
   return settings;
@@ -112,15 +122,28 @@ export function snapshotSettings() {
   return JSON.parse(JSON.stringify(getSettings()));
 }
 
-/** Shallow-merge a patch into one feature's section (used by in-page actions). */
+/**
+ * Shallow-merge a patch into one feature's section (used by in-page actions).
+ *
+ * The patch is applied to the **persisted** settings and written now; the live
+ * object (which may be a preview draft) only takes the new section, so the
+ * rest of an unsaved preview stays on screen. Previously this saved the whole
+ * draft: Cancel restored the page but storage kept the previewed values.
+ */
 export function updateFeatureSettings(id, patch) {
-  const current = getSettings();
-  return saveSettings({ ...current, [id]: { ...current[id], ...patch } });
+  const base = persisted ?? getSettings();
+  const next = normalizeSettings(mergeFeaturePatch(base, id, patch));
+  const live = getSettings();
+  persisted = next;
+  persist();
+  settings = { ...live, [id]: next[id] };
+  announce(live, settings);
+  return next[id];
 }
 
-/** Settings as pretty JSON for backups. */
+/** Settings as pretty JSON for backups (the saved view, not a preview draft). */
 export function exportSettings() {
-  return JSON.stringify(getSettings(), null, 2);
+  return JSON.stringify(persisted ?? getSettings(), null, 2);
 }
 
 /**

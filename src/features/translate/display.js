@@ -86,6 +86,13 @@ function formatPeekLangLabel(code) {
 function syncFloatingPeekBadge(postEl) {
   const ui = peekUiByPost.get(postEl);
   if (!ui) return;
+  // The post can leave the DOM while the badge is shown (X re-renders the
+  // timeline): drop the badge and its scroll / resize listeners here, because
+  // `mouseleave` never fires for a detached node.
+  if (!postEl.isConnected) {
+    hideFloatingPeekBadge(postEl);
+    return;
+  }
   const rect = postEl.getBoundingClientRect();
   if (rect.width <= 0 && rect.height <= 0) {
     ui.badge.hidden = true;

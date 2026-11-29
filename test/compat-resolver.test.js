@@ -233,6 +233,132 @@ test('a cached slot is resolved again when its anchor left the row', () => {
   assert.equal(calls, 2);
 });
 
+test('page answers are resolved once per scan epoch', () => {
+  let epoch = 1;
+  let calls = 0;
+  const root = {};
+  const resolver = createResolver({
+    profiles: [
+      profile('modern', {
+        getNav: () => {
+          calls += 1;
+          return node('nav');
+        },
+      }),
+    ],
+    report: createReport(),
+    epoch: () => epoch,
+  });
+  resolver.setActive('modern');
+  assert.equal(resolver.resolve('getNav', [root]).id, 'nav');
+  assert.equal(resolver.resolve('getNav', [root]).id, 'nav');
+  assert.equal(calls, 1, 'the second call inside one scan is memoized');
+
+  // A later scan must see a page that changed in the meantime.
+  epoch = 2;
+  resolver.resolve('getNav', [root]);
+  assert.equal(calls, 2);
+});
+
+test('page-list answers are resolved once per scan epoch', () => {
+  let epoch = 1;
+  let calls = 0;
+  const root = {};
+  const resolver = createResolver({
+    profiles: [
+      profile('modern', {
+        getArticles: () => {
+          calls += 1;
+          return [node('article')];
+        },
+      }),
+    ],
+    report: createReport(),
+    epoch: () => epoch,
+  });
+  resolver.setActive('modern');
+  resolver.resolve('getArticles', [root]);
+  resolver.resolve('getArticles', [root]);
+  assert.equal(calls, 1);
+  epoch = 2;
+  resolver.resolve('getArticles', [root]);
+  assert.equal(calls, 2);
+});
+
+test('a negative element answer is reused inside one scan but not across scans', () => {
+  const article = node('article');
+  let epoch = 1;
+  let calls = 0;
+  let text = null;
+  const resolver = createResolver({
+    profiles: [
+      profile('modern', {
+        getArticles: () => [article],
+        getPostText: () => {
+          calls += 1;
+          return text;
+        },
+      }),
+    ],
+    report: createReport(),
+    epoch: () => epoch,
+  });
+  resolver.setActive('modern');
+  resolver.resolve('getArticles', [{}]);
+
+  assert.equal(resolver.resolve('getPostText', [article]), null);
+  assert.equal(resolver.resolve('getPostText', [article]), null);
+  assert.equal(calls, 1, 'both callers in the same scan share the miss');
+
+  // X can mount the target later: the next scan must ask again.
+  epoch = 2;
+  text = node('late-text');
+  assert.equal(resolver.resolve('getPostText', [article]).id, 'late-text');
+  assert.equal(calls, 2);
+});
+
+test('outside a scan (epoch 0) answers are never memoized', () => {
+  let calls = 0;
+  const resolver = createResolver({
+    profiles: [
+      profile('modern', {
+        getNav: () => {
+          calls += 1;
+          return node('nav');
+        },
+      }),
+    ],
+    report: createReport(),
+    epoch: () => 0,
+  });
+  resolver.setActive('modern');
+  resolver.resolve('getNav', [{}]);
+  resolver.resolve('getNav', [{}]);
+  assert.equal(calls, 2);
+});
+
+test('a single profile’s page list is not deduped; a union still is', () => {
+  const a = node('a');
+  const b = node('b');
+  a.contains = (x) => x === b;
+
+  const alone = createResolver({
+    profiles: [profile('modern', { getArticles: () => [a, b] }), profile('legacy', {})],
+    report: createReport(),
+  });
+  alone.setActive('modern');
+  // One querySelectorAll cannot return a node twice (or a nested duplicate),
+  // so the quadratic pass is skipped.
+  assert.deepEqual(alone.resolve('getArticles', [{}]), [a, b]);
+
+  const union = createResolver({
+    profiles: [profile('modern', { getArticles: () => [a, b] }), profile('legacy', { getArticles: () => [b] })],
+    report: createReport(),
+  });
+  union.setActive('modern');
+  assert.deepEqual(union.resolve('getArticles', [{}]), [a]);
+});
+
 test('the report snapshot does not depend on its receiver', () => {
   const report = createReport();
   report.generation = 'modern';

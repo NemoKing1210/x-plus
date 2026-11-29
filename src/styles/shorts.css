@@ -83,10 +83,8 @@ html[data-xp-shorts-on] [data-xp-shorts-unclip] {
   padding: 4px;
   border: 1px solid color-mix(in srgb, var(--xp-fg-muted) 38%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--xp-elevated) 90%, transparent);
+  background: color-mix(in srgb, var(--xp-elevated) 96%, transparent);
   box-shadow: var(--xp-shadow);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
   transform: translateY(-50%);
 }
 
@@ -320,12 +318,11 @@ html[data-xp-shorts-on] [data-xp-shorts-unclip] {
   padding: 5px 8px 5px 10px;
   border: 0;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.62);
   color: #fff;
   font: 500 12px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif;
   opacity: 0.4;
   cursor: pointer;
-  backdrop-filter: blur(6px);
   transition: opacity 0.2s ease;
 }
 

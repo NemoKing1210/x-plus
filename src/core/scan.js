@@ -1,11 +1,18 @@
-import { NAVIGATION_POLL_MS, SCAN_DEBOUNCE_MS } from './constants.js';
+import { NAVIGATION_POLL_MS, SCAN_DEBOUNCE_MS, SCAN_MAX_WAIT_MS, UI_ATTR } from './constants.js';
 import { emit } from './bus.js';
-import { debounce, isOwnNode } from '../utils/dom.js';
+import { debounce } from '../utils/dom.js';
 
 /**
  * Shared DOM observation. One MutationObserver feeds every consumer; added
- * nodes that belong to our own UI (or to a post we already enhanced) are
- * ignored so injected chrome never causes rescans of itself.
+ * nodes that are our own UI are ignored so injected chrome never causes
+ * rescans of itself.
+ *
+ * A batch is relevant when:
+ *  - X added an element outside our injected UI — this includes changes inside
+ *    an enhanced post (`data-xp-post`), because X re-renders text and native
+ *    translation there and the feature must reconcile it;
+ *  - a node carrying our UI (or an enhanced post) was removed — X's reconciler
+ *    can drop a button without adding anything, and it must be re-mounted.
  */
 
 const subscribers = new Set();
@@ -13,11 +20,35 @@ let observer = null;
 let navigationHooked = false;
 let lastUrl = '';
 
-function isRelevantMutation(mutations) {
+/** Our injected chrome only: an enhanced post's subtree is not "ours". */
+const OUR_UI = `[${UI_ATTR}]`;
+const ENHANCED = '[data-xp-post]';
+const ANY_MARK = `${OUR_UI}, ${ENHANCED}`;
+
+function isOurUi(node) {
+  const element = node?.nodeType === 1 ? node : node?.parentElement;
+  return Boolean(element?.closest?.(OUR_UI));
+}
+
+/** A removed node can be detached, so inspect its own subtree instead of ancestors. */
+function carriesMark(node) {
+  if (node?.nodeType !== 1) return false;
+  return Boolean(node.matches?.(ANY_MARK) || node.querySelector?.(ANY_MARK));
+}
+
+/**
+ * Whether a mutation batch deserves a rescan. Exported for tests.
+ * @param {MutationRecord[]} mutations
+ * @returns {boolean}
+ */
+export function isRelevantMutation(mutations) {
   for (const mutation of mutations) {
     for (let i = 0; i < mutation.addedNodes.length; i += 1) {
       const node = mutation.addedNodes[i];
-      if (node.nodeType === 1 && !isOwnNode(node)) return true;
+      if (node.nodeType === 1 && !isOurUi(node)) return true;
+    }
+    for (let i = 0; i < mutation.removedNodes.length; i += 1) {
+      if (carriesMark(mutation.removedNodes[i])) return true;
     }
   }
   return false;
@@ -35,11 +66,12 @@ function ensureObserver() {
 
 /**
  * Subscribe to relevant DOM changes. `wait` is the per-subscriber debounce;
- * latency-sensitive consumers (portaled menus) pass a small value.
+ * latency-sensitive consumers (portaled menus) pass a small value, and
+ * `maxWait` bounds how long a steady mutation stream can postpone the call.
  * @returns {() => void} unsubscribe
  */
-export function onMutation(callback, wait = SCAN_DEBOUNCE_MS) {
-  const subscriber = { schedule: debounce(callback, wait) };
+export function onMutation(callback, wait = SCAN_DEBOUNCE_MS, maxWait = 0) {
+  const subscriber = { schedule: debounce(callback, wait, maxWait) };
   subscribers.add(subscriber);
   ensureObserver();
   return () => {
@@ -48,14 +80,42 @@ export function onMutation(callback, wait = SCAN_DEBOUNCE_MS) {
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Scan epochs                                                         */
+/* ------------------------------------------------------------------ */
+
+let epoch = 0;
+let activeEpoch = 0;
+
+/**
+ * The epoch of the scan currently running, or `0` outside a scan. The compat
+ * resolver memoizes page answers and negative element answers for one epoch:
+ * several features asking the same question during one scan share the work,
+ * while the next scan still sees a page that changed in between.
+ */
+export function getScanEpoch() {
+  return activeEpoch;
+}
+
+/** Run the `scan` hook as one epoch. */
+function runScan(root) {
+  epoch += 1;
+  activeEpoch = epoch;
+  try {
+    emit('scan', root);
+  } finally {
+    activeEpoch = 0;
+  }
+}
+
 /** Fire the debounced scan event on every DOM change. */
 export function startScanning() {
-  onMutation(() => emit('scan', document));
+  onMutation(() => runScan(document), SCAN_DEBOUNCE_MS, SCAN_MAX_WAIT_MS);
 }
 
 /** Request an immediate full rescan (after a settings change, navigation, …). */
 export function scanNow() {
-  emit('scan', document);
+  runScan(document);
 }
 
 function patchHistory(type, notify) {
@@ -78,7 +138,7 @@ export function startNavigationWatch() {
     if (location.href === lastUrl) return;
     lastUrl = location.href;
     emit('navigate', lastUrl);
-    emit('scan', document);
+    runScan(document);
   };
   const notify = debounce(check, 80);
 

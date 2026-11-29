@@ -35,3 +35,13 @@ export function unlockPageScroll() {
   // Hiding the overflow does not move the page, but put it back if something did.
   if ((window.scrollY || 0) !== savedY) window.scrollTo(0, savedY);
 }
+
+/**
+ * While a lock is held, make the current offset the one the release keeps.
+ * An overlay that scrolls the page on purpose — the gallery following the post
+ * reached with ↑ / ↓ — must not be pulled back to where it was opened.
+ */
+export function keepPageScroll() {
+  if (!depth) return;
+  savedY = window.scrollY || document.documentElement?.scrollTop || 0;
+}

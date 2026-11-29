@@ -1,11 +1,15 @@
 import { dom } from '../../core/compat/index.js';
-import { UI_ATTR } from '../../core/constants.js';
 import { isLoading, setButtonLabel } from '../../ui/action-button.js';
 import { el, silencePointerEvents } from '../../utils/dom.js';
-import { findHeaderActionsSlot, mountHeaderButton } from '../translate/placement.js';
+import {
+  ensureToolbar,
+  findHeaderActionsSlot,
+  mountHeaderButton,
+} from '../translate/placement.js';
 import { ATTR, cfg, ss } from './config.js';
 import { copyPost } from './copy.js';
 import { openCaptureMenu } from './menu.js';
+import { isOursOrNested } from './nesting.js';
 
 /**
  * The screenshot control: one camera button in every post's header actions
@@ -40,7 +44,18 @@ function bindButton(btn, article) {
 
 function placeButton(article, btn) {
   const slot = findHeaderActionsSlot(article);
-  if (!slot) return false;
+  if (!slot) {
+    // No header actions row (yet): X's modern layout sometimes mounts it after
+    // the post, and some post kinds have none at all. Keep the control usable
+    // under the post; a later scan moves it into the header once it appears.
+    btn.classList.remove('xp-btn--header');
+    btn.removeAttribute('data-xp-header');
+    const orphan = btn.closest('.xp-header-action');
+    const bar = ensureToolbar(article);
+    if (orphan) orphan.replaceWith(btn);
+    if (btn.parentElement !== bar) bar.appendChild(btn);
+    return true;
+  }
 
   mountHeaderButton(slot, btn, false);
   const wrap = btn.closest('.xp-header-action');
@@ -62,20 +77,17 @@ function placeButton(article, btn) {
 function ensureButton(article) {
   let btn = article.querySelector(`[${ATTR.button}]`);
   if (!btn) btn = createButton();
+  // Rescans also run after a locale change: refresh the label, keeping a
+  // capture that is still in flight in its loading state.
+  setButtonLabel(btn, ss('button'), { glyph: 'camera', loading: isLoading(btn) });
   if (!placeButton(article, btn)) return;
   bindButton(btn, article);
-}
-
-/** Skip our own UI and posts embedded inside another post (X Articles). */
-function isOursOrNested(article) {
-  if (article.closest(`[${UI_ATTR}]`)) return true;
-  return Boolean(article.parentElement?.closest?.('article'));
 }
 
 export function scanButtons() {
   if (!cfg().enabled) return;
   for (const article of dom.getArticles(document)) {
-    if (isOursOrNested(article)) continue;
+    if (isOursOrNested(article, dom.getPostArticle)) continue;
     ensureButton(article);
   }
 }

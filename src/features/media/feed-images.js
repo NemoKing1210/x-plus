@@ -7,6 +7,9 @@ import { feedPhotoImages } from './photos.js';
  * touched — avatars, banners and link cards keep X's own sizes.
  */
 
+/** Whether any image still carries an upgrade that "default" has to undo. */
+let upgraded = false;
+
 export function upgradeFeedImages() {
   const config = cfg();
   const quality = config.enabled ? config.feedImageQuality : 'default';
@@ -29,6 +32,7 @@ export function upgradeFeedImages() {
       img.setAttribute(ATTR.feedImageOrig, img.getAttribute('src') || '');
     }
     img.setAttribute(ATTR.feedImage, quality);
+    upgraded = true;
     if (url.searchParams.get('name') === quality) continue;
     url.searchParams.set('name', quality);
     img.src = url.href;
@@ -37,6 +41,10 @@ export function upgradeFeedImages() {
 
 /** Put back the rendition X itself requested (feature off / quality "default"). */
 function restoreFeedImages() {
+  // Nothing was ever upgraded (the default quality): do not scan the document
+  // on every DOM mutation for an attribute that cannot exist.
+  if (!upgraded) return;
+  upgraded = false;
   document.querySelectorAll(`img[${ATTR.feedImageOrig}]`).forEach((img) => {
     const original = img.getAttribute(ATTR.feedImageOrig);
     img.removeAttribute(ATTR.feedImageOrig);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { feedPhotoImages, PHOTO_IMG, photoAt } from '../src/features/media/photos.js';
+import { articlePhotoImages, feedPhotoImages, PHOTO_IMG, photoAt } from '../src/features/media/photos.js';
 
 function image(id) {
   return { id };
@@ -57,4 +57,28 @@ test('photoAt falls back to the only photo of a single-photo host', () => {
 
 test('photoAt returns null when a media host holds no photo', () => {
   assert.equal(photoAt({ querySelectorAll: () => [] }, {}), null);
+});
+
+test('articlePhotoImages keeps the post photos and drops videos and quotes', () => {
+  const first = image('first');
+  const second = image('second');
+  const quoted = image('quoted');
+  const videoPoster = image('video');
+  const photoHost = { parentElement: null, querySelectorAll: () => [first, second] };
+  const quoteHost = { parentElement: null, querySelectorAll: () => [quoted] };
+  const videoHost = { parentElement: null, querySelectorAll: () => [videoPoster] };
+  const article = {};
+  const api = {
+    getMediaHosts: (node) =>
+      node === article
+        ? [
+            { el: photoHost, kind: 'photo', owner: 'main' },
+            { el: quoteHost, kind: 'photo', owner: 'quote' },
+            { el: videoHost, kind: 'video', owner: 'main' },
+          ]
+        : [],
+  };
+
+  assert.deepEqual(articlePhotoImages(article, api), [first, second]);
+  assert.deepEqual(articlePhotoImages(null, api), []);
 });

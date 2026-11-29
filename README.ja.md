@@ -4,7 +4,7 @@
 [![CI](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml)
 [![ユーザースクリプトをインストール](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![ライセンス: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![バージョン](https://img.shields.io/badge/version-0.16.9-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![バージョン](https://img.shields.io/badge/version-0.17.0-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 [English](https://github.com/NemoKing1210/x-plus/blob/main/README.md) · [Русский](https://github.com/NemoKing1210/x-plus/blob/main/README.ru.md) · [中文](https://github.com/NemoKing1210/x-plus/blob/main/README.zh.md) · [Español](https://github.com/NemoKing1210/x-plus/blob/main/README.es.md) · [Português](https://github.com/NemoKing1210/x-plus/blob/main/README.pt.md) · [Deutsch](https://github.com/NemoKing1210/x-plus/blob/main/README.de.md) · [Français](https://github.com/NemoKing1210/x-plus/blob/main/README.fr.md) · **日本語**
 <!-- /xp:readme -->
@@ -113,9 +113,11 @@ https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js
   をオフにする）と X 自身の画像バージョンに戻ります
 - フォトギャラリー（任意）：投稿の写真をクリックすると、X の写真ページの
   代わりに高速な全画面ギャラリーを開きます。返信やタイムラインは読み込みません。
-  投稿のすべての写真とサムネイル（ホイールで横スクロール）、`←` / `→`、
+  投稿のすべての写真とサムネイル（ホイールで横スクロール）、`←` / `→`
+  （`↑` / `↓` またはサムネイル上のボタンで写真のある前後の投稿へ。ページもその投稿までスムーズにスクロールします）、
   スワイプ、ズーム、ダウンロード、クリップボードへのコピー、
-  オリジナルを開くに対応（Ctrl / Cmd / Shift + クリックでは従来どおり X の
+  オリジナルを開くに対応；ギャラリーを開いている間はページ上の動画が
+  一時停止します（Ctrl / Cmd / Shift + クリックでは従来どおり X の
   ビューアーが開きます）
 - 写真ビューアーのズーム：ホイール、ドラッグ、ダブルクリック、`+` / `-` / `0`、
   タッチスクリーンでのピンチ

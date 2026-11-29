@@ -2,10 +2,10 @@ import { UI_ATTR } from '../core/constants.js';
 import { getFeatureSettings } from '../core/settings.js';
 import { t } from '../i18n/index.js';
 import { icon } from './icons.js';
+import { MAX_VISIBLE, trimToasts } from './toast-queue.js';
 import { escapeAttr } from '../utils/html.js';
 
 const HOST_ID = 'xp-toast-host';
-const MAX_VISIBLE = 4;
 const TYPES = ['info', 'success', 'warning', 'error'];
 /** Icon per toast type (success reuses the check glyph). */
 const TYPE_ICONS = { info: 'info', success: 'check', warning: 'warning', error: 'error' };
@@ -64,7 +64,7 @@ export function showToast(message, options = {}) {
 
   let type = TYPES.includes(options.type) ? options.type : 'info';
   const host = ensureHost(cfg.toastPosition);
-  while (host.children.length >= MAX_VISIBLE) dismissElement(host.firstElementChild);
+  trimToasts(host, MAX_VISIBLE);
 
   const node = document.createElement('div');
   node.setAttribute(UI_ATTR, '');

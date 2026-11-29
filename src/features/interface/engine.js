@@ -3,6 +3,7 @@ import { dom, getGeneration } from '../../core/compat/index.js';
 import { UI_ATTR } from '../../core/constants.js';
 import { getFeatureSettings } from '../../core/settings.js';
 import { POSTS_PEEK_ATTR, postsCss } from './posts.js';
+import { pageMayNeedRefresh } from './page-refresh.js';
 import { ruleApplies } from './rule-applies.js';
 import { RULES, findStickyFeedHeaders, ruleId } from './rules.js';
 import {
@@ -343,7 +344,8 @@ function onMutations(records) {
   let page = false;
   for (const record of records) {
     // A cell that is emptied out (X recycles timeline cells) may hold a page-level mark.
-    if (record.removedNodes.length) page = true;
+    // Removals inside a post only invalidate that post, not the page-wide finders.
+    if (pageMayNeedRefresh(record, (node) => dom.getPostArticle(node))) page = true;
     for (const node of record.addedNodes) {
       if (node.nodeType !== 1) continue;
       // Inside our own UI: ignore. Inside a post: re-check that post.

@@ -27,6 +27,8 @@ export const ATTR = Object.freeze({
   autoDone: 'data-xp-auto-done',
   autoQueued: 'data-xp-auto-queued',
   autoEligible: 'data-xp-auto-eligible',
+  /** Timestamp (ms) before which automatic translation must not retry a failed post. */
+  autoRetry: 'data-xp-auto-retry',
   originalHtml: 'data-xp-original-html',
   translatedHtml: 'data-xp-translated-html',
   sourceLang: 'data-xp-source-lang',
@@ -36,3 +38,9 @@ export const ATTR = Object.freeze({
 
 /** Max parallel auto-translations while scrolling the feed. */
 export const AUTO_TRANSLATE_MAX_INFLIGHT = 2;
+/**
+ * After a failed automatic translation, wait this long before retrying that
+ * post: the visibility / requeue passes would otherwise hammer the provider
+ * on every scan while the post stays on screen.
+ */
+export const AUTO_TRANSLATE_RETRY_MS = 60_000;

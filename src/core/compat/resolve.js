@@ -80,9 +80,10 @@ function units(value) {
  *   profiles: Array<{ id: string, api: Record<string, Function>, detect?: Function, css?: object }>,
  *   report: ReturnType<import('./report.js').createReport>,
  *   logger?: { miss?: Function, fallback?: Function, error?: Function },
+ *   epoch?: () => number,
  * }} options
  */
-export function createResolver({ profiles, report, logger = {} }) {
+export function createResolver({ profiles, report, logger = {}, epoch }) {
   if (!Array.isArray(profiles) || profiles.length === 0) {
     throw new Error('createResolver requires at least one profile');
   }
@@ -91,6 +92,44 @@ export function createResolver({ profiles, report, logger = {} }) {
   let owners = new WeakMap();
   let cache = new WeakMap();
   let activeId = profiles[0].id;
+
+  /*
+   * Per-scan memo. The shared scan runs as an "epoch": every feature asking
+   * for the same page answer — or for the same element that is not there yet —
+   * shares one lookup. Answers are dropped when the next epoch starts, so a
+   * page that grows between scans is still seen. Outside a scan (`0`) nothing
+   * is memoized, matching the old behaviour for click handlers and tests.
+   */
+  const epochOf = typeof epoch === 'function' ? epoch : () => 0;
+  let memoEpoch = -1;
+  let pageMemo = new WeakMap();
+  let missMemo = new WeakMap();
+
+  function resetMemo() {
+    pageMemo = new WeakMap();
+    missMemo = new WeakMap();
+  }
+
+  function rootOf(value) {
+    return value && typeof value === 'object' ? value : null;
+  }
+
+  function isNegative(value) {
+    if (value == null || value === false) return true;
+    if (Array.isArray(value) || (typeof value === 'object' && typeof value.length === 'number')) {
+      return value.length === 0;
+    }
+    return false;
+  }
+
+  function memoPut(store, key, cap, value) {
+    let perKey = store.get(key);
+    if (!perKey) {
+      perKey = new Map();
+      store.set(key, perKey);
+    }
+    perKey.set(cap, value);
+  }
 
   function setActive(id) {
     if (!profileById.has(id)) throw new Error(`unknown profile: ${id}`);
@@ -225,13 +264,8 @@ export function createResolver({ profiles, report, logger = {} }) {
     return false;
   }
 
-  function resolve(key, args = []) {
-    const kind = kindOf(key);
-    const input = args[0];
-    const connected = isElement(input) ? input.isConnected !== false : false;
-    const ownedId = connected ? owners.get(input) || null : null;
-    const cacheKey = cacheable(kind, input, ownedId) ? input : null;
-
+  /** The actual capability lookup, without the per-scan memo. */
+  function resolveValue(key, args, kind, input, ownedId, cacheKey) {
     if (cacheKey) {
       const cached = readCache(cacheKey, key);
       if (cached !== undefined) {
@@ -249,6 +283,9 @@ export function createResolver({ profiles, report, logger = {} }) {
     }
 
     const found = [];
+    // How many profiles contributed to a page-list. Duplicates can only come
+    // from a union; a single querySelectorAll is already unique and not nested.
+    let contributors = 0;
     let owned = Boolean(owner);
 
     for (const profile of order) {
@@ -282,7 +319,9 @@ export function createResolver({ profiles, report, logger = {} }) {
       report.hit(profile.id, key);
 
       if (kind === 'page-list') {
-        for (const item of asArray(value)) {
+        const items = asArray(value);
+        if (items.length) contributors += 1;
+        for (const item of items) {
           found.push(item);
           registerOwners(item, profile.id);
         }
@@ -308,7 +347,7 @@ export function createResolver({ profiles, report, logger = {} }) {
     }
 
     if (found.length) {
-      const result = dedupeElements(found);
+      const result = contributors > 1 ? dedupeElements(found) : found;
       if (result.length) return result;
     }
 
@@ -318,6 +357,41 @@ export function createResolver({ profiles, report, logger = {} }) {
     }
 
     return [];
+  }
+
+  function resolve(key, args = []) {
+    const kind = kindOf(key);
+    const input = args[0];
+    const currentEpoch = epochOf();
+    if (currentEpoch !== memoEpoch) {
+      memoEpoch = currentEpoch;
+      resetMemo();
+    }
+
+    // Page answers are the same for every caller during one scan.
+    const pageKey = currentEpoch > 0 && (kind === 'page-list' || kind === 'page-single') ? rootOf(input) : null;
+    if (pageKey) {
+      const memo = pageMemo.get(pageKey);
+      if (memo?.has(key)) return memo.get(key);
+    }
+
+    // A negative element answer ("this post has no media / header slot") is
+    // final only for this pass; X can mount the target before the next scan.
+    const missKey = currentEpoch > 0 && isElement(input) && kind !== 'page-list' && kind !== 'page-single' ? input : null;
+    if (missKey) {
+      const memo = missMemo.get(missKey);
+      if (memo?.has(key)) return memo.get(key);
+    }
+
+    const connected = isElement(input) ? input.isConnected !== false : false;
+    const ownedId = connected ? owners.get(input) || null : null;
+    const cacheKey = cacheable(kind, input, ownedId) ? input : null;
+
+    const value = resolveValue(key, args, kind, input, ownedId, cacheKey);
+
+    if (pageKey) memoPut(pageMemo, pageKey, key, value);
+    else if (missKey && isNegative(value)) memoPut(missMemo, missKey, key, value);
+    return value;
   }
 
   return {

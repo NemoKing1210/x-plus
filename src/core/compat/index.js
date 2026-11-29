@@ -9,6 +9,7 @@
  */
 
 import { Codes, isVerbose, logError, logInfo, logWarn } from '../debug.js';
+import { getScanEpoch } from '../scan.js';
 import { combinedCss } from './css.js';
 import { detectGeneration } from './detect.js';
 import { KINDS } from './kinds.js';
@@ -25,6 +26,9 @@ let redetected = false;
 const resolver = createResolver({
   profiles: PROFILES,
   report,
+  // Several features asking the same page question during one scan share the
+  // answer; negative element answers live for one scan only.
+  epoch: getScanEpoch,
   logger: {
     miss: (key) => {
       logInfo('compat', `${Codes.COMPAT_MISS} no profile answered ${key}`);

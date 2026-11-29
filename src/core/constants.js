@@ -58,6 +58,12 @@ export const THEME_ATTR = 'data-xp-theme';
 
 /** Debounce for DOM mutation rescans. */
 export const SCAN_DEBOUNCE_MS = 350;
+/**
+ * Upper bound on how long the shared scan may be postponed by a continuous
+ * stream of mutations. Without it, X's timeline could keep resetting the
+ * debounce and new posts would never get their buttons until scrolling stops.
+ */
+export const SCAN_MAX_WAIT_MS = 1000;
 /** Poll interval for SPA URL changes that bypass the History API hooks. */
 export const NAVIGATION_POLL_MS = 500;
 /** Soft advisory budget for the settings cache meter. */

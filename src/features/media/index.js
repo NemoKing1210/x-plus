@@ -40,6 +40,8 @@ registerFeature({
     photoGrid: field.bool(true),
     /** Open post photos in our own gallery instead of X's photo page. */
     photoGallery: field.bool(false),
+    /** In the gallery, ↑ / ↓ open the previous / next post that has photos. */
+    photoPostNav: field.bool(true),
   },
 
   tabs: mediaTabs,

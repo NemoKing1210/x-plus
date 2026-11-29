@@ -60,6 +60,8 @@ const CHIP_OFFSET = 30;
 /** @type {AutoplayApi | null} */
 let api = null;
 let frame = 0;
+/** Whether a countdown run is live (started and not stopped yet). */
+let running = false;
 let last = 0;
 let elapsed = 0;
 let current = null;
@@ -404,6 +406,7 @@ function tick(now) {
 /** Start (or keep) the countdown. Idempotent. */
 export function runAutoplay(handlers) {
   api = handlers;
+  running = true;
   if (frame) return;
   last = performance.now();
   elapsed = 0;
@@ -421,6 +424,10 @@ export function runAutoplay(handlers) {
 }
 
 export function stopAutoplay() {
+  // Called from every scan (`syncShorts`): nothing to undo when the countdown
+  // was never started, and the video sweep below is a document-wide query.
+  if (!running) return;
+  running = false;
   if (frame) cancelAnimationFrame(frame);
   frame = 0;
   current = null;

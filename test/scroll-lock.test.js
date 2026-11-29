@@ -57,3 +57,43 @@ test('the scroll lock touches the root only and restores a moved page', async ()
   assert.deepEqual(scrolledTo, [400]);
   assert.equal(globalThis.window.scrollY, 400);
 });
+
+test('an overlay can keep an offset it scrolled to on purpose', async () => {
+  const classes = new Set();
+  const scrolledTo = [];
+  const html = {
+    classList: {
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+      contains: (name) => classes.has(name),
+    },
+    scrollTop: 0,
+  };
+  const body = { style: {} };
+  globalThis.document = { documentElement: html, body };
+  globalThis.window = {
+    scrollY: 500,
+    scrollTo: (x, y) => {
+      scrolledTo.push(y);
+      globalThis.window.scrollY = y;
+    },
+  };
+
+  const { keepPageScroll, lockPageScroll, unlockPageScroll } = await import('../src/ui/scroll-lock.js');
+
+  lockPageScroll();
+  // The gallery followed ↑ / ↓ to another post with a smooth scroll.
+  globalThis.window.scrollY = 2500;
+  keepPageScroll();
+  unlockPageScroll();
+
+  assert.deepEqual(scrolledTo, []);
+  assert.equal(globalThis.window.scrollY, 2500);
+  assert.equal(classes.has('xp-scroll-lock'), false);
+
+  // Outside a lock there is nothing to keep.
+  keepPageScroll();
+  lockPageScroll();
+  unlockPageScroll();
+  assert.deepEqual(scrolledTo, []);
+});

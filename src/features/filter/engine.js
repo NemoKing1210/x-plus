@@ -1,5 +1,6 @@
 import { dom } from '../../core/compat/index.js';
 import { UI_ATTR } from '../../core/constants.js';
+import { createCellMarks, MARK_ATTR } from './cell-marks.js';
 import { readPost, focalArticleFor } from './facts.js';
 import { compileRules, postMatches } from './match.js';
 
@@ -15,7 +16,6 @@ import { compileRules, postMatches } from './match.js';
 
 const STYLE_ID = 'xp-filter-style';
 const PEEK_STYLE_ID = 'xp-filter-peek-style';
-const MARK_ATTR = 'data-xp-filtered';
 const PEEK_ATTR = 'data-xp-peek';
 /** Most time one callback may spend on posts before yielding to the next frame. */
 const BUDGET_MS = 8;
@@ -29,8 +29,8 @@ let rules = [];
 let observer = null;
 const dirty = new Set();
 let frame = 0;
-/** article → the cell we marked, so a stale mark can be taken back. */
-let marked = new WeakMap();
+/** post → cell claims; a shared cell stays marked while any post needs it. */
+const marked = createCellMarks();
 
 function ensureStyle(id) {
   let style = document.getElementById(id);
@@ -46,7 +46,7 @@ function clearMarks() {
   for (const node of document.querySelectorAll(`[${MARK_ATTR}]`)) {
     node.removeAttribute(MARK_ATTR);
   }
-  marked = new WeakMap();
+  marked.reset();
 }
 
 /**
@@ -68,15 +68,8 @@ function process(article, focal) {
   const cell = dom.getPostCell(post) || post;
   const facts = readPost(post, focal);
   const hit = facts ? postMatches(rules, facts) : false;
-  const previous = marked.get(post);
-  if (previous) previous.removeAttribute(MARK_ATTR);
-  if (hit) {
-    cell.setAttribute(MARK_ATTR, '');
-    marked.set(post, cell);
-  } else {
-    cell.removeAttribute(MARK_ATTR);
-    marked.delete(post);
-  }
+  if (hit) marked.claim(post, cell);
+  else marked.release(post);
 }
 
 /** Process queued posts; whatever does not fit the budget moves to the next frame. */
@@ -188,13 +181,16 @@ export function previewRule(rule) {
   const primary = dom.getPrimaryColumn(document);
   if (!primary) return 0;
   const focal = focalArticleFor(document);
+  const cells = [];
   for (const article of dom.getArticles(primary)) {
     const facts = readPost(article, focal);
     if (!facts || !postMatches(compiled, facts)) continue;
-    const cell = dom.getPostCell(article) || article;
-    cell.setAttribute(PEEK_ATTR, '');
-    if (isOnScreen(cell)) count += 1;
+    cells.push(dom.getPostCell(article) || article);
   }
+  // Write every attribute first, then read layout once: interleaving the
+  // writes with `getBoundingClientRect` forced a layout per match.
+  for (const cell of cells) cell.setAttribute(PEEK_ATTR, '');
+  for (const cell of cells) if (isOnScreen(cell)) count += 1;
   if (count) ensureStyle(PEEK_STYLE_ID).textContent = PEEK_CSS;
   return count;
 }

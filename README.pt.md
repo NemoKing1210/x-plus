@@ -4,7 +4,7 @@
 [![CI](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml)
 [![Instalar userscript](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![Versão](https://img.shields.io/badge/version-0.16.9-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/version-0.17.0-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 [English](https://github.com/NemoKing1210/x-plus/blob/main/README.md) · [Русский](https://github.com/NemoKing1210/x-plus/blob/main/README.ru.md) · [中文](https://github.com/NemoKing1210/x-plus/blob/main/README.zh.md) · [Español](https://github.com/NemoKing1210/x-plus/blob/main/README.es.md) · **Português** · [Deutsch](https://github.com/NemoKing1210/x-plus/blob/main/README.de.md) · [Français](https://github.com/NemoKing1210/x-plus/blob/main/README.fr.md) · [日本語](https://github.com/NemoKing1210/x-plus/blob/main/README.ja.md)
 <!-- /xp:readme -->
@@ -120,9 +120,12 @@ O mesmo motor do [x-translator](https://github.com/NemoKing1210/x-translator):
   (ou desativar a mídia) restaura as versões próprias do X
 - Galeria de fotos (opcional): um clique em uma foto do post abre uma galeria
   em tela cheia em vez da página de foto do X — sem respostas ou linha do tempo;
-  todas as fotos do post com miniaturas (a faixa rola com a roda), `←` / `→`,
+  todas as fotos do post com miniaturas (a faixa rola com a roda), `←` / `→`
+  (e `↑` / `↓` ou os botões acima das miniaturas para o post anterior /
+  seguinte com fotos, para o qual a página rola suavemente),
   deslize, zoom, download, cópia para a área de transferência e
-  abrir original (Ctrl / Cmd / Shift + clique ainda abrem o visualizador do X)
+  abrir original; os vídeos da página pausam enquanto a galeria está aberta
+  (Ctrl / Cmd / Shift + clique ainda abrem o visualizador do X)
 - Zoom do visualizador de fotos: roda, arrastar, clique duplo, `+` / `-` / `0`,
   pinça em telas de toque
 

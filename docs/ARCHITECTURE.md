@@ -71,6 +71,12 @@ whenReady → boot()
   ← veil lifts, the posts on screen resolve in a wave
 ```
 
+`startScanning()` coalesces mutation bursts with a 350 ms debounce and a 1 s
+upper bound (`SCAN_MAX_WAIT_MS`): X's timeline can mutate faster than the
+debounce, and without the bound a new post could never get its buttons until
+scrolling stopped. Only an added element outside our UI, or the removal of our
+chrome / an enhanced post, counts as a reason to rescan.
+
 `general` has `order: 0`, so the UI language is configured before any other
 feature renders text; `appearance` (`order: 28`) sets the forced theme and the
 derived `--xp-*` palette, and re-applies on the `theme` event. Hook failures are
@@ -130,6 +136,13 @@ negative answer (`null`, `[]`) is **not** cached: X mounts the native translate
 bar after a click and media after a lazy load, so the next call must see it.
 `undefined` means "not mine — ask the next profile", which is how a profile
 answers for markup it does not know.
+
+**Per-scan memoization.** The shared scan runs as an epoch (`getScanEpoch()` in
+`core/scan.js`). Inside one scan the resolver answers each page capability once
+per root (many features ask `getArticles` / `getNav`), and it reuses a negative
+element answer, so "no media yet" costs one lookup for all callers. The epoch
+ends with the scan, so the next pass still sees a page that grew. Outside a scan
+(click handlers, tests) nothing is memoized.
 
 **CSS unions.** Static rules cannot call functions, so `cssFor(key)` builds
 `:is(legacyFragment, modernFragment)` from the profiles' `css` blocks. A
@@ -236,7 +249,9 @@ new sections **without persisting**; a debounced preview keeps typing cheap.
 `snapshotSettings()` is taken when the panel opens. **Save** calls
 `saveSettings(draft)` and persists; **Cancel**, Escape or closing restores the
 snapshot. The footer shows a “Previewing — not saved” status while the draft
-differs from the baseline.
+differs from the baseline. In-page quick actions (`updateFeatureSettings`) and
+`exportSettings()` work on the persisted snapshot too, so a preview is never
+written to storage or into a backup.
 
 Tabs are collected from the registry (feature `order`, then declaration order).
 A tab is either a spec (`sections` → `controls`, rendered by `renderer.js`) or
@@ -332,7 +347,7 @@ in `api.js`, add its host to `@connect` in `vite.config.js`.
 
 `viewer.js` is independent of downloads: delegated capture-phase listeners (wheel, pointer, dblclick, keys) apply a CSS transform to the `<img>` of X's full-screen photo view (`dom.getViewerImages` / `dom.getViewerStage`) and swap in `name=orig` while zoomed.
 
-`gallery.js` (setting `photoGallery`, off by default) intercepts a primary click on a post photo in the capture phase (a media host of an article; Ctrl / Cmd / Shift / Alt clicks and buttons on the photo are left alone), collects the photos of that post / quote from the DOM (`getMediaHosts`) and shows them in its own full-screen overlay (`styles/gallery.css`) — no route change, no extra requests besides the images (`name=large`, `orig` once zoomed). It owns its keys (`Esc`, `←` `→`, `+` `-` `0`) and closes on navigation. `openGalleryView({ slides, label, onClose })` exposes the same overlay to other features; a slide may carry a ready `blob` and `fileName`, so the screenshot preview is saved and copied from memory without fetching its `blob:` URL, and the view is marked external so media settings passes do not close it.
+`gallery.js` (setting `photoGallery`, off by default) intercepts a primary click on a post photo in the capture phase (a media host of an article; Ctrl / Cmd / Shift / Alt clicks and buttons on the photo are left alone), collects the photos of that post / quote from the DOM (`getMediaHosts`) and shows them in its own full-screen overlay (`styles/gallery.css`) — no route change, no extra requests besides the images (`name=large`, `orig` once zoomed). It owns its keys (`Esc`, `←` `→`, `↑` `↓`, `+` `-` `0`) and closes on navigation. With `photoPostNav` (on by default) `↑` / `↓` call `post-nav.js`: it walks `dom.getArticles(document)` from the current article to the nearest post in that direction whose own photos can be shown (`articlePhotoImages` — video hosts, quotes and sensitive-content photos are skipped), then swaps the slides, the post context and the thumbnail strip in place instead of reopening the viewer. The jump also calls `scrollToPost` (`dom.getPostCell` to the middle of the page, native smooth scroll unless reduced motion is on) and marks `keepPageScroll()`, so releasing the scroll lock leaves the feed at that post instead of jumping back to where the gallery was opened. The same two steps have a chevron-up / chevron-down pill in the bottom control row beside the zoom pill; it is hidden when `photoPostNav` is off or the view has no article (the screenshot preview), and each button is disabled when no post with photos exists in that direction. While the view is up, `pause-videos.js` pauses every playing `<video>` and keeps catching new `play` events with a capture listener; closing resumes only the videos it stopped, never ones the user had paused. `openGalleryView({ slides, label, onClose })` exposes the same overlay to other features; a slide may carry a ready `blob` and `fileName`, so the screenshot preview is saved and copied from memory without fetching its `blob:` URL, and the view is marked external (no article → `↑` / `↓` do nothing) so media settings passes do not close it.
 
 ```
 click → getTweetId(article)

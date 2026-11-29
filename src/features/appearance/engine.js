@@ -108,11 +108,29 @@ export function clearAppearance() {
 }
 
 /**
+ * Guard against re-entry: `setForcedTheme` emits `theme` synchronously, and the
+ * theme listener re-applies the appearance. Without the guard that nested call
+ * runs the whole apply again — reading the palette and rewriting the sheet —
+ * and can overwrite the settings that triggered it.
+ */
+let applying = false;
+
+/**
  * @param {object} section  the `appearance` settings section
  * @returns {boolean} whether anything is applied
  */
 export function applyAppearance(section = {}) {
   if (typeof document === 'undefined') return false;
+  if (applying) return true;
+  applying = true;
+  try {
+    return applyAppearanceNow(section);
+  } finally {
+    applying = false;
+  }
+}
+
+function applyAppearanceNow(section) {
   if (section?.enabled === false) {
     clearAppearance();
     return false;

@@ -1,6 +1,6 @@
 import { Codes, logError } from '../../core/debug.js';
 import { icon } from '../../ui/icons.js';
-import { lockPageScroll, unlockPageScroll } from '../../ui/scroll-lock.js';
+import { keepPageScroll, lockPageScroll, unlockPageScroll } from '../../ui/scroll-lock.js';
 import { showToast } from '../../ui/toast.js';
 import { el } from '../../utils/dom.js';
 import { saveBlob } from '../../utils/download.js';
@@ -10,7 +10,9 @@ import { mediaHostAt, postContext } from './context.js';
 import { canCopyImages, copyImage } from './copy.js';
 import { downloadFile } from './download.js';
 import { buildFileName } from './filename.js';
-import { PHOTO_IMG, photoAt } from './photos.js';
+import { pauseVideos } from './pause-videos.js';
+import { PHOTO_IMG, isBlurred, photoAt } from './photos.js';
+import { neighbourPost, scrollToPost } from './post-nav.js';
 import { getMediaHosts } from './tweet.js';
 
 /**
@@ -20,10 +22,12 @@ import { getMediaHosts } from './tweet.js';
  *
  *  - all photos of the post (or of the quoted post) in one carousel, with
  *    thumbnails (the strip scrolls with the wheel), ← / → keys, buttons and
- *    swipe;
+ *    swipe; ↑ / ↓ step to the previous / next post on the page that has
+ *    photos, so the viewer stays open;
  *  - wheel / pinch zoom towards the cursor, drag to pan, double click toggles
  *    zoom, `+` `-` `0` keys; the original rendition loads while zoomed;
  *  - download (honours the file name template) and open-original buttons;
+ *  - videos behind the overlay are paused (and played again on close);
  *  - Esc, a click on the backdrop or a swipe down closes it.
  *
  * Ctrl / Cmd / Shift / Alt clicks and non-primary buttons are left to the
@@ -49,6 +53,10 @@ let installed = false;
 let view = null;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/** Follow the page's reduced-motion preference for the post scroll. */
+const reducedMotion = () =>
+  Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
 
 /* ------------------------------------------------------------------ */
 /* Slides                                                              */
@@ -80,18 +88,21 @@ function extensionOf(src) {
   }
 }
 
-/** Sensitive-content photos stay behind X's own warning. */
-function isBlurred(img, host) {
-  for (let node = img; node && node !== host.parentElement; node = node.parentElement) {
-    if (/blur/.test(getComputedStyle(node).filter)) return true;
-  }
-  return false;
+/** One slide of the carousel from a feed photo. */
+function slideOf(img) {
+  const thumb = img.currentSrc || img.src;
+  return {
+    thumb: sized(thumb, 'small'),
+    view: sized(thumb, VIEW_SIZE),
+    full: sized(thumb, FULL_SIZE),
+    alt: img.alt || '',
+  };
 }
 
 /**
  * Photos of the post a click landed in, in display order. One media host can
  * hold several photos (a modern photo grid), so every image counts.
- * @returns {{ slides: object[], index: number, post: object } | null}
+ * @returns {{ slides: object[], index: number, post: object, article: Element } | null}
  */
 function collect(host, article, target) {
   const hosts = getMediaHosts(article).filter((h) => h.kind === 'photo');
@@ -109,18 +120,12 @@ function collect(host, article, target) {
         if (img === clickedPhoto) return null;
         continue;
       }
-      const thumb = img.currentSrc || img.src;
       if (img === clickedPhoto) index = slides.length;
-      slides.push({
-        thumb: sized(thumb, 'small'),
-        view: sized(thumb, VIEW_SIZE),
-        full: sized(thumb, FULL_SIZE),
-        alt: img.alt || '',
-      });
+      slides.push(slideOf(img));
     }
   }
   if (index < 0) return null;
-  return { slides, index, post: postContext(article, host, clicked.owner) };
+  return { slides, index, post: postContext(article, host, clicked.owner), article };
 }
 
 /* ------------------------------------------------------------------ */
@@ -140,8 +145,9 @@ function iconButton(className, iconName, label, onActivate) {
   return node;
 }
 
-function createView({ slides, index, post, label = '', onClose = null }) {
+function createView({ slides, index, post, article = null, label = '', onClose = null }) {
   const state = {
+    article,
     slides,
     index,
     post,
@@ -155,18 +161,22 @@ function createView({ slides, index, post, label = '', onClose = null }) {
     /** Whether the current gesture started on the photo itself. */
     downOnPhoto: false,
     moved: false,
+    /** Whether post navigation moved the page, so closing keeps that offset. */
+    scrolled: false,
     busy: false,
     opener: document.activeElement,
     /** Bumped on every slide change so late image loads are ignored. */
     token: 0,
   };
 
+  // Pause the timeline's videos for the lifetime of the gallery.
+  const resumeVideos = pauseVideos();
+
   const root = el('div', 'xp-gallery');
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', label || tm('gallery'));
   root.tabIndex = -1;
-  root.classList.toggle('has-strip', slides.length > 1);
 
   const stage = el('div', 'xp-gallery__stage');
   const img = el('img', 'xp-gallery__img');
@@ -198,6 +208,8 @@ function createView({ slides, index, post, label = '', onClose = null }) {
 
   const prev = iconButton('xp-gallery__nav xp-gallery__nav--prev', 'chevronLeft', tm('galleryPrev'), () => go(-1));
   const next = iconButton('xp-gallery__nav xp-gallery__nav--next', 'chevronRight', tm('galleryNext'), () => go(1));
+  const postPrev = iconButton('xp-gallery__pbtn', 'chevronUp', tm('galleryPostPrev'), () => goPost(-1));
+  const postNext = iconButton('xp-gallery__pbtn', 'chevronDown', tm('galleryPostNext'), () => goPost(1));
 
   const zoomOut = el('button', 'xp-gallery__zbtn', '−');
   const zoomIn = el('button', 'xp-gallery__zbtn', '+');
@@ -220,28 +232,44 @@ function createView({ slides, index, post, label = '', onClose = null }) {
   zoom.append(zoomOut, level, zoomIn);
 
   const strip = el('div', 'xp-gallery__strip');
-  const thumbs = slides.map((slide, i) => {
-    const thumb = el('button', 'xp-gallery__thumb');
-    thumb.type = 'button';
-    thumb.setAttribute('aria-label', tm('galleryPhoto', { n: i + 1 }));
-    const picture = el('img');
-    picture.src = slide.thumb;
-    picture.alt = '';
-    picture.draggable = false;
-    thumb.append(picture);
-    thumb.addEventListener('click', (event) => {
-      event.stopPropagation();
-      show(i);
+  const thumbs = [];
+
+  /** (Re)build the thumbnail strip for the current post. */
+  function buildStrip() {
+    strip.replaceChildren();
+    thumbs.length = 0;
+    state.slides.forEach((slide, i) => {
+      const thumb = el('button', 'xp-gallery__thumb');
+      thumb.type = 'button';
+      thumb.setAttribute('aria-label', tm('galleryPhoto', { n: i + 1 }));
+      const picture = el('img');
+      picture.src = slide.thumb;
+      picture.alt = '';
+      picture.draggable = false;
+      thumb.append(picture);
+      thumb.addEventListener('click', (event) => {
+        event.stopPropagation();
+        show(i);
+      });
+      strip.append(thumb);
+      thumbs.push(thumb);
     });
-    strip.append(thumb);
-    return thumb;
-  });
-  strip.hidden = slides.length < 2;
-  prev.hidden = slides.length < 2;
-  next.hidden = slides.length < 2;
+    const many = state.slides.length > 1;
+    strip.hidden = !many;
+    prev.hidden = !many;
+    next.hidden = !many;
+    root.classList.toggle('has-strip', many);
+  }
+  buildStrip();
 
   const bottom = el('div', 'xp-gallery__bottom');
-  bottom.append(zoom, strip);
+  const postnav = el('div', 'xp-gallery__postnav');
+  postnav.setAttribute('role', 'group');
+  postnav.setAttribute('aria-label', tm('galleryPostNav'));
+  postnav.append(postPrev, postNext);
+  const controls = el('div', 'xp-gallery__controls');
+  controls.append(postnav, zoom);
+  bottom.append(controls, strip);
   root.append(stage, bar, prev, next, bottom);
 
   /* ---- geometry ---- */
@@ -415,6 +443,37 @@ function createView({ slides, index, post, label = '', onClose = null }) {
 
   function go(step) {
     show(state.index + step);
+  }
+
+  /**
+   * `↑` / `↓`: the previous / next post on the page that has photos. The new
+   * post keeps the viewer open and starts at its first photo.
+   */
+  function goPost(step) {
+    if (!cfg().photoPostNav) return false;
+    const next = neighbourPost(state.article, step);
+    if (!next) return false;
+    state.article = next.article;
+    state.slides = next.images.map(slideOf);
+    state.post = postContext(next.article, null, 'main');
+    // Let show() treat the first photo as a fresh slide even when the previous
+    // post was already on photo 1.
+    state.index = -1;
+    buildStrip();
+    show(0, true);
+    scrollToPost(next.article, { smooth: !reducedMotion() });
+    state.scrolled = true;
+    updatePostNav();
+    return true;
+  }
+
+  /** The post buttons mirror the keys: hidden when the feature cannot act here. */
+  function updatePostNav() {
+    const on = Boolean(state.article) && cfg().photoPostNav;
+    postnav.hidden = !on;
+    if (!on) return;
+    postPrev.disabled = !neighbourPost(state.article, -1);
+    postNext.disabled = !neighbourPost(state.article, 1);
   }
 
   /* ---- download / copy ---- */
@@ -670,6 +729,14 @@ function createView({ slides, index, post, label = '', onClose = null }) {
         if (state.scale > 1) return;
         go(1);
         break;
+      case 'ArrowUp':
+        if (state.scale > 1) return;
+        goPost(-1);
+        break;
+      case 'ArrowDown':
+        if (state.scale > 1) return;
+        goPost(1);
+        break;
       case 'Home':
         show(0);
         break;
@@ -711,6 +778,7 @@ function createView({ slides, index, post, label = '', onClose = null }) {
 
   document.body.append(root);
   lockPageScroll();
+  updatePostNav();
   show(index, false);
   requestAnimationFrame(() => {
     root.classList.add('is-open');
@@ -723,7 +791,9 @@ function createView({ slides, index, post, label = '', onClose = null }) {
       window.removeEventListener('resize', onResize);
       state.token += 1;
       root.remove();
+      if (state.scrolled) keepPageScroll();
       unlockPageScroll();
+      resumeVideos();
       const { opener } = state;
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
       onClose?.();

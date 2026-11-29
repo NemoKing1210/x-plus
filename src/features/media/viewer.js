@@ -44,6 +44,8 @@ const state = {
 let installed = false;
 let pill = null;
 let pillLabel = null;
+/** Whether the last scan saw an open photo viewer (kept for the input gate). */
+let viewerPresent = false;
 
 /* ------------------------------------------------------------------ */
 /* Geometry                                                            */
@@ -55,6 +57,15 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 function viewerImages() {
   return dom.getViewerImages(document);
+}
+
+/**
+ * Cheap gate for the document-level input handlers: while no viewer is open
+ * they must not query the page at all, or a normal feed scroll pays for the
+ * viewer lookup on every wheel event. The scan refreshes `viewerPresent`.
+ */
+function viewerOpen() {
+  return Boolean(state.img?.isConnected) || viewerPresent;
 }
 
 /** The visible photo under the pointer (the carousel keeps neighbours off-screen). */
@@ -244,7 +255,7 @@ function stepZoom(factor) {
 
 
 function onWheel(event) {
-  if (!enabled()) return;
+  if (!enabled() || !viewerOpen()) return;
   const img = imageAt(event.clientX, event.clientY);
   if (!img) return;
   event.preventDefault();
@@ -262,7 +273,7 @@ function pinchDistance() {
 }
 
 function onPointerDown(event) {
-  if (!enabled()) return;
+  if (!enabled() || !viewerOpen()) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   const img = imageAt(event.clientX, event.clientY);
   if (!img) return;
@@ -331,7 +342,7 @@ function onClick(event) {
 }
 
 function onDoubleClick(event) {
-  if (!enabled()) return;
+  if (!enabled() || !viewerOpen()) return;
   const img = imageAt(event.clientX, event.clientY);
   if (!img) return;
   event.preventDefault();
@@ -344,7 +355,7 @@ function onDoubleClick(event) {
 function onKeyDown(event) {
   if (!enabled() || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target instanceof Element && event.target.closest(EDIT_TARGET)) return;
-  if (!viewerImages().length) return;
+  if (!viewerOpen()) return;
   if (event.key === '+' || event.key === '=') stepZoom(KEY_STEP);
   else if (event.key === '-' || event.key === '_') stepZoom(1 / KEY_STEP);
   else if (event.key === '0') resetZoom();
@@ -354,7 +365,12 @@ function onKeyDown(event) {
 }
 
 function onDragStart(event) {
-  if (enabled() && event.target instanceof Element && viewerImages().includes(event.target)) {
+  if (
+    enabled() &&
+    viewerOpen() &&
+    event.target instanceof Element &&
+    viewerImages().includes(event.target)
+  ) {
     event.preventDefault();
   }
 }
@@ -383,9 +399,12 @@ function install() {
  * once and drops zoom state when the viewer closed or moved to another photo.
  */
 export function syncPhotoViewer() {
-  if (enabled()) install();
-  if (enabled() && !state.img) {
-    const first = viewerImages().find((node) => node.getBoundingClientRect().width > 40);
+  const on = enabled();
+  if (on) install();
+  const images = on ? viewerImages() : [];
+  viewerPresent = images.length > 0;
+  if (on && !state.img) {
+    const first = images.find((node) => node.getBoundingClientRect().width > 40);
     if (first) adopt(first);
   }
   syncGrid();

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyAppearance, clearAppearance } from '../src/features/appearance/engine.js';
+import { getForcedTheme, observePageTheme } from '../src/core/theme.js';
 import { GLASS_ATTR, REDUCE_MOTION_ATTR, SKIN_ATTR, STYLE_ID } from '../src/features/appearance/config.js';
 
 /**
@@ -13,6 +14,7 @@ function withDom(run) {
     document: globalThis.document,
     window: globalThis.window,
     getComputedStyle: globalThis.getComputedStyle,
+    MutationObserver: globalThis.MutationObserver,
   };
   const attrs = new Map();
   const nodes = new Map();
@@ -46,6 +48,10 @@ function withDom(run) {
   };
   globalThis.window = {
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+  };
+  globalThis.MutationObserver = class {
+    observe() {}
+    disconnect() {}
   };
   globalThis.getComputedStyle = () => {
     reads += 1;
@@ -121,6 +127,23 @@ test('the palette is read with our own overrides disabled', () => {
     assert.ok(reads > 0);
     assert.ok(readsWhileDisabled > 0, 'the generated sheet was disabled while reading');
     clearAppearance();
+  });
+});
+
+test('a theme flip does not let the theme bus undo the theme being applied', () => {
+  withDom(() => {
+    // The theme bus fires synchronously from inside setForcedTheme, so the
+    // listener that re-applies the appearance used to run a whole second apply
+    // with the previous settings and win over the call that triggered it.
+    const dispose = observePageTheme(() => applyAppearance({ theme: 'light' }));
+    try {
+      applyAppearance({ theme: 'light' });
+      applyAppearance({ theme: 'dark', accent: '#ffd400' });
+      assert.equal(getForcedTheme(), 'dark', 'the applied choice survives its own theme event');
+    } finally {
+      dispose();
+      clearAppearance();
+    }
   });
 });
 

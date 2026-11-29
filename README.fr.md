@@ -4,7 +4,7 @@
 [![CI](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml)
 [![Installer le userscript](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.16.9-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.17.0-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 [English](https://github.com/NemoKing1210/x-plus/blob/main/README.md) · [Русский](https://github.com/NemoKing1210/x-plus/blob/main/README.ru.md) · [中文](https://github.com/NemoKing1210/x-plus/blob/main/README.zh.md) · [Español](https://github.com/NemoKing1210/x-plus/blob/main/README.es.md) · [Português](https://github.com/NemoKing1210/x-plus/blob/main/README.pt.md) · [Deutsch](https://github.com/NemoKing1210/x-plus/blob/main/README.de.md) · **Français** · [日本語](https://github.com/NemoKing1210/x-plus/blob/main/README.ja.md)
 <!-- /xp:readme -->
@@ -125,8 +125,11 @@ Le même moteur que [x-translator](https://github.com/NemoKing1210/x-translator)
 - Galerie de photos (en option) : un clic sur une photo du post ouvre une galerie
   plein écran rapide au lieu de la page photo de X — sans réponses ni timeline ;
   toutes les photos du post avec vignettes (la bande défile à la molette),
-  `←` / `→`, balayage, zoom,
-  téléchargement, copie dans le presse-papiers et ouverture de l’original (Ctrl /
+  `←` / `→` (et `↑` / `↓` ou les boutons au-dessus des vignettes pour le post
+  précédent / suivant avec photos, vers lequel la page défile en douceur),
+  balayage, zoom,
+  téléchargement, copie dans le presse-papiers et ouverture de l’original ; les
+  vidéos de la page se mettent en pause tant que la galerie est ouverte (Ctrl /
   Cmd / Maj + clic ouvrent toujours la visionneuse de X)
 - Zoom de la visionneuse : molette, glisser, double clic, `+` / `-` / `0`,
   pincement sur écran tactile

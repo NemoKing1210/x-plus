@@ -1,6 +1,6 @@
 import { emit } from '../../core/bus.js';
 import { dom } from '../../core/compat/index.js';
-import { SHORTS_CELL_ATTR, SHORTS_FOCUS_ATTR, SHORTS_SETTLED_ATTR, SHORTS_SURFACE_ATTR, SHORTS_UNCLIP_ATTR } from '../../core/constants.js';
+import { SHORTS_CELL_ATTR, SHORTS_FOCUS_ATTR, SHORTS_SETTLED_ATTR, SHORTS_SURFACE_ATTR, SHORTS_UNCLIP_ATTR, UI_ATTR } from '../../core/constants.js';
 import { isVerbose, logInfo } from '../../core/debug.js';
 import { getFeatureSettings, updateFeatureSettings } from '../../core/settings.js';
 import { isVisible } from '../../utils/dom.js';
@@ -158,8 +158,25 @@ function clearOverlayRecheck() {
 }
 
 /** The sidebar / left navigation: the wheel over them scrolls natively. */
+let chromeNodes = [];
+
+/**
+ * Resolve the page chrome once per sync instead of on every wheel event: the
+ * wheel handler runs for the whole session, and two document queries per tick
+ * were part of the scroll cost.
+ */
+function refreshChrome() {
+  chromeNodes = [dom.getSidebarColumn(document), dom.getLeftNav(document)].filter(Boolean);
+}
+
 function inChrome(node) {
-  return [dom.getSidebarColumn(document), dom.getLeftNav(document)].some((bar) => bar?.contains(node));
+  for (const bar of chromeNodes) if (bar.contains(node)) return true;
+  return false;
+}
+
+/** Our panels and buttons handle their own input (settings, nav, toasts). */
+function inOwnUi(node) {
+  return Boolean(node.closest?.(`[${UI_ATTR}]`));
 }
 
 /* ------------------------------------------------------------------ */
@@ -685,21 +702,21 @@ function scrollToUnit(unit, units = null) {
 }
 
 /** Move one post up (-1) or down (1). */
-function go(direction) {
+function go(direction, units = null) {
   pulseNav(direction);
-  const units = collect();
-  const current = pickActive(units);
+  const list = units ?? collect();
+  const current = pickActive(list);
   if (!current) return;
-  const target = units[units.indexOf(current) + direction];
+  const target = list[list.indexOf(current) + direction];
   if (target) {
-    scrollToUnit(target, units);
+    scrollToUnit(target, list);
     return;
   }
   // The neighbour is not in the DOM yet (X renders a window of the feed, and
   // loads more at the end): move a little in that direction so it gets
   // rendered, never to the start of the feed.
   const top = clamp(Math.round(window.scrollY + direction * window.innerHeight * 0.6), 0, maxScroll());
-  if (top !== window.scrollY) animateTo(() => top, null, units);
+  if (top !== window.scrollY) animateTo(() => top, null, list);
 }
 
 /** Button handler: one step at a time, like the keys. */
@@ -731,7 +748,8 @@ function onWheel(event) {
   if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
   const direction = Math.sign(event.deltaY);
   if (!direction || !(event.target instanceof Element)) return;
-  if (inChrome(event.target) || overlayOpen()) return;
+  // Cheap target checks first; the overlay lookup has its own cache.
+  if (inOwnUi(event.target) || inChrome(event.target) || overlayOpen()) return;
   const now = performance.now();
   const strength = Math.abs(event.deltaY);
   // A new gesture starts after a pause or with a stronger push; the tail of a
@@ -749,7 +767,9 @@ function onWheel(event) {
     return;
   }
 
-  const current = pickActive(collect());
+  // One collect for the whole step: `go` uses the same list for its target.
+  const units = collect();
+  const current = pickActive(units);
   if (!current) return;
 
   // A post (or thread) taller than the screen scrolls natively until its edge is in view.
@@ -760,7 +780,7 @@ function onWheel(event) {
 
   event.preventDefault();
   event.stopPropagation();
-  go(direction);
+  go(direction, units);
 }
 
 function onKeyDown(event) {
@@ -771,7 +791,7 @@ function onKeyDown(event) {
   // Pause / resume key of auto-scroll (a plain key, set in the settings).
   if (cfg.autoplay && cfg.autoKey && event.code === cfg.autoKey && !event.shiftKey) {
     const origin = event.target instanceof Element ? event.target : document.activeElement;
-    if (origin?.closest?.(INTERACTIVE_SELECTOR) || overlayOpen()) return;
+    if (inOwnUi(origin) || origin?.closest?.(INTERACTIVE_SELECTOR) || overlayOpen()) return;
     event.preventDefault();
     event.stopPropagation();
     if (!event.repeat) {
@@ -788,7 +808,7 @@ function onKeyDown(event) {
   const direction = space ? (event.shiftKey ? -1 : 1) : (KEY_STEP[event.code] ?? KEY_STEP[event.key]);
   if (!direction) return;
   const target = event.target instanceof Element ? event.target : document.activeElement;
-  if (target?.closest?.(INTERACTIVE_SELECTOR) || overlayOpen()) return;
+  if (inOwnUi(target) || target?.closest?.(INTERACTIVE_SELECTOR) || overlayOpen()) return;
   if (space && target?.closest?.(PRESSABLE_SELECTOR)) return;
 
   event.preventDefault();
@@ -843,6 +863,7 @@ const AUTOPLAY_API = {
 /** Bring the mode in line with the settings and the current page. Idempotent. */
 export function syncShorts() {
   const cfg = getFeatureSettings('shorts');
+  refreshChrome();
   const style = document.documentElement.style;
   style.setProperty('--xp-shorts-scale', String(cfg.scale / 100));
   style.setProperty('--xp-shorts-blur', `${cfg.blur}px`);

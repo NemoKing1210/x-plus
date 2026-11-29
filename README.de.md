@@ -4,7 +4,7 @@
 [![CI](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml)
 [![Userscript installieren](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.16.9-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.17.0-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 [English](https://github.com/NemoKing1210/x-plus/blob/main/README.md) · [Русский](https://github.com/NemoKing1210/x-plus/blob/main/README.ru.md) · [中文](https://github.com/NemoKing1210/x-plus/blob/main/README.zh.md) · [Español](https://github.com/NemoKing1210/x-plus/blob/main/README.es.md) · [Português](https://github.com/NemoKing1210/x-plus/blob/main/README.pt.md) · **Deutsch** · [Français](https://github.com/NemoKing1210/x-plus/blob/main/README.fr.md) · [日本語](https://github.com/NemoKing1210/x-plus/blob/main/README.ja.md)
 <!-- /xp:readme -->
@@ -130,9 +130,12 @@ Dieselbe Engine wie in [x-translator](https://github.com/NemoKing1210/x-translat
   her
 - Fotogalerie (optional): Ein Klick auf ein Foto im Beitrag öffnet eine schnelle
   Vollbildgalerie statt X' Fotoseite — ohne Antworten oder Timeline; alle Fotos
-  des Beitrags mit Miniaturen (die Leiste scrollt mit dem Mausrad), `←` / `→`,
+  des Beitrags mit Miniaturen (die Leiste scrollt mit dem Mausrad), `←` / `→`
+  (und `↑` / `↓` oder die Schaltflächen über den Miniaturen für den vorherigen /
+  nächsten Beitrag mit Fotos, zu dem die Seite weich scrollt),
   Wischen, Zoom, Download, Kopieren in die Zwischenablage und Original
-  öffnen (Strg / Cmd / Umschalt + Klick öffnet weiterhin X' Viewer)
+  öffnen; Videos auf der Seite pausieren, solange die Galerie offen ist
+  (Strg / Cmd / Umschalt + Klick öffnet weiterhin X' Viewer)
 - Zoom im Foto-Viewer: Mausrad, Ziehen, Doppelklick, `+` / `-` / `0`, Pinch auf
   Touchscreens
 

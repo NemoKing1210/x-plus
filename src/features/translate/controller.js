@@ -17,6 +17,7 @@ import {
 import {
   ATTR,
   AUTO_TRANSLATE_MAX_INFLIGHT,
+  AUTO_TRANSLATE_RETRY_MS,
   cfg,
   isAutoMode,
   tr,
@@ -35,6 +36,7 @@ import {
 import { getLanguageSkipReason, isAccountBlocked } from './filters.js';
 import { shouldSkipForNativeAutoTranslate } from './native.js';
 import {
+  findHeaderActionsSlot,
   findPostTextRoots,
   getToolbar,
   getTranslateButton,
@@ -56,12 +58,23 @@ let autoInflight = 0;
 /** @type {HTMLElement[]} */
 const autoQueue = [];
 /**
+ * Posts currently intersecting the viewport. The automatic passes only look at
+ * these: X keeps a long tail of posts in the DOM, and re-checking all of them on
+ * every scan was a full-document pass for posts the user cannot see.
+ * @type {Set<HTMLElement>}
+ */
+const visiblePosts = new Set();
+/**
  * Text root that a header button / toolbar currently acts on. X can replace
  * the text node and leave our chrome in the enclosing article, so the element
  * captured when the listener was bound may already be detached.
  * @type {WeakMap<Element, HTMLElement>}
  */
 const ownerOf = new WeakMap();
+
+/** Locale the mounted buttons were labelled in, and whether a relabel is due. */
+let labelsLocale = '';
+let labelsDirty = true;
 
 /* ------------------------------------------------------------------ */
 /* Event wiring                                                        */
@@ -71,14 +84,15 @@ const ownerOf = new WeakMap();
  * Does this text node currently show one of our translations?
  *
  * In replace / split / hover mode the state lives in attributes on the node
- * itself. In panel mode the result sits in the toolbar, so check its state
- * (and `contentSig`, which is set before the panel's open animation starts).
+ * itself. In panel mode the result sits in the toolbar, so check that the box
+ * is actually open. `contentSig` alone is not enough: it is also set before the
+ * panel opens, and it survives X dropping the toolbar (the post would then
+ * claim a translation that is not on screen).
  */
 function postShowsTranslation(postEl) {
   if (postEl.hasAttribute(ATTR.originalHtml) || postEl.hasAttribute(ATTR.translatedHtml)) {
     return true;
   }
-  if (postEl.hasAttribute(ATTR.contentSig)) return true;
   const box = getToolbar(postEl)?.querySelector(`[${ATTR.result}]`);
   return Boolean(box && box.classList.contains('is-open'));
 }
@@ -126,6 +140,7 @@ function bindToolbar(bar, postEl) {
         const translateBtn = getTranslateButton(current);
         if (translateBtn) {
           current.removeAttribute(ATTR.autoDone);
+          current.removeAttribute(ATTR.autoRetry);
           runTranslate(current, translateBtn);
         }
       }
@@ -236,6 +251,7 @@ async function runTranslate(postEl, btn) {
       });
       applyShownButton(btn, postEl);
     }
+    postEl.removeAttribute(ATTR.autoRetry);
     postEl.setAttribute(ATTR.autoDone, '1');
   } catch (error) {
     if (!postEl.isConnected || postEl.textContent.length !== signature) {
@@ -254,7 +270,12 @@ async function runTranslate(postEl, btn) {
       showResult(postEl, { error: tr('errNetwork') });
     }
     applyIdleButton(btn, postEl);
-    postEl.setAttribute(ATTR.autoDone, '1');
+    // A failure is not a verdict: keep the post eligible for the automatic
+    // pass, but back off so a dead provider is not retried on every scan.
+    postEl.removeAttribute(ATTR.autoDone);
+    if (isAutoMode()) {
+      postEl.setAttribute(ATTR.autoRetry, String(Date.now() + AUTO_TRANSLATE_RETRY_MS));
+    }
   }
 }
 
@@ -267,6 +288,7 @@ function onTranslateClick(postEl, btn) {
     return;
   }
   postEl.removeAttribute(ATTR.autoDone);
+  postEl.removeAttribute(ATTR.autoRetry);
   runTranslate(postEl, btn);
 }
 
@@ -338,6 +360,7 @@ export function translateInCell(cell) {
 
 function stopAutoTranslate() {
   autoQueue.length = 0;
+  visiblePosts.clear();
   // Do not reset `autoInflight`: requests already in flight still settle, and
   // zeroing the counter would let a re-enabled mode exceed the concurrency cap.
   if (visibilityObserver) {
@@ -346,6 +369,14 @@ function stopAutoTranslate() {
   }
   document.querySelectorAll(`[${ATTR.observed}]`).forEach((el) => {
     el.removeAttribute(ATTR.observed);
+  });
+  // Queued marks must go too: a post left flagged `autoQueued` would be skipped
+  // by every later pass and never translate once the mode is back on.
+  document.querySelectorAll(`[${ATTR.autoQueued}]`).forEach((el) => {
+    el.removeAttribute(ATTR.autoQueued);
+  });
+  document.querySelectorAll(`[${ATTR.autoRetry}]`).forEach((el) => {
+    el.removeAttribute(ATTR.autoRetry);
   });
 }
 
@@ -379,6 +410,8 @@ function enqueueAutoTranslate(postEl) {
   // Cheap DOM flags first: most posts on the page are already done or queued.
   if (postEl.getAttribute(ATTR.autoDone) === '1') return;
   if (postEl.getAttribute(ATTR.autoQueued) === '1') return;
+  // A post that just failed waits for its backoff to expire.
+  if (Number(postEl.getAttribute(ATTR.autoRetry) || 0) > Date.now()) return;
   if (!shouldAutoTranslatePost(postEl) || blockedByShorts(postEl)) return;
   const btn = getTranslateButton(postEl);
   if (!btn) return;
@@ -398,9 +431,13 @@ function ensureVisibilityObserver() {
     (entries) => {
       if (!isAutoMode()) return;
       for (const entry of entries) {
-        // Any visible pixel is enough.
-        if (!entry.isIntersecting) continue;
         if (!(entry.target instanceof HTMLElement)) continue;
+        // Any visible pixel is enough.
+        if (!entry.isIntersecting) {
+          visiblePosts.delete(entry.target);
+          continue;
+        }
+        visiblePosts.add(entry.target);
         enqueueAutoTranslate(entry.target);
       }
     },
@@ -434,7 +471,9 @@ function teardownPostUi(el) {
   el.removeAttribute(ATTR.autoDone);
   el.removeAttribute(ATTR.autoQueued);
   el.removeAttribute(ATTR.autoEligible);
+  el.removeAttribute(ATTR.autoRetry);
   el.removeAttribute(ATTR.contentSig);
+  visiblePosts.delete(el);
   try {
     visibilityObserver?.unobserve(el);
   } catch {
@@ -471,9 +510,12 @@ function enhancePost(el, recheck = false) {
       ensureButton(el);
     } else {
       bindTranslateButton(btn, el);
-      const placed =
-        btn.isConnected && (btn.closest('.xp-header-action') || btn.closest(`[${ATTR.toolbar}]`));
-      if (!placed) placeTranslateButton(el, btn);
+      const inHeader = btn.closest?.('.xp-header-action');
+      const inToolbar = btn.closest?.(`[${ATTR.toolbar}]`);
+      // The toolbar is only a fallback: move the button into the header row as
+      // soon as X mounts one, instead of treating the fallback as final.
+      const needsPlacing = !btn.isConnected || (!inHeader && !inToolbar);
+      if (needsPlacing || (inToolbar && findHeaderActionsSlot(el))) placeTranslateButton(el, btn);
       resetStaleButton(el, btn);
     }
     observeForAuto(el);
@@ -543,20 +585,37 @@ export function scanPosts(recheck = false) {
 
   findPostTextRoots().forEach((el) => enhancePost(el, recheck));
 
-  // Re-queue visible allowlisted posts after settings / DOM rescans.
+  // Re-queue allowlisted posts that are on screen after settings / DOM rescans.
+  // Posts off screen are left to the IntersectionObserver: X keeps a long tail
+  // of posts in the DOM, and walking all of them on every scan is wasted work.
   if (isAutoMode()) {
-    document.querySelectorAll(`[${ATTR.post}]`).forEach((el) => {
-      if (el.getAttribute(ATTR.autoEligible) !== '1') return;
-      if (el.getAttribute(ATTR.autoDone) === '1' || el.getAttribute(ATTR.autoQueued) === '1') return;
+    for (const el of visiblePosts) {
+      if (!el.isConnected) {
+        visiblePosts.delete(el);
+        continue;
+      }
+      if (el.getAttribute(ATTR.autoEligible) !== '1') continue;
+      if (el.getAttribute(ATTR.autoDone) === '1' || el.getAttribute(ATTR.autoQueued) === '1') continue;
       enqueueAutoTranslate(el);
-    });
+    }
   }
 
-  // Re-label buttons (language / display mode may have changed).
-  document.querySelectorAll(`[${ATTR.post}]`).forEach((postEl) => {
-    const btn = getTranslateButton(postEl);
-    if (!btn || isLoading(btn)) return;
-    if (isShown(btn)) applyShownButton(btn, postEl);
-    else applyIdleButton(btn, postEl);
-  });
+  // Re-label buttons only when a label can actually have changed: the locale
+  // (button text) or a settings apply (display mode / reveal mode). Doing a
+  // full-document relabel pass on every scan was pure churn.
+  if (recheck) labelsDirty = true;
+  const locale = getLocale();
+  if (locale !== labelsLocale) {
+    labelsLocale = locale;
+    labelsDirty = true;
+  }
+  if (labelsDirty) {
+    labelsDirty = false;
+    document.querySelectorAll(`[${ATTR.post}]`).forEach((postEl) => {
+      const btn = getTranslateButton(postEl);
+      if (!btn || isLoading(btn)) return;
+      if (isShown(btn)) applyShownButton(btn, postEl);
+      else applyIdleButton(btn, postEl);
+    });
+  }
 }
