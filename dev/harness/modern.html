@@ -455,5 +455,18 @@
 </script>
 <script src="/x-plus.user.js"></script>
 <script src="/report.js"></script>
+<script>
+  // Docs screenshots and manual checks: /modern?panel=updates opens the settings
+  // panel on that tab once the script booted; &clean hides the fixture switcher.
+  const params = new URLSearchParams(location.search);
+  if (params.has('clean')) document.querySelector('.fixture-switch')?.style.setProperty('display', 'none');
+  const panelTab = params.get('panel');
+  if (panelTab) {
+    setTimeout(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', code: 'KeyM', ctrlKey: true, bubbles: true }));
+      setTimeout(() => document.querySelector(`#xp-tab-${panelTab}`)?.click(), 300);
+    }, 1000);
+  }
+</script>
 </body>
 </html>

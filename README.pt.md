@@ -24,7 +24,7 @@ layout a página está usando e se adapta sozinho.
 Feitas com o userscript compilado no ambiente local de testes do X
 (publicações simuladas).
 
-![Painel de configurações do X Plus com as abas Geral, Tradução, Captura, Mídia, Shorts, Interface, Filtragem, Cache, Backup e Sobre](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
+![Painel de configurações do X Plus com as abas Geral, Tradução, Captura, Mídia, Shorts, Interface, Filtragem, Cache, Backup, Novidades e Sobre](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
@@ -217,15 +217,17 @@ limpeza da interface.
 - Abra e feche com **Ctrl + M** (um lembrete discreto fica no canto inferior
   esquerdo; pode ser desativado em Geral), pelo item do menu esquerdo ou pelo
   menu do gerenciador de userscripts
-- Abas: **Geral · Tradução (incl. provedor) · Mídia · Shorts · Interface ·
-  Filtragem · Cache · Backup · Sobre**; o painel fica encaixado à direita e
-  empurra a página, então cada mudança aparece na hora — **Salvar** mantém e
-  **Cancelar** restaura o que você tinha
+- Abas: **Geral · Tradução (incl. provedor) · Captura · Mídia · Shorts ·
+  Interface · Filtragem · Cache · Backup · Novidades · Sobre**; o painel fica
+  encaixado à direita e empurra a página, então cada mudança aparece na hora —
+  **Salvar** mantém e **Cancelar** restaura o que você tinha
 - Idiomas da interface: English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (ou automático)
 - Notificações: ativadas / desativadas, canto, duração
 - **Backup:** exportar / importar todas as configurações em JSON, restaurar os
   padrões
+- **Novidades:** os destaques de cada versão, com um ponto na aba quando chega
+  algo novo desde a última visita
 
 ## Limitações
 

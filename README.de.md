@@ -25,7 +25,7 @@ erkennt, welches Layout die Seite verwendet, und passt sich an.
 Aufgenommen mit dem gebauten Userscript im lokalen X-Teststand des Projekts
 (Mock-Beiträge).
 
-![X-Plus-Einstellungen mit den Tabs Allgemein, Übersetzung, Screenshot, Medien, Shorts, Oberfläche, Filterung, Cache, Backup und Über](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
+![X-Plus-Einstellungen mit den Tabs Allgemein, Übersetzung, Screenshot, Medien, Shorts, Oberfläche, Filterung, Cache, Backup, Neuerungen und Über](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
@@ -234,15 +234,18 @@ getrennt vom Aufräumen der Oberfläche.
 - Öffnen und schließen mit **Ctrl + M** (unten links steht ein dezenter Hinweis;
   abschaltbar unter Allgemein), über den Eintrag im linken Menü oder das Menü des
   Userscript-Managers
-- Tabs: **Allgemein · Übersetzung (inkl. Anbieter) · Medien · Shorts ·
-  Oberfläche · Filterung · Cache · Sicherung · Über**; das Panel dockt rechts an
-  und schiebt die Seite, sodass jede Änderung sofort sichtbar ist —
-  **Speichern** behält sie, **Abbrechen** stellt den alten Stand wieder her
+- Tabs: **Allgemein · Übersetzung (inkl. Anbieter) · Screenshot · Medien ·
+  Shorts · Oberfläche · Filterung · Cache · Sicherung · Neuerungen · Über**; das
+  Panel dockt rechts an und schiebt die Seite, sodass jede Änderung sofort
+  sichtbar ist — **Speichern** behält sie, **Abbrechen** stellt den alten Stand
+  wieder her
 - Sprachen der Oberfläche: English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (oder automatisch)
 - Benachrichtigungen: an / aus, Ecke, Anzeigedauer
 - **Sicherung:** alle Einstellungen als JSON exportieren / importieren, auf
   Standardwerte zurücksetzen
+- **Neuerungen:** die Highlights jeder Version, mit einem Punkt am Tab, wenn seit
+  dem letzten Besuch etwas Neues da ist
 
 ## Einschränkungen
 

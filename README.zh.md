@@ -21,7 +21,7 @@
 
 使用本地 X 测试页（模拟帖子）中的已构建用户脚本截取。
 
-![X Plus 设置面板，包含“通用”“翻译”“截图”“媒体”“Shorts”“界面”“过滤”“缓存”“备份”和“关于”标签页](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
+![X Plus 设置面板，包含“通用”“翻译”“截图”“媒体”“Shorts”“界面”“过滤”“缓存”“备份”“更新”和“关于”标签页](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
@@ -176,13 +176,14 @@ https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js
 
 - 用 **Ctrl + M** 打开 / 关闭（左下角有淡淡的提示；可在“常规”中关闭），也可
   通过左侧菜单项或用户脚本管理器菜单打开
-- 标签页：**常规 · 翻译（含服务商） · 媒体 · 短视频式 · 界面 · 过滤 · 缓存 ·
-  备份 · 关于**；面板停靠在右侧并推开页面，修改立即生效，**保存**保留修改、
-  **取消**恢复原来的设置
+- 标签页：**常规 · 翻译（含服务商） · 截图 · 媒体 · 短视频式 · 界面 · 过滤 ·
+  缓存 · 备份 · 更新 · 关于**；面板停靠在右侧并推开页面，修改立即生效，
+  **保存**保留修改、**取消**恢复原来的设置
 - 界面语言：English、Русский、中文、Español、Português、Deutsch、Français、
   日本語（或自动）
 - 通知：开 / 关、位置、显示时长
 - **备份：**将所有设置导出 / 导入为 JSON，重置为默认值
+- **更新：**每个版本的重点改动；自上次查看后有新内容时，标签上会显示圆点
 
 ## 限制
 

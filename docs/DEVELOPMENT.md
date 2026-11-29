@@ -57,6 +57,11 @@ window.__store                     // the shimmed GM storage
 localStorage.setItem('xp_debug', '1')   // verbose X Plus traces
 ```
 
+On either fixture, `?panel=<tab>` (for example
+<http://localhost:5179/modern?panel=updates>) opens the settings panel on that
+tab once the script booted, and `&clean` hides the fixture switcher — used for
+the README screenshots.
+
 ## Screenshots
 
 README screenshots live in `docs/screenshots/`. They are captures of the

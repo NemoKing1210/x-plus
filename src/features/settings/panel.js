@@ -54,6 +54,7 @@ const TAB_ICONS = {
   filter: 'filter',
   cache: 'database',
   backup: 'archive',
+  updates: 'sparkles',
   about: 'info',
 };
 
@@ -150,7 +151,37 @@ function tabButton(tab, active) {
   const glyph = el('span', 'xp-settings__tab-icon');
   glyph.innerHTML = icon(TAB_ICONS[tab.id] || 'settings');
   button.append(glyph, el('span', 'xp-settings__tab-label', t(tab.titleKey)));
+  applyNavBadge(button, tab);
   return button;
+}
+
+/**
+ * A tab may declare `navBadge()` returning a short translated label while it
+ * has something the user has not seen (the Updates tab does). The dot sits on
+ * the tab icon, so it works in the compact rail too, and the label joins the
+ * tooltip for screen readers.
+ */
+function applyNavBadge(button, tab) {
+  const badge = typeof tab.navBadge === 'function' ? tab.navBadge() || '' : '';
+  button.title = badge ? `${t(tab.titleKey)} · ${badge}` : t(tab.titleKey);
+  const glyph = button.querySelector('.xp-settings__tab-icon');
+  let dot = glyph?.querySelector('.xp-settings__tab-dot');
+  if (badge && !dot && glyph) {
+    dot = el('span', 'xp-settings__tab-dot');
+    dot.setAttribute('aria-hidden', 'true');
+    glyph.appendChild(dot);
+  } else if (!badge) {
+    dot?.remove();
+  }
+}
+
+/** Re-read every tab's badge (opening a tab may have marked it as seen). */
+function syncNavBadges() {
+  if (!state) return;
+  for (const button of state.strip.querySelectorAll('[data-xp-tab]')) {
+    const tab = state.tabs.find((candidate) => candidate.id === button.dataset.xpTab);
+    if (tab) applyNavBadge(button, tab);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -215,6 +246,9 @@ function activateTab(tabId) {
   moveInk();
   state.body.scrollTop = 0;
   updateHeader();
+  // Rendering a tab may have consumed its badge (the Updates tab marks the
+  // release as seen), so the rail is refreshed after the panel exists.
+  syncNavBadges();
   state.strip
     .querySelector('.xp-settings__tab.is-active')
     ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });

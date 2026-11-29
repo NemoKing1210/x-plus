@@ -190,7 +190,7 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   position: relative;
   box-sizing: border-box;
   display: flex;
-  flex: 0 0 148px;
+  flex: 0 0 160px;
   flex-direction: column;
   gap: 2px;
   padding: 8px 8px 12px;
@@ -246,6 +246,7 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
 }
 
 .xp-settings__tab-icon {
+  position: relative;
   display: grid;
   flex: 0 0 auto;
   place-items: center;
@@ -256,6 +257,29 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   display: block;
   width: 20px;
   height: 20px;
+}
+
+/* “Something new here”: a dot on the icon, so the compact rail keeps it. */
+.xp-settings__tab-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--xp-accent);
+  box-shadow: 0 0 0 2px var(--xp-elevated);
+  animation: xp-tab-dot-in 0.24s var(--xp-ease-spring);
+  pointer-events: none;
+}
+
+@keyframes xp-tab-dot-in {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 .xp-settings__tab-label {
@@ -829,7 +853,8 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   }
 
   .xp-settings__panel,
-  .xp-settings__tab.is-active .xp-settings__tab-icon svg {
+  .xp-settings__tab.is-active .xp-settings__tab-icon svg,
+  .xp-settings__tab-dot {
     animation: none;
   }
 }
@@ -848,6 +873,109 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   margin: 0;
   font-size: 13px;
   color: var(--xp-fg-muted);
+}
+
+/* ── Updates tab ── */
+
+.xp-updates {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.xp-updates__hint {
+  margin: 0;
+  color: var(--xp-fg-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.xp-release {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--xp-border);
+  border-radius: 14px;
+  background: var(--xp-inset);
+}
+
+/* The newest block is what the rail dot points at. */
+.xp-release.is-latest {
+  border-color: var(--xp-accent-ring);
+  background: var(--xp-accent-soft);
+}
+
+.xp-release__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.xp-release__ver {
+  margin: 0;
+  color: var(--xp-fg);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.xp-release__date {
+  color: var(--xp-fg-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.xp-release__tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--xp-accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 16px;
+}
+
+.xp-release__items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-release__item {
+  position: relative;
+  padding-left: 16px;
+  color: var(--xp-fg);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+
+.xp-release__item::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--xp-accent);
+}
+
+.xp-updates__link {
+  align-self: flex-start;
+  color: var(--xp-link);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.xp-updates__link:hover {
+  text-decoration: underline;
 }
 
 .xp-provider-panels {

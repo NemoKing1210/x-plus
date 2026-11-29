@@ -35,6 +35,14 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Add an Updates page with per-release highlights and a new-content dot ~3h #settings @NemoKing1210 2026-11-29
+  - [x] `settings/updates.js` holds the ordered `RELEASES` list (version, optional date, `upcoming` flag, i18n item keys); only milestones a user notices go there, fixes and small changes stay in `CHANGELOG.md`
+  - [x] New Updates tab (`tabs/updates.js`) renders a card per version — version, date or “Upcoming” chip, highlight bullets — plus a hint and a link to the full changelog
+  - [x] The tab declares `navBadge()`; `panel.js` puts a dot on its rail icon (and adds “New” to the tooltip) while a released version newer than the stored one is listed, and refreshes the badges after the tab renders
+  - [x] Opening the tab stores the newest **released** version in `xp_updates_seen_v1` (userscript storage, `localStorage` in the harness), so the dot stays off until a newer release ships; an `upcoming` block never marks itself seen, so the dot still appears when that version is released
+  - [x] Strings in all eight locales, `updates` added to the i18n checker’s namespaces, `test/settings-updates.test.js` covers version ordering, first run, seen/unseen and the upcoming rule
+  - [x] README tab lists, alt texts and the settings screenshot, ARCHITECTURE, CHANGELOG `[Unreleased]`; `npm run ci` green and the root artifacts rebuilt; verified in the harness (dark and light, full and compact rail, first run shows the dot, opening the tab clears it, the seen value is stored, a lower stored value brings it back)
+
 - [x] Settings as a docked side panel with live preview ~1d #settings @NemoKing1210 2026-11-29
   - [x] The panel is a full-height rail on the right; the page is pushed by `body` padding (rail width + 16px gap) and stays scrollable, so the timeline can be watched while a setting changes
   - [x] `previewSettings(next)` normalizes and announces settings without persisting; edits apply after a 120 ms debounce, **Save** persists, **Cancel** / Escape / close restores the snapshot taken on open, and the footer shows “Previewing — not saved”

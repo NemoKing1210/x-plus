@@ -20,6 +20,8 @@ export const AUTHOR_URL = 'https://github.com/NemoKing1210';
 export const SETTINGS_KEY = 'xp_settings_v1';
 /** Width of the docked settings panel (a UI preference, not a schema setting). */
 export const SETTINGS_DOCK_KEY = 'xp_settings_dock_v1';
+/** Newest release the user opened the Updates tab on (drives its "new" dot). */
+export const UPDATES_SEEN_KEY = 'xp_updates_seen_v1';
 export const TRANSLATION_CACHE_KEY = 'xp_translation_cache_v1';
 /** Whether auto-scroll was paused by the user (runtime state, not a setting). */
 export const SHORTS_PAUSED_KEY = 'xp_shorts_paused_v1';

@@ -8,19 +8,20 @@ import { syncHotkey } from './hotkey.js';
 import { closeSettings, isSettingsOpen, openSettings } from './panel.js';
 import { aboutTab } from './tabs/about.js';
 import { backupTab } from './tabs/backup.js';
+import { updatesTab } from './tabs/updates.js';
 
 export { openSettings } from './panel.js';
 
 /**
  * The settings UI itself is a feature: it owns no settings, but contributes
- * the Cache / Backup / About tabs, the userscript-manager menu command and the
- * sidebar entry point.
+ * the Cache / Backup / Updates / About tabs, the userscript-manager menu
+ * command and the sidebar entry point.
  */
 registerFeature({
   id: 'settings',
   order: 900,
   fields: {},
-  tabs: [cacheTab, backupTab, aboutTab],
+  tabs: [cacheTab, backupTab, updatesTab, aboutTab],
 
   init() {
     // The sidebar row toggles the dock, so a second click closes it.

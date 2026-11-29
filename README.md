@@ -24,7 +24,7 @@ detects which layout the page is running and adapts automatically.
 Captured with the built userscript in the project's local X test harness (mock
 posts).
 
-![X Plus settings panel with the General, Translation, Screenshot, Media, Shorts, Interface, Filtering, Cache, Backup and About tabs](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
+![X Plus settings panel with the General, Translation, Screenshot, Media, Shorts, Interface, Filtering, Cache, Backup, Updates and About tabs](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
@@ -173,14 +173,16 @@ Interface clean-up.
 
 - Open / close them with **Ctrl + M** (a faint reminder sits in the bottom left corner;
   switch it off in General), the left-menu entry or the userscript manager menu
-- Tabs: **General · Translation (incl. provider) · Media · Shorts · Interface ·
-  Filtering · Cache · Backup · About**; the panel docks on the right and pushes
-  the page aside, so every change shows up at once — **Save** keeps it and
-  **Cancel** restores what you had
+- Tabs: **General · Translation (incl. provider) · Screenshot · Media · Shorts ·
+  Interface · Filtering · Cache · Backup · Updates · About**; the panel docks on
+  the right and pushes the page aside, so every change shows up at once —
+  **Save** keeps it and **Cancel** restores what you had
 - UI languages: English, Русский, 中文, Español, Português, Deutsch, Français,
   日本語 (or automatic)
 - Notifications: on / off, corner, display time
 - **Backup:** export / import all settings as JSON, reset to defaults
+- **Updates:** the highlights of every release, with a dot on the tab when
+  something new has arrived since your last visit
 
 ## Limitations
 

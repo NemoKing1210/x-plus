@@ -34,7 +34,7 @@ src/
 │   ├── shorts/              # Shorts mode: one post at a time (wheel / arrows), focus + blur
 │   ├── interface/           # Declarative clean-up rules (ads, suggestions, menu entries)
 │   ├── filter/              # Post filtering: condition catalog, matcher, post facts, engine, tab
-│   └── settings/            # Settings dialog, spec renderer, nav button, Backup / About tabs
+│   └── settings/            # Settings panel, spec renderer, nav button, Cache / Backup / Updates / About tabs
 ├── ui/                      # icons, toast, popup menu, scroll lock, bottom-left dock, boot intro
 ├── utils/                   # dom, html, format, handle, lists, linked-text
 └── styles/                  # tokens, base, translate, media, settings, filter (xp- prefix)
@@ -232,6 +232,17 @@ differs from the baseline.
 Tabs are collected from the registry (feature `order`, then declaration order).
 A tab is either a spec (`sections` → `controls`, rendered by `renderer.js`) or
 fully custom (`render(ctx)`).
+
+**Updates** (`settings/updates.js` + `tabs/updates.js`) lists the highlights of
+each release, newest first. Only user-visible milestones belong there; fixes and
+small changes stay in `CHANGELOG.md`, which the tab links to. An entry marked
+`upcoming` shows a chip instead of a date and is skipped by the badge logic, so
+the dot appears when the release is actually cut. A tab may declare
+`navBadge() → string` (a translated label, `''` for none); the panel puts a dot
+on that tab's icon and adds the label to its tooltip. Opening the Updates tab
+stores the newest released version in `UPDATES_SEEN_KEY` (userscript storage;
+`localStorage` in the harness), which clears the dot until a newer release is
+added.
 
 **Search** (`settings/search.js`): the field sits in the panel header, so it is reachable from every tab; the index is built from the tab specs (labels, hints, section titles, select options), so it covers tabs that were never opened and needs no extra declaration — a new control is searchable as soon as it has a `labelKey`. The renderer tags every control / section with `data-xp-find`; a result opens its tab, scrolls to that node and flashes it (falling back to the section when a `showIf` hides the control).
 

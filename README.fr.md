@@ -25,7 +25,7 @@ détecte la mise en page utilisée et s'y adapte.
 Réalisées avec le userscript compilé dans le banc de test X local du projet
 (posts simulés).
 
-![Panneau de réglages de X Plus avec les onglets Général, Traduction, Capture, Médias, Shorts, Interface, Filtrage, Cache, Sauvegarde et À propos](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
+![Panneau de réglages de X Plus avec les onglets Général, Traduction, Capture, Médias, Shorts, Interface, Filtrage, Cache, Sauvegarde, Nouveautés et À propos](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots/settings-panel.png)
 
 | | |
 |---|---|
@@ -231,15 +231,17 @@ séparé du nettoyage de l’interface.
 - Ouvrez-les et fermez-les avec **Ctrl + M** (un rappel discret se trouve en bas
   à gauche ; désactivable dans Général), depuis l’entrée du menu de gauche ou le
   menu du gestionnaire de userscripts
-- Onglets : **Général · Traduction (fournisseur inclus) · Médias · Shorts ·
-  Interface · Filtrage · Cache · Sauvegarde · À propos** ; le panneau s’ancre à
-  droite et décale la page, chaque modification se voit donc aussitôt —
-  **Enregistrer** la garde, **Annuler** rétablit les réglages précédents
+- Onglets : **Général · Traduction (fournisseur inclus) · Capture · Médias ·
+  Shorts · Interface · Filtrage · Cache · Sauvegarde · Nouveautés · À propos** ;
+  le panneau s’ancre à droite et décale la page, chaque modification se voit donc
+  aussitôt — **Enregistrer** la garde, **Annuler** rétablit les réglages précédents
 - Langues de l’interface : English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (ou automatique)
 - Notifications : activées / désactivées, coin, durée
 - **Sauvegarde :** exporter / importer tous les réglages en JSON, réinitialiser
   les valeurs par défaut
+- **Nouveautés :** les temps forts de chaque version, avec un point sur l’onglet
+  quand du nouveau est arrivé depuis votre dernière visite
 
 ## Limitations
 
