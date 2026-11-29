@@ -3,6 +3,7 @@ import { dom } from '../../core/compat/index.js';
 import { SHORTS_CELL_ATTR, SHORTS_FOCUS_ATTR, SHORTS_SETTLED_ATTR, SHORTS_SURFACE_ATTR, SHORTS_UNCLIP_ATTR } from '../../core/constants.js';
 import { isVerbose, logInfo } from '../../core/debug.js';
 import { getFeatureSettings, updateFeatureSettings } from '../../core/settings.js';
+import { isVisible } from '../../utils/dom.js';
 import { isAutoPaused, runAutoplay, setAutoPaused, stopAutoplay } from './autoplay.js';
 import { hideNav, pulseNav, syncNav } from './nav.js';
 import { STEP_KEY } from './keys.js';
@@ -127,7 +128,7 @@ function overlayOpen() {
   overlayAt = now;
   overlayOpenNow = false;
   for (const node of dom.getOverlayRoots(document)) {
-    if (node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden') {
+    if (isVisible(node)) {
       overlayOpenNow = true;
       break;
     }

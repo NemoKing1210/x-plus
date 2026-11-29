@@ -218,8 +218,9 @@ limpeza da interface.
   esquerdo; pode ser desativado em Geral), pelo item do menu esquerdo ou pelo
   menu do gerenciador de userscripts
 - Abas: **Geral · Tradução (incl. provedor) · Mídia · Shorts · Interface ·
-  Filtragem · Cache · Backup · Sobre**; as alterações são preparadas e aplicadas
-  ao clicar em **Salvar**
+  Filtragem · Cache · Backup · Sobre**; o painel fica encaixado à direita e
+  empurra a página, então cada mudança aparece na hora — **Salvar** mantém e
+  **Cancelar** restaura o que você tinha
 - Idiomas da interface: English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (ou automático)
 - Notificações: ativadas / desativadas, canto, duração

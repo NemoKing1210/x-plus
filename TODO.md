@@ -35,6 +35,16 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Settings as a docked side panel with live preview ~1d #settings @NemoKing1210 2026-11-29
+  - [x] The panel is a full-height rail on the right; the page is pushed by `body` padding (rail width + 16px gap) and stays scrollable, so the timeline can be watched while a setting changes
+  - [x] `previewSettings(next)` normalizes and announces settings without persisting; edits apply after a 120 ms debounce, **Save** persists, **Cancel** / Escape / close restores the snapshot taken on open, and the footer shows “Previewing — not saved”
+  - [x] Never an overlay: `dock.js` keeps at least 600px for the page and shrinks the rail down to 340px, below 400px the tab rail drops its labels (`is-compact`); no scrim, scroll lock or focus trap
+  - [x] Resizable from the left edge by drag or arrow keys (Home / End); the width is persisted in `xp_settings_dock_v1`, kept through window resizes and never lets the panel touch the content
+  - [x] `<div role="complementary">` instead of `<aside>`, navigation buttons with `aria-current` instead of `role="tab"`: X's own sidebar and feed-tab CSS no longer repaint the panel
+  - [x] Escape closes only when no visible X dialog or menu is open (`isVisible()`); `/` and Ctrl / Cmd + K focus the search, which now sits in the panel header between the title and the close button (results replace the tab content)
+  - [x] `test/settings-dock.test.js` pins the clamp, the page minimum and the dock CSS; `npm run ci` green; harness checked at 1920, 1440 and 1024 in the dark, dim and light themes
+  - [x] New English screenshot, ARCHITECTURE and all eight READMEs updated, changelog entry under Unreleased
+
 - [x] Stop the feed from reloading when the gallery closes ~1h #media @NemoKing1210 2026-11-29
   - [x] The modal scroll lock fixed the body (`position: fixed` + `top: -scrollY`), which collapsed the document from ~13 000px to one screen; X's virtualised timeline dropped its cells and refetched on unlock
   - [x] The lock now only hides the viewport's overflow (`html`, not `body`): the document keeps its height and scroll offset, so nothing behind the overlay is reloaded — and hiding the body's overflow under the locked root collapsed it just the same

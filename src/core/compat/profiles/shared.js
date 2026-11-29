@@ -12,7 +12,6 @@ export const OVERLAY_SELECTOR = [
   '[aria-modal="true"]',
   '.xp-gallery',
   '.xp-popup',
-  '.xp-settings-backdrop',
   '.xp-confirm-overlay',
 ].join(', ');
 

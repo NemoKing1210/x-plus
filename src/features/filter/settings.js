@@ -206,13 +206,9 @@ export function renderFilterTab(ctx) {
 
   function testRule(rule) {
     const count = previewRule(rule);
-    document.querySelector('.xp-settings-backdrop')?.classList.add('is-peeking');
     showToast(fmt(t('filter.testResult'), { count }), { type: count ? 'success' : 'info' });
     clearTimeout(peekTimer);
-    peekTimer = setTimeout(() => {
-      clearPreview();
-      document.querySelector('.xp-settings-backdrop')?.classList.remove('is-peeking');
-    }, 4000);
+    peekTimer = setTimeout(clearPreview, 4000);
   }
 
   function ruleCard(rule, index) {

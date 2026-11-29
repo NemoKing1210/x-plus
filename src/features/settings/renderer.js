@@ -49,8 +49,8 @@ import {
  * Every control (and section) accepts `showIf(section, root) → boolean`; a
  * control also accepts `disabledIf(section, root) → boolean` (greyed out).
  * A control may carry `peek: { enter(section, value) → number | void, leave?() }`:
- * hovering / focusing it makes the dialog translucent and runs `enter` to
- * preview its effect on the page (returning 0 shows "nothing to show here").
+ * hovering / focusing it runs `enter` to highlight its effect on the page
+ * (returning 0 shows "nothing to show here" in the panel).
  * Select options: [{ value, labelKey } | { value, label }].
  *
  * Context handed to custom renderers / callbacks:
@@ -59,34 +59,32 @@ import {
 
 const label = (key) => (key ? t(key) : '');
 
-/* Page preview: while a control with `peek` is hovered / focused the dialog
- * turns translucent (`is-peeking`) so the page behind it shows through. */
+/* Page preview: a control with `peek` outlines what it affects on the page
+ * (the panel itself stays put — it is docked, not a modal). When nothing on
+ * the page can be shown, a note says so above the panel's footer. */
 let activePeek = null;
 
 function setPeekState(node, missing) {
-  const backdrop = node.closest('.xp-settings-backdrop');
-  if (!backdrop) return;
-  backdrop.classList.add('is-peeking');
-  let note = backdrop.querySelector('.xp-peek-note');
+  const panel = node.closest('.xp-settings');
+  if (!panel) return;
+  let note = panel.querySelector('.xp-peek-note');
   if (missing) {
     if (!note) {
       note = el('div', 'xp-peek-note', t('peek.missing'));
       note.setAttribute('role', 'status');
-      backdrop.appendChild(note);
+      panel.appendChild(note);
     }
   } else {
     note?.remove();
   }
 }
 
-/** Stop the running preview and restore the dialog (also on close). */
+/** Stop the running preview and restore the page (also on close). */
 export function endPeek() {
   const current = activePeek;
   activePeek = null;
   current?.spec.peek.leave?.();
-  const backdrop = document.querySelector('.xp-settings-backdrop');
-  backdrop?.classList.remove('is-peeking');
-  backdrop?.querySelector('.xp-peek-note')?.remove();
+  document.querySelectorAll('.xp-peek-note').forEach((note) => note.remove());
 }
 
 function resolveOptions(spec) {

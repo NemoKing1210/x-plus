@@ -19,6 +19,15 @@ export function isOwnNode(node) {
   return Boolean(element?.closest?.(OWN_SELECTOR));
 }
 
+/**
+ * Whether a node is actually on screen. X keeps closed menus, dialogs and
+ * composers in the DOM, so "the element exists" is not "it is open".
+ */
+export function isVisible(node) {
+  if (!node?.getClientRects) return false;
+  return node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
+}
+
 export function debounce(fn, wait) {
   let timer = 0;
   const debounced = function debounced(...args) {

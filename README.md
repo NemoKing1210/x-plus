@@ -174,7 +174,9 @@ Interface clean-up.
 - Open / close them with **Ctrl + M** (a faint reminder sits in the bottom left corner;
   switch it off in General), the left-menu entry or the userscript manager menu
 - Tabs: **General · Translation (incl. provider) · Media · Shorts · Interface ·
-  Filtering · Cache · Backup · About**; edits are drafted and applied on **Save**
+  Filtering · Cache · Backup · About**; the panel docks on the right and pushes
+  the page aside, so every change shows up at once — **Save** keeps it and
+  **Cancel** restores what you had
 - UI languages: English, Русский, 中文, Español, Português, Deutsch, Français,
   日本語 (or automatic)
 - Notifications: on / off, corner, display time

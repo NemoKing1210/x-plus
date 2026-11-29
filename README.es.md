@@ -228,8 +228,9 @@ de la limpieza de la interfaz.
   esquina inferior izquierda; se desactiva en General), desde la entrada del
   menú izquierdo o desde el menú del gestor de userscripts
 - Pestañas: **General · Traducción (incl. proveedor) · Multimedia · Shorts ·
-  Interfaz · Filtrado · Caché · Copia de seguridad · Acerca de**; los cambios se
-  preparan y se aplican al pulsar **Guardar**
+  Interfaz · Filtrado · Caché · Copia de seguridad · Acerca de**; el panel se
+  acopla a la derecha y desplaza la página, así que cada cambio se ve al
+  instante — **Guardar** lo conserva y **Cancelar** restaura lo anterior
 - Idiomas de la interfaz: English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (o automático)
 - Notificaciones: activadas / desactivadas, esquina, duración

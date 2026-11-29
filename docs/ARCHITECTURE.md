@@ -213,13 +213,27 @@ and gets its tab in the settings dialog.
 
 ## Settings UI
 
-The dialog (`features/settings/`) edits a **draft** copy of the settings;
-nothing is saved or applied until **Save**. Tabs are collected from the
-registry (feature `order`, then declaration order). A tab is either a spec
-(`sections` → `controls`, rendered by `renderer.js`) or fully custom
-(`render(ctx)`).
+The panel (`features/settings/`) is a **docked rail** on the right: while it is
+open the page is pushed left by `body { padding-right }` (the rail width plus a
+free gap) and stays scrollable, so every change can be watched on the real
+timeline. It never covers the page — there is no modal mode; on small windows
+the rail narrows (`dock.js` keeps at least `DOCK_PAGE_MIN` for the content) and
+below `DOCK_COMPACT` the tab rail drops its labels. The left edge is a drag /
+arrow-key resizer; the width lives in `SETTINGS_DOCK_KEY`.
 
-**Search** (`settings/search.js`): the index is built from the tab specs (labels, hints, section titles, select options), so it covers tabs that were never opened and needs no extra declaration — a new control is searchable as soon as it has a `labelKey`. The renderer tags every control / section with `data-xp-find`; a result opens its tab, scrolls to that node and flashes it (falling back to the section when a `showIf` hides the control).
+**Live preview:** editing the draft applies it to the page at once through
+`previewSettings(next)` (`core/settings.js`), which normalizes and announces the
+new sections **without persisting**; a debounced preview keeps typing cheap.
+`snapshotSettings()` is taken when the panel opens. **Save** calls
+`saveSettings(draft)` and persists; **Cancel**, Escape or closing restores the
+snapshot. The footer shows a “Previewing — not saved” status while the draft
+differs from the baseline.
+
+Tabs are collected from the registry (feature `order`, then declaration order).
+A tab is either a spec (`sections` → `controls`, rendered by `renderer.js`) or
+fully custom (`render(ctx)`).
+
+**Search** (`settings/search.js`): the field sits in the panel header, so it is reachable from every tab; the index is built from the tab specs (labels, hints, section titles, select options), so it covers tabs that were never opened and needs no extra declaration — a new control is searchable as soon as it has a `labelKey`. The renderer tags every control / section with `data-xp-find`; a result opens its tab, scrolls to that node and flashes it (falling back to the section when a `showIf` hides the control).
 
 Control types: `switch`, `select`, `number`, `slider`, `hotkey` (click, then press a key; stores a `KeyboardEvent.code`), `text` / `password` / `url`,
 `list` (chips for handles / languages), `hint`, `button`, `group`, `custom`.

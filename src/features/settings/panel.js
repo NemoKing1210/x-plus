@@ -1,34 +1,129 @@
-import { SCRIPT_NAME, SCRIPT_VERSION } from '../../core/constants.js';
+import { dom } from '../../core/compat/index.js';
+import {
+  SCRIPT_NAME,
+  SCRIPT_VERSION,
+  SETTINGS_DOCK_KEY,
+} from '../../core/constants.js';
 import { getFeatures } from '../../core/features.js';
-import { getDefaults, getSettings, saveSettings } from '../../core/settings.js';
+import {
+  getDefaults,
+  getSettings,
+  previewSettings,
+  saveSettings,
+  snapshotSettings,
+} from '../../core/settings.js';
+import { getValue, setValue } from '../../core/storage.js';
 import { t } from '../../i18n/index.js';
 import { icon } from '../../ui/icons.js';
-import { lockPageScroll, unlockPageScroll } from '../../ui/scroll-lock.js';
 import { showToast } from '../../ui/toast.js';
-import { el, trapFocus } from '../../utils/dom.js';
+import { debounce, el, isVisible } from '../../utils/dom.js';
 import { confirmDialog } from './confirm.js';
+import { clampDockWidth, DOCK_COMPACT, DOCK_DEFAULT, DOCK_GAP, DOCK_MAX, DOCK_MIN } from './dock.js';
 import { endPeek, renderTab } from './renderer.js';
 import { buildIndex, highlight, searchIndex, tokenize } from './search.js';
 
 /**
- * Settings dialog shell: header, scrollable tab strip, lazily rendered tab
- * panels and a Reset / Cancel / Save footer. Panels edit a *draft* copy of the
- * settings; nothing is persisted (or applied) until Save.
+ * Docked settings panel: a full-height rail on the right that **pushes the
+ * page** aside while it is open, so every change can be watched on the real
+ * timeline. Edits are applied to the page immediately (`previewSettings`) but
+ * stay in memory: Save persists them, Cancel (or closing) puts the snapshot
+ * taken when the panel opened back on the page.
+ *
+ * The rail always docks, at every window size: the page keeps a minimum width
+ * next to it and is shifted, never covered. Below `DOCK_COMPACT` the tab rail
+ * drops its labels so the controls stay usable.
+ *
+ * Structure: header, a vertical tab rail (icons + labels) and a content column
+ * with the active tab title, search, the lazily rendered tab body and the
+ * Reset / Cancel / Save footer. The left edge is a drag handle that resizes and
+ * remembers the rail width.
  */
 
 const ROOT_ID = 'xp-settings-root';
+/** Matches the slide / padding transitions in settings.css. */
+const CLOSE_MS = 280;
 
-/** @type {null | {
- *   root: HTMLElement, dialog: HTMLElement, draft: object,
- *   tabs: object[], active: string,
+/** Rail glyph per tab; unknown tabs fall back to the gear. */
+const TAB_ICONS = {
+  general: 'sliders',
+  translate: 'translate',
+  screenshot: 'camera',
+  media: 'image',
+  shorts: 'play',
+  interface: 'layout',
+  filter: 'filter',
+  cache: 'database',
+  backup: 'archive',
+  about: 'info',
+};
+
+/** @type {null | { root: HTMLElement, panel: HTMLElement, strip: HTMLElement,
+ *   body: HTMLElement, tabTitle: HTMLElement, tabBadge: HTMLElement,
+ *   status: HTMLElement, resizer: HTMLElement,
+ *   draft: object, baseline: object, tabs: object[], active: string,
  *   rendered: Map<string, { panel: HTMLElement, view: ReturnType<typeof renderTab> }>,
- *   search: null | { input: HTMLInputElement, clear: HTMLElement, results: HTMLElement,
- *     index: object[] | null, found: object[], active: number },
- *   releaseFocus: () => void
- * }} */
+ *   search: object, width: number, wanted: number, compact: boolean,
+ *   saving: boolean }} */
 let state = null;
+/** Panel being animated out; a reopen cancels it instead of stacking roots. */
+let closing = null;
+let viewportFrame = 0;
 
-const cloneSettings = (settings) => JSON.parse(JSON.stringify(settings));
+const clone = (value) => JSON.parse(JSON.stringify(value));
+
+/* ------------------------------------------------------------------ */
+/* Geometry                                                            */
+/* ------------------------------------------------------------------ */
+
+/** X's layout viewport (fixed positioning) ends before the page scrollbar. */
+function layoutWidth() {
+  return document.documentElement?.clientWidth || window.innerWidth || 0;
+}
+
+function setVar(name, value) {
+  document.documentElement.style.setProperty(name, value);
+}
+
+function clearVars() {
+  for (const name of ['--xp-settings-dock', '--xp-settings-panel']) {
+    document.documentElement.style.removeProperty(name);
+  }
+}
+
+function syncGeometry() {
+  if (!state) return;
+  setVar('--xp-settings-panel', `${state.width}px`);
+  state.resizer.setAttribute('aria-valuenow', String(state.width));
+}
+
+/**
+ * Push the page aside by the panel width plus a gap. The panel never overlays
+ * the page and never touches it: there is no modal mode to switch to, only the
+ * compact rail for small widths.
+ */
+function syncDockMode() {
+  if (!state) return;
+  const compact = state.width < DOCK_COMPACT;
+  state.compact = compact;
+  state.root.classList.toggle('is-compact', compact);
+  document.documentElement.classList.add('xp-settings-docked');
+  setVar('--xp-settings-dock', `${state.width + DOCK_GAP}px`);
+}
+
+function applyWidth(width, { persist = false } = {}) {
+  if (!state) return;
+  // Remember what the user asked for, so a temporarily small window does not
+  // overwrite the choice: the effective width is re-derived from it on resize.
+  state.wanted = Number.isFinite(Number(width)) ? Number(width) : state.wanted;
+  state.width = clampDockWidth(state.wanted, layoutWidth());
+  syncGeometry();
+  syncDockMode();
+  if (persist) setValue(SETTINGS_DOCK_KEY, Math.round(state.wanted));
+}
+
+/* ------------------------------------------------------------------ */
+/* Tabs                                                                */
+/* ------------------------------------------------------------------ */
 
 /** Tabs contributed by every registered feature, in feature order. */
 function collectTabs() {
@@ -39,43 +134,22 @@ function collectTabs() {
   return tabs;
 }
 
-/* ------------------------------------------------------------------ */
-/* Tab strip                                                           */
-/* ------------------------------------------------------------------ */
-
 function tabButton(tab, active) {
   const button = el('button', `xp-settings__tab${active ? ' is-active' : ''}`);
   button.type = 'button';
   button.id = `xp-tab-${tab.id}`;
   button.dataset.xpTab = tab.id;
-  button.setAttribute('role', 'tab');
-  button.setAttribute('aria-selected', active ? 'true' : 'false');
+  // Navigation buttons, not ARIA tabs: the page's own `[role="tab"]` styles
+  // (feed tabs) would otherwise repaint this rail.
+  if (active) button.setAttribute('aria-current', 'true');
   button.setAttribute('aria-controls', `xp-panel-${tab.id}`);
   button.tabIndex = active ? 0 : -1;
-  button.appendChild(el('span', 'xp-settings__tab-label', t(tab.titleKey)));
-  if (tab.badge) button.appendChild(el('span', 'xp-settings__badge'));
+  button.title = t(tab.titleKey);
+
+  const glyph = el('span', 'xp-settings__tab-icon');
+  glyph.innerHTML = icon(TAB_ICONS[tab.id] || 'settings');
+  button.append(glyph, el('span', 'xp-settings__tab-label', t(tab.titleKey)));
   return button;
-}
-
-function syncTabInk() {
-  const ink = state.dialog.querySelector('.xp-settings__tab-ink');
-  const active = state.dialog.querySelector('.xp-settings__tab.is-active');
-  if (!ink || !active) return;
-  ink.style.width = `${active.offsetWidth}px`;
-  ink.style.transform = `translateX(${active.offsetLeft}px)`;
-}
-
-function updateBadges() {
-  if (!state) return;
-  for (const tab of state.tabs) {
-    if (!tab.badge) continue;
-    const node = state.dialog.querySelector(`#xp-tab-${CSS.escape(tab.id)} .xp-settings__badge`);
-    if (!node) continue;
-    const text = tab.badge(state.draft);
-    node.textContent = text || '';
-    node.hidden = !text;
-  }
-  syncTabInk();
 }
 
 /* ------------------------------------------------------------------ */
@@ -88,18 +162,18 @@ function ensurePanel(tab) {
 
   const panel = el('div', 'xp-settings__panel');
   panel.id = `xp-panel-${tab.id}`;
-  panel.setAttribute('role', 'tabpanel');
+  panel.setAttribute('role', 'region');
   panel.setAttribute('aria-labelledby', `xp-tab-${tab.id}`);
   panel.hidden = true;
 
   const view = renderTab(tab, {
     draft: state.draft,
     featureId: tab.featureId,
-    onChange: updateBadges,
+    onChange: onDraftChange,
     rerender: rerenderAll,
   });
   panel.appendChild(view.root);
-  state.dialog.querySelector('.xp-settings__body').appendChild(panel);
+  state.body.appendChild(panel);
 
   entry = { panel, view };
   state.rendered.set(tab.id, entry);
@@ -112,10 +186,11 @@ function activateTab(tabId) {
   state.active = tabId;
   ensurePanel(tab);
 
-  state.dialog.querySelectorAll('[data-xp-tab]').forEach((button) => {
+  state.strip.querySelectorAll('[data-xp-tab]').forEach((button) => {
     const on = button.dataset.xpTab === tabId;
     button.classList.toggle('is-active', on);
-    button.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (on) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
     button.tabIndex = on ? 0 : -1;
   });
   for (const [id, entry] of state.rendered) {
@@ -123,11 +198,11 @@ function activateTab(tabId) {
     entry.panel.classList.toggle('is-active', on);
     entry.panel.hidden = !on;
   }
-  state.dialog.querySelector('.xp-settings__body').scrollTop = 0;
-  syncTabInk();
-  state.dialog
+  state.body.scrollTop = 0;
+  updateHeader();
+  state.strip
     .querySelector('.xp-settings__tab.is-active')
-    ?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+    ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
 }
 
 /** Drop every rendered panel and rebuild the active one (reset / import). */
@@ -136,7 +211,53 @@ function rerenderAll() {
   for (const { panel } of state.rendered.values()) panel.remove();
   state.rendered.clear();
   activateTab(state.active);
-  updateBadges();
+  updateHeader();
+}
+
+/* ------------------------------------------------------------------ */
+/* Draft, preview and status                                           */
+/* ------------------------------------------------------------------ */
+
+/** Every draft edit previews on the page (debounced) and refreshes the header. */
+function onDraftChange() {
+  schedulePreview();
+  updateHeader();
+}
+
+const schedulePreview = debounce(applyPreview, 120);
+const flushPreview = () => {
+  schedulePreview.cancel();
+  applyPreview();
+};
+
+function applyPreview() {
+  if (!state || state.saving) return;
+  previewSettings(state.draft);
+  updateDirty();
+}
+
+/** Active tab title + badge, and the unsaved-preview marker. */
+function updateHeader() {
+  if (!state) return;
+  const tab = state.tabs.find((candidate) => candidate.id === state.active);
+  const title = tab ? t(tab.titleKey) : '';
+  if (state.tabTitle.textContent !== title) state.tabTitle.textContent = title;
+  const badge = tab?.badge ? tab.badge(state.draft) || '' : '';
+  if (state.tabBadge.textContent !== badge) state.tabBadge.textContent = badge;
+  state.tabBadge.hidden = !badge;
+  updateDirty();
+}
+
+function isDirty() {
+  if (!state) return false;
+  return JSON.stringify(state.draft) !== JSON.stringify(state.baseline);
+}
+
+function updateDirty() {
+  if (!state) return;
+  const dirty = isDirty();
+  state.status.hidden = !dirty;
+  state.root.classList.toggle('is-dirty', dirty);
 }
 
 /* ------------------------------------------------------------------ */
@@ -164,9 +285,9 @@ function renderResults() {
   const tokens = tokenize(query);
   search.clear.hidden = !query;
   if (tokens.length) endPeek();
-  state.dialog.classList.toggle('is-searching', tokens.length > 0);
+  state.panel.classList.toggle('is-searching', tokens.length > 0);
   search.results.replaceChildren();
-  state.dialog.querySelector('.xp-settings__body').scrollTop = 0;
+  state.body.scrollTop = 0;
   search.found = [];
   search.active = -1;
   if (!tokens.length) return;
@@ -284,13 +405,47 @@ function buildSearch() {
 export const isSettingsOpen = () => Boolean(state);
 
 export function closeSettings() {
+  finish({ restore: true });
+}
+
+function finish({ restore }) {
   if (!state) return;
-  state.releaseFocus?.();
-  document.removeEventListener('keydown', onKeyDown, true);
-  endPeek();
-  state.root.remove();
+  schedulePreview.cancel();
+  const snapshot = state;
   state = null;
-  unlockPageScroll();
+
+  document.removeEventListener('keydown', onKeyDown, true);
+  window.removeEventListener('resize', onViewportResize);
+  if (viewportFrame) {
+    cancelAnimationFrame(viewportFrame);
+    viewportFrame = 0;
+  }
+  endPeek();
+  if (restore && snapshot.baseline) previewSettings(snapshot.baseline);
+
+  snapshot.root.classList.remove('is-open');
+  snapshot.root.classList.add('is-closing');
+  document.documentElement.classList.remove('xp-settings-open');
+  // Let the page padding animate back while the rail slides out.
+  setVar('--xp-settings-dock', '0px');
+
+  const root = snapshot.root;
+  const timer = setTimeout(() => {
+    root.remove();
+    if (!state) {
+      clearVars();
+      document.documentElement.classList.remove('xp-settings-docked', 'xp-settings-resizing');
+    }
+    if (closing?.root === root) closing = null;
+  }, CLOSE_MS);
+  closing = { root, timer };
+}
+
+function cancelClosing() {
+  if (!closing) return;
+  clearTimeout(closing.timer);
+  closing.root.remove();
+  closing = null;
 }
 
 function onKeyDown(event) {
@@ -312,8 +467,13 @@ function onKeyDown(event) {
   }
 
   if (event.key !== 'Escape') return;
+  // Let X close its own dialog / menu first; the dock is not modal. X keeps
+  // closed dialogs in the DOM, so only count the ones that are on screen.
+  if (dom.getOverlayRoots(document).some((node) => !state.root.contains(node) && isVisible(node))) {
+    return;
+  }
   event.stopPropagation();
-  // First Escape clears the search, the next one closes the dialog.
+  // First Escape clears the search, the next one closes the panel.
   if (search?.value) {
     clearSearch();
     return;
@@ -322,9 +482,12 @@ function onKeyDown(event) {
 }
 
 function save() {
+  if (!state) return;
+  flushPreview();
+  state.saving = true;
   saveSettings(state.draft);
   showToast(t('panel.saved'), { type: 'success' });
-  closeSettings();
+  finish({ restore: false });
 }
 
 async function reset() {
@@ -337,6 +500,7 @@ async function reset() {
   if (!confirmed || !state) return;
   state.draft = getDefaults();
   rerenderAll();
+  flushPreview();
 }
 
 /**
@@ -345,62 +509,158 @@ async function reset() {
  */
 export function reloadDraft() {
   if (!state) return;
-  state.draft = cloneSettings(getSettings());
+  schedulePreview.cancel();
+  state.baseline = snapshotSettings();
+  state.draft = clone(state.baseline);
   rerenderAll();
+}
+
+/* ------------------------------------------------------------------ */
+/* Rail resize                                                         */
+/* ------------------------------------------------------------------ */
+
+function bindResizer(resizer) {
+  let drag = null;
+
+  const widthAt = (clientX) => clampDockWidth(layoutWidth() - clientX, window.innerWidth);
+
+  resizer.addEventListener('pointerdown', (event) => {
+    if (!state || event.button !== 0) return;
+    event.preventDefault();
+    drag = { id: event.pointerId, frame: 0, pending: 0 };
+    resizer.setPointerCapture(event.pointerId);
+    resizer.classList.add('is-active');
+    document.documentElement.classList.add('xp-settings-resizing');
+  });
+
+  resizer.addEventListener('pointermove', (event) => {
+    if (!drag || !state) return;
+    drag.pending = widthAt(event.clientX);
+    if (drag.frame) return;
+    drag.frame = requestAnimationFrame(() => {
+      if (!drag || !state) return;
+      drag.frame = 0;
+      state.width = drag.pending;
+      syncGeometry();
+      // The page shift may need a different mode while dragging.
+      syncDockMode();
+    });
+  });
+
+  const end = () => {
+    if (!drag) return;
+    if (drag.frame) cancelAnimationFrame(drag.frame);
+    drag = null;
+    resizer.classList.remove('is-active');
+    document.documentElement.classList.remove('xp-settings-resizing');
+    if (state) applyWidth(state.width, { persist: true });
+  };
+  resizer.addEventListener('pointerup', end);
+  resizer.addEventListener('pointercancel', end);
+  resizer.addEventListener('lostpointercapture', end);
+
+  resizer.addEventListener('keydown', (event) => {
+    if (!state) return;
+    const step = event.shiftKey ? 48 : 16;
+    let width = state.width;
+    if (event.key === 'ArrowLeft') width += step;
+    else if (event.key === 'ArrowRight') width -= step;
+    else if (event.key === 'Home') width = DOCK_MIN;
+    else if (event.key === 'End') width = DOCK_MAX;
+    else return;
+    event.preventDefault();
+    applyWidth(width, { persist: true });
+  });
 }
 
 /* ------------------------------------------------------------------ */
 /* Open                                                                */
 /* ------------------------------------------------------------------ */
 
-function buildDialog(tabs, active) {
-  const root = el('div', 'xp-settings-backdrop');
+function buildPanel(tabs, active) {
+  const root = el('div', 'xp-settings-dock');
   root.id = ROOT_ID;
 
-  const dialog = el('div', 'xp-settings');
-  dialog.setAttribute('role', 'dialog');
-  dialog.setAttribute('aria-modal', 'true');
-  dialog.setAttribute('aria-labelledby', 'xp-settings-title');
-  dialog.tabIndex = -1;
+  // A div with an ARIA role, not an <aside>: X's own sidebar CSS and clean-up
+  // rules target `aside`, and the dock must never be mistaken for the sidebar.
+  const panel = el('div', 'xp-settings');
+  panel.setAttribute('role', 'complementary');
+  panel.setAttribute('aria-labelledby', 'xp-settings-title');
+  panel.tabIndex = -1;
 
   const header = el('header', 'xp-settings__header');
   const close = el('button', 'xp-settings__x');
   close.type = 'button';
   close.dataset.xpClose = '';
   close.setAttribute('aria-label', t('panel.close'));
+  close.title = t('panel.close');
   close.innerHTML = icon('close');
   const heading = el('div', 'xp-settings__heading');
   const title = el('h2', '', SCRIPT_NAME);
   title.id = 'xp-settings-title';
   heading.append(title, el('p', 'xp-settings__ver', `v${SCRIPT_VERSION}`));
-  header.append(close, heading, el('span', 'xp-settings__header-spacer'));
+  // The search sits in the header, between the title and the close button, so
+  // it is reachable from every tab without scrolling the content.
+  const searchUi = buildSearch();
+  header.append(heading, searchUi.row, close);
+
+  const main = el('div', 'xp-settings__main');
 
   const strip = el('div', 'xp-settings__tabs');
-  strip.setAttribute('role', 'tablist');
+  strip.setAttribute('role', 'navigation');
   strip.setAttribute('aria-label', SCRIPT_NAME);
-  strip.appendChild(el('span', 'xp-settings__tab-ink'));
   for (const tab of tabs) strip.appendChild(tabButton(tab, tab.id === active));
 
+  const content = el('div', 'xp-settings__content');
+  const contentHead = el('div', 'xp-settings__content-head');
+  const tabTitle = el('h3', 'xp-settings__tab-title');
+  tabTitle.id = 'xp-settings-tab-title';
+  const tabBadge = el('span', 'xp-settings__tab-badge');
+  tabBadge.hidden = true;
+  contentHead.append(tabTitle, tabBadge);
+
   const body = el('div', 'xp-settings__body');
-  const searchUi = buildSearch();
   body.appendChild(searchUi.results);
 
   const actions = el('div', 'xp-settings__actions');
+  const status = el('div', 'xp-settings__status');
+  status.hidden = true;
+  status.title = t('panel.previewHint');
+  status.append(
+    el('span', 'xp-settings__status-dot'),
+    el('span', 'xp-settings__status-text', t('panel.preview')),
+  );
+
   const resetButton = el('button', 'xp-btn-ui xp-btn-ui--ghost xp-btn-ui--danger', t('panel.reset'));
-  const spacer = el('span', 'xp-settings__spacer');
   const cancelButton = el('button', 'xp-btn-ui xp-btn-ui--ghost', t('panel.cancel'));
   const saveButton = el('button', 'xp-btn-ui xp-btn-ui--primary', t('panel.save'));
   for (const button of [resetButton, cancelButton, saveButton]) button.type = 'button';
   resetButton.addEventListener('click', reset);
   cancelButton.addEventListener('click', closeSettings);
   saveButton.addEventListener('click', save);
-  actions.append(resetButton, spacer, cancelButton, saveButton);
 
-  dialog.append(header, searchUi.row, strip, body, actions);
-  root.appendChild(dialog);
+  const buttons = el('div', 'xp-settings__actions-row');
+  buttons.append(resetButton, el('span', 'xp-settings__spacer'), cancelButton, saveButton);
+  actions.append(status, buttons);
+
+  content.append(contentHead, body, actions);
+  main.append(strip, content);
+  panel.append(header, main);
+
+  const resizer = el('div', 'xp-settings-dock__resizer');
+  resizer.tabIndex = 0;
+  resizer.setAttribute('role', 'separator');
+  resizer.setAttribute('aria-orientation', 'vertical');
+  resizer.setAttribute('aria-label', t('panel.resize'));
+  resizer.title = t('panel.resize');
+  resizer.setAttribute('aria-valuemin', String(DOCK_MIN));
+  resizer.setAttribute('aria-valuemax', String(DOCK_MAX));
+  bindResizer(resizer);
+
+  root.append(panel, resizer);
 
   root.addEventListener('click', (event) => {
-    if (event.target === root || event.target.closest?.('[data-xp-close]')) closeSettings();
+    if (event.target.closest?.('[data-xp-close]')) closeSettings();
   });
 
   strip.addEventListener('click', (event) => {
@@ -424,35 +684,61 @@ function buildDialog(tabs, active) {
     buttons[next].focus();
   });
 
-  return { root, dialog, search: searchUi.search };
+  return { root, panel, strip, body, tabTitle, tabBadge, status, resizer, search: searchUi.search };
 }
 
-/** Open the settings dialog (optionally on a given tab id). */
+function onViewportResize() {
+  if (viewportFrame) return;
+  viewportFrame = requestAnimationFrame(() => {
+    viewportFrame = 0;
+    if (!state) return;
+    applyWidth(state.wanted);
+  });
+}
+
+/** Open the settings panel (optionally on a given tab id). */
 export function openSettings(tabId) {
-  closeSettings();
+  const wanted = typeof tabId === 'string' ? tabId : null;
+  if (state) {
+    if (wanted && state.tabs.some((tab) => tab.id === wanted)) activateTab(wanted);
+    return;
+  }
+  cancelClosing();
+
   const tabs = collectTabs();
   if (!tabs.length) return;
-  const active = tabs.some((tab) => tab.id === tabId) ? tabId : tabs[0].id;
-
-  const { root, dialog, search } = buildDialog(tabs, active);
+  const active = tabs.some((tab) => tab.id === wanted) ? wanted : tabs[0].id;
+  const ui = buildPanel(tabs, active);
+  const baseline = snapshotSettings();
+  const remembered = clampDockWidth(getValue(SETTINGS_DOCK_KEY, DOCK_DEFAULT), layoutWidth());
   state = {
-    root,
-    dialog,
-    draft: cloneSettings(getSettings()),
+    ...ui,
+    draft: clone(baseline),
+    baseline,
     tabs,
     active,
     rendered: new Map(),
-    search,
-    releaseFocus: trapFocus(dialog),
+    wanted: getValue(SETTINGS_DOCK_KEY, DOCK_DEFAULT),
+    width: remembered,
+    compact: false,
+    saving: false,
   };
 
+  syncGeometry();
+  document.documentElement.classList.add('xp-settings-open');
   document.addEventListener('keydown', onKeyDown, true);
-  (document.body || document.documentElement).appendChild(root);
-  lockPageScroll();
+  window.addEventListener('resize', onViewportResize);
+  (document.body || document.documentElement).appendChild(state.root);
+  syncDockMode();
+  // Paint the page unshifted first, then let the padding transition run.
+  setVar('--xp-settings-dock', '0px');
   activateTab(active);
-  dialog.focus({ preventScroll: true });
+  updateHeader();
   requestAnimationFrame(() => {
-    updateBadges();
-    syncTabInk();
+    if (!state) return;
+    state.root.classList.add('is-open');
+    // Start the page shift on the same frame the rail slides in.
+    setVar('--xp-settings-dock', `${state.width + DOCK_GAP}px`);
   });
+  state.panel.focus({ preventScroll: true });
 }

@@ -232,8 +232,9 @@ séparé du nettoyage de l’interface.
   à gauche ; désactivable dans Général), depuis l’entrée du menu de gauche ou le
   menu du gestionnaire de userscripts
 - Onglets : **Général · Traduction (fournisseur inclus) · Médias · Shorts ·
-  Interface · Filtrage · Cache · Sauvegarde · À propos** ; les modifications sont
-  préparées et appliquées avec **Enregistrer**
+  Interface · Filtrage · Cache · Sauvegarde · À propos** ; le panneau s’ancre à
+  droite et décale la page, chaque modification se voit donc aussitôt —
+  **Enregistrer** la garde, **Annuler** rétablit les réglages précédents
 - Langues de l’interface : English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (ou automatique)
 - Notifications : activées / désactivées, coin, durée

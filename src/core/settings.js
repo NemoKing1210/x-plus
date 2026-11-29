@@ -90,6 +90,28 @@ export function saveSettings(next) {
   return settings;
 }
 
+/**
+ * Apply settings to the page **without persisting them** — the live preview of
+ * the docked settings panel. Features react exactly as they do on a real save
+ * (`settings:<id>`), and `getFeatureSettings()` answers with the preview while
+ * it runs, so scans and in-page actions see the same values.
+ *
+ * The caller keeps a snapshot of the persisted settings and hands it back here
+ * to undo the preview (Cancel / close); Save calls `saveSettings`, which
+ * persists what is already applied and announces nothing new.
+ */
+export function previewSettings(next) {
+  const prev = getSettings();
+  settings = normalizeSettings(next);
+  announce(prev, settings);
+  return settings;
+}
+
+/** A detached copy of the live settings, for restoring after a preview. */
+export function snapshotSettings() {
+  return JSON.parse(JSON.stringify(getSettings()));
+}
+
 /** Shallow-merge a patch into one feature's section (used by in-page actions). */
 export function updateFeatureSettings(id, patch) {
   const current = getSettings();

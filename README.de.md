@@ -235,8 +235,9 @@ getrennt vom Aufräumen der Oberfläche.
   abschaltbar unter Allgemein), über den Eintrag im linken Menü oder das Menü des
   Userscript-Managers
 - Tabs: **Allgemein · Übersetzung (inkl. Anbieter) · Medien · Shorts ·
-  Oberfläche · Filterung · Cache · Sicherung · Über**; Änderungen werden
-  gesammelt und mit **Speichern** angewendet
+  Oberfläche · Filterung · Cache · Sicherung · Über**; das Panel dockt rechts an
+  und schiebt die Seite, sodass jede Änderung sofort sichtbar ist —
+  **Speichern** behält sie, **Abbrechen** stellt den alten Stand wieder her
 - Sprachen der Oberfläche: English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (oder automatisch)
 - Benachrichtigungen: an / aus, Ecke, Anzeigedauer
