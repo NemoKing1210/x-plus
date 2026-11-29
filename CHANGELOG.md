@@ -41,6 +41,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The “Show N posts” switch is hidden on the new design instead of staying on and doing nothing
 - “Scroll the feed tabs with the page” no longer dims and blurs the whole timeline on the new design until the next scroll: the un-stuck page header keeps its position for X’s frosted backdrop
 
+## [0.16.9] - 2026-11-29
+
+### Fixed
+
+- Automatic translation no longer leaves the original text on a post or reply that X re-renders while the translation is in flight (opening a post, loading its replies): a translation of text that is no longer there is dropped and the post on screen is translated again, instead of showing the original behind a “Show original” button that marks the post as done
+
 ## [0.16.8] - 2026-11-29
 
 ### Fixed
@@ -268,7 +274,8 @@ First release.
 - UI in 8 languages: English, Russian, Chinese, Spanish, Portuguese, German, French, Japanese
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
-[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.16.6...HEAD
+[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.16.8...HEAD
+[0.16.9]: https://github.com/NemoKing1210/x-plus/compare/v0.16.8...v0.16.9
 [0.16.8]: https://github.com/NemoKing1210/x-plus/compare/v0.16.7...v0.16.8
 [0.16.7]: https://github.com/NemoKing1210/x-plus/compare/v0.16.6...v0.16.7
 [0.16.6]: https://github.com/NemoKing1210/x-plus/compare/v0.16.5...v0.16.6

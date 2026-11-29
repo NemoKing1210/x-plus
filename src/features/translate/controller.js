@@ -55,10 +55,45 @@ let visibilityObserver = null;
 let autoInflight = 0;
 /** @type {HTMLElement[]} */
 const autoQueue = [];
+/**
+ * Text root that a header button / toolbar currently acts on. X can replace
+ * the text node and leave our chrome in the enclosing article, so the element
+ * captured when the listener was bound may already be detached.
+ * @type {WeakMap<Element, HTMLElement>}
+ */
+const ownerOf = new WeakMap();
 
 /* ------------------------------------------------------------------ */
 /* Event wiring                                                        */
 /* ------------------------------------------------------------------ */
+
+/**
+ * Does this text node currently show one of our translations?
+ *
+ * In replace / split / hover mode the state lives in attributes on the node
+ * itself. In panel mode the result sits in the toolbar, so check its state
+ * (and `contentSig`, which is set before the panel's open animation starts).
+ */
+function postShowsTranslation(postEl) {
+  if (postEl.hasAttribute(ATTR.originalHtml) || postEl.hasAttribute(ATTR.translatedHtml)) {
+    return true;
+  }
+  if (postEl.hasAttribute(ATTR.contentSig)) return true;
+  const box = getToolbar(postEl)?.querySelector(`[${ATTR.result}]`);
+  return Boolean(box && box.classList.contains('is-open'));
+}
+
+/**
+ * A button can outlive the text it translated (X re-renders the text root or
+ * its content): it must not keep claiming a translation the text does not show,
+ * or the auto pass would treat the post as done and leave the original in place.
+ */
+function resetStaleButton(postEl, btn) {
+  if (!btn || isLoading(btn)) return;
+  if (btn.dataset.xpState !== 'shown') return;
+  if (postShowsTranslation(postEl)) return;
+  applyIdleButton(btn, postEl);
+}
 
 /**
  * One delegated capture handler on the toolbar:
@@ -68,6 +103,8 @@ const autoQueue = [];
  * Do NOT use stopImmediatePropagation on the toolbar — it blocks the button handler.
  */
 function bindToolbar(bar, postEl) {
+  // Always point the (possibly recycled) toolbar at the current text root.
+  ownerOf.set(bar, postEl);
   if (bar.dataset.xpBound === '1') return;
   bar.dataset.xpBound = '1';
   silencePointerEvents(bar);
@@ -85,10 +122,11 @@ function bindToolbar(bar, postEl) {
 
       const retry = event.target.closest?.('[data-xp-retry]');
       if (retry && bar.contains(retry)) {
-        const translateBtn = getTranslateButton(postEl);
+        const current = ownerOf.get(bar) || postEl;
+        const translateBtn = getTranslateButton(current);
         if (translateBtn) {
-          postEl.removeAttribute(ATTR.autoDone);
-          runTranslate(postEl, translateBtn);
+          current.removeAttribute(ATTR.autoDone);
+          runTranslate(current, translateBtn);
         }
       }
     },
@@ -99,6 +137,8 @@ function bindToolbar(bar, postEl) {
 setToolbarBinder(bindToolbar);
 
 function bindTranslateButton(btn, postEl) {
+  // Re-point a recycled button at the text root that is on screen now.
+  ownerOf.set(btn, postEl);
   if (btn.dataset.xpBound === '1') return;
   btn.dataset.xpBound = '1';
   silencePointerEvents(btn);
@@ -108,13 +148,15 @@ function bindTranslateButton(btn, postEl) {
     (event) => {
       event.preventDefault();
       event.stopPropagation();
-      onTranslateClick(postEl, btn);
+      onTranslateClick(ownerOf.get(btn) || postEl, btn);
     },
     true,
   );
 }
 
 function ensureButton(postEl) {
+  const bar = getToolbar(postEl);
+  if (bar) bindToolbar(bar, postEl);
   let btn = getTranslateButton(postEl);
   if (!btn) {
     btn = document.createElement('button');
@@ -126,6 +168,7 @@ function ensureButton(postEl) {
   }
   placeTranslateButton(postEl, btn);
   bindTranslateButton(btn, postEl);
+  resetStaleButton(postEl, btn);
   syncToolbarVisibility(postEl);
   return btn;
 }
@@ -145,9 +188,27 @@ async function runTranslate(postEl, btn) {
   const targetLang = resolveTargetLang(cfg().targetLang, getLocale());
   clearDisplay(postEl);
   beginTranslateUi(postEl, btn);
+  // X re-renders conversation pages while a request is in flight. Painting the
+  // answer onto text that has since changed — or onto a text node X replaced —
+  // would show a translation of something else, or leave the original behind a
+  // "Show original" button. Drop the run and translate what is on screen now.
+  const signature = postEl.textContent.length;
+
+  /** @param {boolean} requeue */
+  const abandon = (requeue) => {
+    setTranslatingBlur(postEl, false);
+    if (!btn?.isConnected) return;
+    const current = ownerOf.get(btn);
+    applyIdleButton(btn, current?.isConnected ? current : postEl);
+    if (requeue && current?.isConnected && isAutoMode()) enqueueAutoTranslate(current);
+  };
 
   try {
     const result = await translateText(text, targetLang);
+    if (!postEl.isConnected || postEl.textContent.length !== signature) {
+      abandon(true);
+      return;
+    }
     setTranslatingBlur(postEl, false);
     const langSkip = getLanguageSkipReason(result.detectedSourceLang);
     if (langSkip) {
@@ -177,6 +238,10 @@ async function runTranslate(postEl, btn) {
     }
     postEl.setAttribute(ATTR.autoDone, '1');
   } catch (error) {
+    if (!postEl.isConnected || postEl.textContent.length !== signature) {
+      abandon(true);
+      return;
+    }
     setTranslatingBlur(postEl, false);
     if (error?.message !== 'missing-config') {
       logWarn(Codes.TRANSLATE_FAILED, 'translation failed', { error });
@@ -293,8 +358,10 @@ function pumpAutoQueue() {
     if (postEl.getAttribute(ATTR.autoDone) === '1') continue;
 
     const btn = getTranslateButton(postEl);
-    if (!btn || isLoading(btn) || isShown(btn)) {
-      if (btn && isShown(btn)) postEl.setAttribute(ATTR.autoDone, '1');
+    if (!btn) continue;
+    resetStaleButton(postEl, btn);
+    if (isLoading(btn) || isShown(btn)) {
+      if (isShown(btn)) postEl.setAttribute(ATTR.autoDone, '1');
       continue;
     }
 
@@ -314,8 +381,10 @@ function enqueueAutoTranslate(postEl) {
   if (postEl.getAttribute(ATTR.autoQueued) === '1') return;
   if (!shouldAutoTranslatePost(postEl) || blockedByShorts(postEl)) return;
   const btn = getTranslateButton(postEl);
-  if (!btn || isLoading(btn) || isShown(btn)) {
-    if (btn && isShown(btn)) postEl.setAttribute(ATTR.autoDone, '1');
+  if (!btn) return;
+  resetStaleButton(postEl, btn);
+  if (isLoading(btn) || isShown(btn)) {
+    if (isShown(btn)) postEl.setAttribute(ATTR.autoDone, '1');
     return;
   }
   postEl.setAttribute(ATTR.autoQueued, '1');
@@ -405,6 +474,7 @@ function enhancePost(el, recheck = false) {
       const placed =
         btn.isConnected && (btn.closest('.xp-header-action') || btn.closest(`[${ATTR.toolbar}]`));
       if (!placed) placeTranslateButton(el, btn);
+      resetStaleButton(el, btn);
     }
     observeForAuto(el);
     return;
@@ -435,6 +505,7 @@ function enhancePost(el, recheck = false) {
     if (btn) {
       placeTranslateButton(el, btn);
       bindTranslateButton(btn, el);
+      resetStaleButton(el, btn);
     } else {
       ensureButton(el);
     }

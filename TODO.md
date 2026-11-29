@@ -35,6 +35,13 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Keep auto-translated replies translated when X re-renders them ~1h #translate @NemoKing1210 2026-11-29
+  - [x] Reported: opening a post showed the replies translated, but by default the original was shown with a “Show original” button (the button said the post was translated while the text was X's again)
+  - [x] Cause: X replaces the reply text root / its content while the request is in flight (conversation pages render and re-render replies); the translation was painted onto a detached or changed node, the button kept `data-xp-state="shown"`, and `enqueueAutoTranslate` then treated the post as done
+  - [x] `runTranslate` records the text length and drops the run when the node is gone or its text changed, resetting the button and re-queueing the node on screen
+  - [x] `resetStaleButton`/`postShowsTranslation` in `controller.js` reconcile a “shown” button with the text it belongs to on every pass; the button and toolbar now follow the current text root through a `WeakMap` instead of the element captured when the listener was bound
+  - [x] `npm run ci` green and the root artifacts rebuilt; harness: translate a post, swap its text root for a fresh one and add a node to trigger a scan — the post is translated again instead of staying original
+
 - [x] Add an Updates page with per-release highlights and a new-content dot ~3h #settings @NemoKing1210 2026-11-29
   - [x] `settings/updates.js` holds the ordered `RELEASES` list (version, optional date, `upcoming` flag, i18n item keys); only milestones a user notices go there, fixes and small changes stay in `CHANGELOG.md`
   - [x] New Updates tab (`tabs/updates.js`) renders a card per version — version, date or “Upcoming” chip, highlight bullets — plus a hint and a link to the full changelog
