@@ -121,7 +121,7 @@ html[data-xp-shorts-on] [data-xp-shorts-unclip] {
 
 .xp-shorts-nav__btn:hover:not(:disabled) {
   background: color-mix(in srgb, var(--xp-accent) 14%, transparent);
-  color: var(--xp-accent);
+  color: var(--xp-accent-ink);
 }
 
 .xp-shorts-nav__btn:active:not(:disabled) {
@@ -149,7 +149,7 @@ html[data-xp-shorts-on] [data-xp-shorts-unclip] {
   30% {
     transform: scale(0.88);
     background: color-mix(in srgb, var(--xp-accent) 22%, transparent);
-    color: var(--xp-accent);
+    color: var(--xp-accent-ink);
   }
   100% {
     transform: scale(1);
@@ -174,7 +174,7 @@ html[data-xp-shorts-on] [data-xp-shorts-unclip] {
 
 .xp-shorts-nav__btn--auto.is-on {
   background: color-mix(in srgb, var(--xp-accent) 14%, transparent);
-  color: var(--xp-accent);
+  color: var(--xp-accent-ink);
 }
 
 /* Auto-scroll ring around the "next" button */
@@ -209,11 +209,11 @@ html[data-xp-shorts-on] [data-xp-shorts-unclip] {
 }
 
 .xp-shorts-ring__arc {
-  stroke: var(--xp-accent);
+  stroke: var(--xp-accent-ink);
   stroke-linecap: round;
   stroke-dasharray: 131.95;
   stroke-dashoffset: 131.95;
-  filter: drop-shadow(0 0 3px rgba(29, 155, 240, 0.65));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--xp-accent) 65%, transparent));
   transition:
     opacity 0.2s ease,
     filter 0.2s ease;
@@ -241,7 +241,7 @@ html[data-xp-shorts-on] [data-xp-shorts-unclip] {
   width: 100%;
   height: 100%;
   background: linear-gradient(90deg, var(--xp-accent), #7856ff);
-  box-shadow: 0 0 6px rgba(29, 155, 240, 0.7);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--xp-accent) 70%, transparent);
   transform: scaleX(var(--xp-auto-progress, 0));
   transform-origin: left center;
 }

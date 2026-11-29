@@ -14,8 +14,8 @@ const src = join(root, 'src');
 
 const NAMESPACES = [
   'panel', 'toast', 'general', 'about', 'backup', 'nav', 'menu', 'list', 'common',
-  'translate', 'media', 'interface', 'shorts', 'hotkey', 'peek', 'filter', 'screenshot',
-  'updates',
+  'appearance', 'translate', 'media', 'interface', 'shorts', 'hotkey', 'peek', 'filter',
+  'screenshot', 'updates',
 ];
 
 function* walk(dir) {
@@ -110,6 +110,13 @@ async function dynamicKeys() {
     pathToFileURL(join(src, 'features', 'screenshot', 'naming.js')).href
   );
   for (const mode of naming.SCALE_MODES) keys.add(`screenshot.scale.${mode}`);
+  const appearance = await import(
+    pathToFileURL(join(src, 'features', 'appearance', 'config.js')).href
+  );
+  for (const theme of appearance.THEMES) keys.add(`appearance.theme.${theme}`);
+  for (const mode of appearance.BACKGROUND_MODES) keys.add(`appearance.background.${mode}`);
+  for (const mode of appearance.FONT_MODES) keys.add(`appearance.font.${mode}`);
+  for (const preset of appearance.ACCENT_PRESETS) keys.add(`appearance.preset.${preset.id}`);
   for (const level of ['success', 'info', 'warning', 'error']) keys.add(`toast.title.${level}`);
   return keys;
 }

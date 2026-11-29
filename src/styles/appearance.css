@@ -1,0 +1,37 @@
+/*
+ * Appearance effects. Two opt-in attributes on <html> drive everything here:
+ *   data-xp-glass          translucent, blurred X Plus surfaces
+ *   data-xp-reduce-motion  no X Plus animations (X itself is untouched)
+ * The attributes are set by features/appearance/engine.js.
+ */
+
+/* Glass: only the small floating surfaces — the full-screen gallery stays
+ * opaque so photos keep their true colors. */
+html[data-xp-glass] .xp-settings,
+html[data-xp-glass] .xp-popup,
+html[data-xp-glass] .xp-toast,
+html[data-xp-glass] .xp-confirm {
+  background-color: color-mix(in srgb, var(--xp-surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html[data-xp-glass] .xp-settings,
+  html[data-xp-glass] .xp-popup,
+  html[data-xp-glass] .xp-toast,
+  html[data-xp-glass] .xp-confirm {
+    background-color: var(--xp-surface);
+  }
+}
+
+/* Reduced motion inside our UI only; X's own timeline keeps its behavior. */
+html[data-xp-reduce-motion] [data-xp-ui],
+html[data-xp-reduce-motion] [data-xp-ui] *,
+html[data-xp-reduce-motion] [data-xp-ui] *::before,
+html[data-xp-reduce-motion] [data-xp-ui] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

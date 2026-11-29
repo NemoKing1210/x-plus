@@ -35,6 +35,14 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Add an Appearance tab: themes, accent presets, backgrounds, fonts and effects ~1d #appearance @NemoKing1210 2026-11-29
+  - [x] New `field.color` + pure `src/utils/color.js` (hex normalize, mix, luminance, contrast, on-accent text; `ensureContrast` adjusts only as far as needed so muted text stays muted)
+  - [x] `features/appearance` (`order: 28`): theme (auto/light/dim/dark, forced through `core/theme.js`), accent presets + picker, theme/tint/custom background with readable text, font stacks (UI + optionally X), glass surfaces, reduced motion
+  - [x] Site skin through X's `--x-*` tokens from the modern compat profile (`getThemeTokens()`); body fallback for the legacy build; one generated style + three `<html>` attributes, fully removed on disable/cancel
+  - [x] `color` settings control (native swatch, hex field, preset swatches) in the renderer/search, `palette` icon, `tokens.css` contrast tokens (`--xp-accent-ink`, `--xp-on-accent`, `--xp-warn-ink`), existing accent text and halos moved onto them
+  - [x] Strings in all eight locales, updates item, READMEs, ARCHITECTURE, DEVELOPMENT harness notes, CHANGELOG `[Unreleased]`
+  - [x] Unit tests (color, palette, engine, forced theme, CSS, profiles); harness `?theme=` + `?settings=` seeds; headless checks on legacy + modern, light/dim/dark; `npm run ci` green
+
 - [x] Keep auto-translated replies translated when X re-renders them ~1h #translate @NemoKing1210 2026-11-29
   - [x] Reported: opening a post showed the replies translated, but by default the original was shown with a “Show original” button (the button said the post was translated while the text was X's again)
   - [x] Cause: X replaces the reply text root / its content while the request is in flight (conversation pages render and re-render replies); the translation was painted onto a detached or changed node, the button kept `data-xp-state="shown"`, and `enqueueAutoTranslate` then treated the post as done

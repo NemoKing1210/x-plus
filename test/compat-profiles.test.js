@@ -403,6 +403,19 @@ test('every profile implements every capability', () => {
   }
 });
 
+test('the modern profile exposes X design tokens for the appearance skin', () => {
+  assert.equal(modern.tokens.bgPrimary, '--x-bg-primary');
+  assert.equal(modern.tokens.fgBrand, '--x-fg-brand');
+  assert.equal(modern.tokens.btnBrand, '--x-btn-brand');
+  assert.equal(modern.tokens.borderNormal, '--x-border-normal');
+  assert.equal(modern.tokens.fontSans, '--x-font-sans');
+  // The legacy build uses atomic classes with literal colors: no token map.
+  assert.equal(legacy.tokens, undefined);
+  for (const property of Object.values(modern.tokens)) {
+    assert.match(property, /^--x-[a-z-]+$/);
+  }
+});
+
 test('modern getAuthorHeader keeps the name row when the post has no status link', () => {
   const name = {};
   const header = {

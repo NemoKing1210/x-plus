@@ -1,3 +1,4 @@
+import { normalizeHex } from '../utils/color.js';
 import { normalizeHandle } from '../utils/handle.js';
 import { normalizeLangCode } from '../utils/lists.js';
 
@@ -49,6 +50,14 @@ export const field = {
    * @param {string} [def] @param {{max?: number}} [opts]
    */
   url: (def = '', { max = 500 } = {}) => ({ type: 'url', default: def, max }),
+
+  /**
+   * Opaque color stored as `#rrggbb`. `#rgb`, bare hex and upper case are
+   * accepted and normalized; alpha, `rgb()` and named colors fall back to the
+   * default.
+   * @param {string} [def]
+   */
+  color: (def = '#000000') => ({ type: 'color', default: normalizeHex(def, '#000000') }),
 
   /**
    * Deduplicated list of normalized items.
@@ -134,6 +143,8 @@ export function normalizeField(spec, raw) {
         return spec.default;
       }
     }
+    case 'color':
+      return typeof raw === 'string' ? normalizeHex(raw, spec.default) : spec.default;
     case 'list': {
       if (!Array.isArray(raw)) return [...spec.default];
       const normalize = LIST_KINDS[spec.kind] || LIST_KINDS.text;

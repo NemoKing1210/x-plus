@@ -9,6 +9,7 @@ import { findId } from './search.js';
 import {
   createButton,
   createButtonRow,
+  createColorInput,
   createHint,
   createHotkeyInput,
   createListEditor,
@@ -39,6 +40,7 @@ import {
  *   { type: 'number',  path, labelKey, hintKey?, min?, max?, step? }
  *   { type: 'slider',  path, labelKey, hintKey?, min, max, step?, presets?: [{ value, labelKey }], zeroKey?, unit? ('px' by default) }
  *   { type: 'text' | 'password' | 'url', path, labelKey, hintKey?, placeholder? }
+ *   { type: 'color',   path, labelKey, hintKey?, presets?: [{ value, labelKey }] }
  *   { type: 'hotkey',  path, labelKey, hintKey?, reserved?: string[] }   (stores a KeyboardEvent.code, '' = none)
  *   { type: 'list',    path, kind: 'handle' | 'lang', titleKey, hintKey?, ... }
  *   { type: 'hint',    textKey }
@@ -200,6 +202,17 @@ export function renderTab(tab, { draft, featureId, onChange, rerender }) {
           type: spec.type,
           value: get(spec),
           placeholder: spec.placeholder,
+          onChange: (value) => set(spec, value),
+        }).row;
+      case 'color':
+        return createColorInput({
+          label: label(spec.labelKey),
+          hint: label(spec.hintKey),
+          value: get(spec),
+          presets: (spec.presets ?? []).map((preset) => ({
+            value: preset.value,
+            label: preset.label ?? t(preset.labelKey),
+          })),
           onChange: (value) => set(spec, value),
         }).row;
       case 'list':

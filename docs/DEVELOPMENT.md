@@ -60,7 +60,14 @@ localStorage.setItem('xp_debug', '1')   // verbose X Plus traces
 On either fixture, `?panel=<tab>` (for example
 <http://localhost:5179/modern?panel=updates>) opens the settings panel on that
 tab once the script booted, and `&clean` hides the fixture switcher — used for
-the README screenshots.
+the README screenshots. `&theme=light|dim|dark` gives the fixture that X theme
+(same `--x-*` tokens and color-scheme), and `&settings=<base64 JSON>` seeds the
+settings before boot, so a specific configuration can be opened directly:
+
+```bash
+node -e "console.log(Buffer.from(JSON.stringify({appearance:{theme:'light',accent:'#ffd400',background:'custom',backgroundCustom:'#101820',siteSkin:true}})).toString('base64'))"
+# → http://localhost:5179/modern?theme=light&panel=appearance&settings=<that string>
+```
 
 ## Screenshots
 

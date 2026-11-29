@@ -1,5 +1,6 @@
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
+import { normalizeHex } from '../../utils/color.js';
 import { el } from '../../utils/dom.js';
 import { fmt } from '../../utils/format.js';
 import { keyLabel } from '../../utils/keys.js';
@@ -154,6 +155,94 @@ export function createTextInput({ label, hint, value, type = 'text', placeholder
   input.value = value ?? '';
   input.addEventListener('input', () => onChange(input.value));
   return { row: fieldShell(label, hint, input), input };
+}
+
+/**
+ * Color picker: a native swatch, a hex field and optional preset swatches.
+ * `presets` is [{ value, label }]; a preset reads as selected when its hex
+ * equals the current value, so there is no separate preset field to sync.
+ */
+export function createColorInput({ label, hint, value, presets = [], onChange }) {
+  const native = document.createElement('input');
+  native.type = 'color';
+  native.className = 'xp-color__native';
+  if (label) native.setAttribute('aria-label', label);
+
+  const hex = document.createElement('input');
+  hex.type = 'text';
+  hex.className = 'xp-color__hex';
+  hex.autocomplete = 'off';
+  hex.spellcheck = false;
+  hex.placeholder = '#000000';
+  hex.maxLength = 7;
+  hex.setAttribute('aria-label', t('common.hexColor'));
+  hex.setAttribute('aria-invalid', 'false');
+
+  const pick = el('div', 'xp-color__pick');
+  pick.append(native, hex);
+
+  const swatches = el('div', 'xp-swatches');
+  if (presets.length) {
+    swatches.setAttribute('role', 'group');
+    swatches.setAttribute('aria-label', t('common.presets'));
+  }
+
+  let current = normalizeHex(value, '#000000');
+  const buttons = presets.map((preset) => {
+    const presetHex = normalizeHex(preset.value, '');
+    const button = el('button', 'xp-swatch');
+    button.type = 'button';
+    button.style.setProperty('--xp-swatch', presetHex);
+    button.title = preset.label;
+    button.setAttribute('aria-label', preset.label);
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => commit(presetHex, true));
+    swatches.appendChild(button);
+    return { button, value: presetHex };
+  });
+
+  function paint() {
+    native.value = current;
+    for (const { button, value: presetHex } of buttons) {
+      const active = presetHex === current;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+  }
+
+  function commit(next, syncText) {
+    current = normalizeHex(next, current);
+    if (syncText) hex.value = current;
+    hex.setAttribute('aria-invalid', 'false');
+    paint();
+    onChange(current);
+  }
+
+  native.addEventListener('input', () => commit(native.value, true));
+  hex.addEventListener('input', () => {
+    const next = normalizeHex(hex.value, '');
+    const typed = hex.value.trim();
+    // Half-typed hex (`#ffd`) is not an error yet; a complete bad one is.
+    const complete = typed.length === 4 || typed.length === 6 || typed.length === 7;
+    hex.setAttribute('aria-invalid', !next && typed && complete ? 'true' : 'false');
+    if (next) commit(next, false);
+  });
+  hex.addEventListener('blur', () => {
+    hex.value = current;
+    hex.setAttribute('aria-invalid', 'false');
+  });
+
+  hex.value = current;
+  paint();
+
+  const row = createRow();
+  const wrap = el('div', 'xp-field xp-color');
+  if (label) wrap.appendChild(el('span', 'xp-field__label', label));
+  wrap.appendChild(pick);
+  if (buttons.length) wrap.appendChild(swatches);
+  if (hint) wrap.appendChild(el('span', 'xp-field__hint', hint));
+  row.appendChild(wrap);
+  return { row, input: native, hex, swatches };
 }
 
 const MODIFIER_CODES = new Set(['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight']);

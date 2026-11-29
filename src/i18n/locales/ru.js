@@ -41,6 +41,7 @@ export default {
   'updates.upcoming': 'Скоро',
   'updates.hint': 'Только важные изменения. Исправления и мелкие правки — в полном списке изменений.',
   'updates.changelog': 'Полный список изменений на GitHub',
+  'updates.v0170.appearance': 'Новая вкладка «Оформление»: тема, пресеты акцента и выбор цвета, фон, шрифты, стеклянные поверхности и уменьшенные анимации — для X Plus и, по желанию, для самого X.',
   'updates.v0170.settingsDock': 'Настройки открываются панелью сбоку: каждое изменение сразу видно в ленте, а панель запоминает свою ширину.',
   'updates.v0170.captureMenu': 'Кнопка камеры открывает меню снимка: скопировать пост картинкой, посмотреть его в галерее, сохранить PNG или JPEG, скопировать текст и ссылку.',
   'updates.v0170.modernDesign': 'Поддержка нового дизайна X: каждая функция определяет, какая версия сайта открыта, и подстраивается, а прежний дизайн продолжает работать.',
@@ -624,4 +625,72 @@ export default {
   'screenshot.saveHint':
     'Используется, когда меню захвата выключено: скачивать PNG вместо копирования в буфер обмена.',
   'screenshot.downloaded': 'Скриншот сохранён',
+
+  // appearance
+  'appearance.title': 'Оформление',
+  'appearance.sectionTheme': 'Тема',
+  'appearance.sectionThemeDesc':
+    'Палитра X Plus и перекраска самого X. Цвета выводятся из темы и остаются читаемыми.',
+  'appearance.enabled': 'Настроить оформление',
+  'appearance.enabledHint': 'Выключите, чтобы вернуть стандартный вид; ваши настройки сохранятся.',
+  'appearance.theme': 'Тема',
+  'appearance.themeHint':
+    '«Авто» следует за X. Другой вариант X Plus использует сразу, даже если сам X в другой теме.',
+  'appearance.theme.auto': 'Авто (как X)',
+  'appearance.theme.light': 'Светлая',
+  'appearance.theme.dim': 'Тусклая',
+  'appearance.theme.dark': 'Тёмная',
+  'appearance.siteSkin': 'Применять цвета к X',
+  'appearance.siteSkinHint':
+    'Перекрашивает сам X вашей палитрой. Полностью — в текущей сборке X; в старых меняются только фон, текст и шрифт.',
+  'appearance.sectionColors': 'Цвета',
+  'appearance.sectionColorsDesc':
+    'Выберите акцент и фон. Наведение, границы и читаемый текст подберутся автоматически.',
+  'appearance.accent': 'Акцент',
+  'appearance.accentHint':
+    'Используется для кнопок, ссылок, переключателей и выделений. Выберите пресет или введите свой цвет.',
+  'appearance.preset.blue': 'Синий',
+  'appearance.preset.violet': 'Фиолетовый',
+  'appearance.preset.pink': 'Розовый',
+  'appearance.preset.red': 'Красный',
+  'appearance.preset.orange': 'Оранжевый',
+  'appearance.preset.yellow': 'Жёлтый',
+  'appearance.preset.green': 'Зелёный',
+  'appearance.preset.teal': 'Бирюзовый',
+  'appearance.preset.slate': 'Серый',
+  'appearance.background': 'Фон',
+  'appearance.backgroundHint': '«Фон темы» сохраняет фон выбранной темы.',
+  'appearance.background.theme': 'Фон темы',
+  'appearance.background.tint': 'Оттенок акцента',
+  'appearance.background.custom': 'Свой цвет',
+  'appearance.backgroundCustom': 'Цвет фона',
+  'appearance.backgroundCustomHint':
+    'Текст, приглушённый текст и границы подстроятся, чтобы оставаться читаемыми.',
+  'appearance.sectionType': 'Шрифт',
+  'appearance.sectionTypeDesc': 'Шрифт интерфейса X Plus и, по желанию, самого X.',
+  'appearance.font': 'Шрифт',
+  'appearance.fontHint':
+    'Все варианты используют шрифты, уже установленные на устройстве; ничего не скачивается.',
+  'appearance.font.default': 'По умолчанию',
+  'appearance.font.site': 'Как у X',
+  'appearance.font.system': 'Системный',
+  'appearance.font.serif': 'С засечками',
+  'appearance.font.mono': 'Моноширинный',
+  'appearance.font.custom': 'Свой набор',
+  'appearance.fontCustom': 'Семейство шрифтов',
+  'appearance.fontCustomHint': 'Список CSS font-family, например «Noto Sans, Arial».',
+  'appearance.siteFont': 'Применять и к X',
+  'appearance.siteFontHint':
+    'Применяет шрифт и к X. Нужно включённое «Применять цвета к X».',
+  'appearance.sectionEffects': 'Эффекты',
+  'appearance.sectionEffectsDesc':
+    'Дополнительная отделка интерфейса X Plus. Оба эффекта по умолчанию выключены.',
+  'appearance.glass': 'Стеклянные поверхности',
+  'appearance.glassHint':
+    'Размывает фон за панелями, меню и уведомлениями. Может замедлить слабые устройства.',
+  'appearance.reduceMotion': 'Уменьшить анимации',
+  'appearance.reduceMotionHint':
+    'Отключает анимации X Plus и стартовый переход. Анимации самого X не затрагиваются.',
+  'common.hexColor': 'Цвет в HEX',
+  'common.presets': 'Пресеты',
 };

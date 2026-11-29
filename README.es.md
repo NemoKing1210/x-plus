@@ -10,9 +10,9 @@
 <!-- /xp:readme -->
 
 Un userscript para [X](https://x.com) (x.com / twitter.com) que añade
-**traducción de publicaciones en el sitio**, **descarga de vídeos, GIF y fotos**
-y una serie de **limpiezas de la interfaz**, todo configurable desde un único
-panel que sigue el tema claro, atenuado y oscuro de X.
+**traducción de publicaciones en el sitio**, **descarga de vídeos, GIF y fotos**,
+una serie de **limpiezas de la interfaz** y un **editor de apariencia**, todo
+configurable desde un único panel que sigue el tema claro, atenuado y oscuro de X.
 
 Funciona tanto con el diseño actual de X como con el anterior: el script
 detecta qué maquetación usa la página y se adapta solo.
@@ -201,6 +201,27 @@ de avatares, publicaciones citadas, imágenes, vídeos, vistas previas de enlace
 artículos, el aviso «Idioma de origen», @usuarios, la barra de acciones, los
 recuentos de vistas, las insignias de verificación y el botón de Grok.
 
+### Apariencia
+
+Haz que X Plus —y, si quieres, X— se vea como tú prefieras.
+
+- **Tema:** Auto (seguir a X), Claro, Tenue u Oscuro; se aplica al instante a la
+  interfaz de X Plus, aunque X esté en otro tema
+- **Acento:** nueve preajustes, selector de color y campo hexadecimal; el hover,
+  los brillos suaves, los bordes y el texto de los botones rellenos se derivan
+  del acento y siguen siendo legibles
+- **Fondo:** el del tema, un tinte del acento o cualquier color: el texto, el
+  texto atenuado, los bordes y las superficies elevadas se adaptan
+- **Fuentes:** igual que X, sistema, con serifas, monoespaciada o tu propia pila,
+  para X Plus y opcionalmente para X
+- **Efectos:** paneles, menús y avisos de cristal (desenfocados), y movimiento
+  reducido en la interfaz de X Plus
+- **Aplicar colores a X** (desactivado por defecto) recolorea X mediante sus
+  variables de diseño en la versión actual; las versiones antiguas solo reciben
+  fondo, texto y fuente
+- Cada elección se previsualiza en el panel acoplado; **Cancelar** restaura el
+  aspecto anterior y desactivar la pestaña elimina todo rastro
+
 ### Filtrado
 
 Un creador de reglas para ocultar las publicaciones que no quieres ver, separado
@@ -227,11 +248,11 @@ de la limpieza de la interfaz.
 - Ábrelos y ciérralos con **Ctrl + M** (un recordatorio tenue aparece en la
   esquina inferior izquierda; se desactiva en General), desde la entrada del
   menú izquierdo o desde el menú del gestor de userscripts
-- Pestañas: **General · Traducción (incl. proveedor) · Captura · Multimedia ·
-  Shorts · Interfaz · Filtrado · Caché · Copia de seguridad · Novedades ·
-  Acerca de**; el panel se acopla a la derecha y desplaza la página, así que cada
-  cambio se ve al instante — **Guardar** lo conserva y **Cancelar** restaura lo
-  anterior
+- Pestañas: **General · Apariencia · Traducción (incl. proveedor) · Captura ·
+  Multimedia · Shorts · Interfaz · Filtrado · Caché · Copia de seguridad ·
+  Novedades · Acerca de**; el panel se acopla a la derecha y desplaza la página,
+  así que cada cambio se ve al instante — **Guardar** lo conserva y **Cancelar**
+  restaura lo anterior
 - Idiomas de la interfaz: English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (o automático)
 - Notificaciones: activadas / desactivadas, esquina, duración

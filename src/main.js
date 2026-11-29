@@ -8,6 +8,7 @@ import './styles/shorts.css';
 import './styles/settings.css';
 import './styles/filter.css';
 import './styles/motion.css';
+import './styles/appearance.css';
 
 import { emit, on } from './core/bus.js';
 import { getGeneration, initCompat, refreshCompat } from './core/compat/index.js';
@@ -16,6 +17,7 @@ import { getFeatures, runFeatureHook, runHook } from './core/features.js';
 import { startNavigationWatch, startScanning, scanNow } from './core/scan.js';
 import { getFeatureSettings, loadSettings } from './core/settings.js';
 import { observePageTheme } from './core/theme.js';
+import { applyAppearance } from './features/appearance/engine.js';
 import { applyRuleStyles } from './features/interface/engine.js';
 import { runBootIntro, setBootIntroEnabled, startBootVeil } from './ui/boot.js';
 import { whenReady } from './utils/dom.js';
@@ -26,6 +28,7 @@ import { whenReady } from './utils/dom.js';
  * `order`. To add a feature, create features/<name>/index.js and import it here.
  */
 import './features/general/index.js';
+import './features/appearance/index.js';
 import './features/translate/index.js';
 import './features/screenshot/index.js';
 import './features/media/index.js';
@@ -41,7 +44,7 @@ function boot() {
 
   initCompat();
   loadSettings();
-  observePageTheme(() => emit('theme'));
+  observePageTheme((theme) => emit('theme', theme));
 
   // Everything that injects or reshapes the page runs under the boot veil, so
   // the first applied state is revealed as a transition instead of a snap.
@@ -82,7 +85,11 @@ function applyFeatures() {
 // the DOM is ready (the veil lifts when the applied page is ready).
 loadSettings();
 initCompat();
-setBootIntroEnabled(getFeatureSettings('general').bootIntro);
+// First appearance pass before anything paints: the forced theme, accent and
+// font are in place for the boot veil instead of flashing a frame later.
+const appearance = getFeatureSettings('appearance');
+applyAppearance(appearance);
+setBootIntroEnabled(getFeatureSettings('general').bootIntro && !appearance.reduceMotion);
 startBootVeil();
 if (document.documentElement) applyRuleStyles();
 

@@ -41,6 +41,7 @@ export default {
   'updates.upcoming': 'À venir',
   'updates.hint': 'Uniquement les changements qui comptent. Les correctifs et petits ajustements figurent dans le journal complet.',
   'updates.changelog': 'Journal des modifications complet sur GitHub',
+  'updates.v0170.appearance': 'Nouvel onglet Apparence : thème, préréglages d’accent et sélecteur de couleur, fonds, polices, surfaces en verre et animations réduites — pour X Plus et, en option, pour X.',
   'updates.v0170.settingsDock': 'Les réglages s’ancrent à côté de la page : chaque changement s’affiche en direct dans la timeline, et le panneau retient sa largeur.',
   'updates.v0170.captureMenu': 'Le bouton appareil photo ouvre un menu de capture : copier la publication en image, l’afficher dans la galerie, l’enregistrer en PNG ou JPEG, ou copier son texte et son lien.',
   'updates.v0170.modernDesign': 'Prêt pour le nouveau design de X : chaque fonction détecte la version en cours et s’adapte, tandis que l’ancien design continue de fonctionner.',
@@ -624,4 +625,74 @@ export default {
   'screenshot.saveHint':
     'Utilisé quand le menu de capture est désactivé : télécharger le PNG au lieu de le copier dans le presse-papiers.',
   'screenshot.downloaded': 'Capture enregistrée',
+
+  // appearance
+  'appearance.title': 'Apparence',
+  'appearance.sectionTheme': 'Thème',
+  'appearance.sectionThemeDesc':
+    'Choisissez la palette de X Plus et si elle doit aussi recolorer X. Les couleurs sont dérivées du thème et restent lisibles.',
+  'appearance.enabled': 'Personnaliser l’apparence',
+  'appearance.enabledHint':
+    'Désactivez pour revenir à l’apparence par défaut ; vos choix sont conservés.',
+  'appearance.theme': 'Thème',
+  'appearance.themeHint':
+    '« Auto » suit X. Tout autre choix est utilisé par X Plus immédiatement, même si X est dans un autre thème.',
+  'appearance.theme.auto': 'Auto (suivre X)',
+  'appearance.theme.light': 'Clair',
+  'appearance.theme.dim': 'Tamisé',
+  'appearance.theme.dark': 'Sombre',
+  'appearance.siteSkin': 'Appliquer les couleurs à X',
+  'appearance.siteSkinHint':
+    'Recolore X avec votre palette. Complet sur la version actuelle de X ; les anciennes versions ne changent que le fond, le texte et la police.',
+  'appearance.sectionColors': 'Couleurs',
+  'appearance.sectionColorsDesc':
+    'Choisissez un accent et un fond. Le survol, les bordures et le texte lisible sont calculés automatiquement.',
+  'appearance.accent': 'Accent',
+  'appearance.accentHint':
+    'Utilisé pour les boutons, liens, interrupteurs et surlignages. Choisissez un préréglage ou saisissez une couleur.',
+  'appearance.preset.blue': 'Bleu',
+  'appearance.preset.violet': 'Violet',
+  'appearance.preset.pink': 'Rose',
+  'appearance.preset.red': 'Rouge',
+  'appearance.preset.orange': 'Orange',
+  'appearance.preset.yellow': 'Jaune',
+  'appearance.preset.green': 'Vert',
+  'appearance.preset.teal': 'Turquoise',
+  'appearance.preset.slate': 'Ardoise',
+  'appearance.background': 'Fond',
+  'appearance.backgroundHint': '« Fond du thème » conserve le fond du thème choisi.',
+  'appearance.background.theme': 'Fond du thème',
+  'appearance.background.tint': 'Teinte de l’accent',
+  'appearance.background.custom': 'Couleur personnalisée',
+  'appearance.backgroundCustom': 'Couleur de fond',
+  'appearance.backgroundCustomHint':
+    'Le texte, le texte atténué et les bordures s’adaptent pour rester lisibles.',
+  'appearance.sectionType': 'Typographie',
+  'appearance.sectionTypeDesc':
+    'Une police pour l’interface X Plus et, en option, pour X.',
+  'appearance.font': 'Police',
+  'appearance.fontHint':
+    'Tous les choix utilisent des polices déjà installées sur l’appareil ; rien n’est téléchargé.',
+  'appearance.font.default': 'Par défaut',
+  'appearance.font.site': 'Comme X',
+  'appearance.font.system': 'Système',
+  'appearance.font.serif': 'Avec empattements',
+  'appearance.font.mono': 'Monospace',
+  'appearance.font.custom': 'Pile personnalisée',
+  'appearance.fontCustom': 'Famille de polices',
+  'appearance.fontCustomHint': 'Une liste CSS font-family, par ex. « Noto Sans, Arial ».',
+  'appearance.siteFont': 'Utiliser aussi pour X',
+  'appearance.siteFontHint':
+    'Applique la police aussi à X. Nécessite « Appliquer les couleurs à X ».',
+  'appearance.sectionEffects': 'Effets',
+  'appearance.sectionEffectsDesc':
+    'Une finition supplémentaire pour l’interface X Plus. Les deux sont désactivés par défaut.',
+  'appearance.glass': 'Surfaces en verre',
+  'appearance.glassHint':
+    'Floute ce qui se trouve derrière les panneaux, menus et notifications. Peut ralentir les appareils modestes.',
+  'appearance.reduceMotion': 'Réduire les animations',
+  'appearance.reduceMotionHint':
+    'Désactive les animations de X Plus et la transition de démarrage. Les animations de X ne sont pas touchées.',
+  'common.hexColor': 'Couleur hexadécimale',
+  'common.presets': 'Préréglages',
 };

@@ -5,6 +5,18 @@
   if (forced === 'legacy' || forced === 'modern') window.__XP_FORCE_DOM__ = forced;
   window.__XP_DEBUG__ = true;
   window.__store = JSON.parse(localStorage.getItem('__gm') || '{}');
+  // `?settings=<base64 JSON>` seeds GM storage before the userscript boots, so a
+  // manual check can start from a specific configuration (e.g. Appearance).
+  // Only the settings key is replaced; everything else in the store is kept.
+  const seeded = new URLSearchParams(location.search).get('settings');
+  if (seeded) {
+    try {
+      window.__store.xp_settings_v1 = JSON.parse(atob(seeded));
+      localStorage.setItem('__gm', JSON.stringify(window.__store));
+    } catch {
+      console.warn('ignored ?settings seed: expected base64-encoded JSON');
+    }
+  }
   window.GM_getValue = (k, d) => (k in window.__store ? JSON.parse(JSON.stringify(window.__store[k])) : d);
   window.GM_setValue = (k, v) => { window.__store[k] = JSON.parse(JSON.stringify(v)); localStorage.setItem('__gm', JSON.stringify(window.__store)); };
   window.GM_registerMenuCommand = (name) => console.log('menu command:', name);

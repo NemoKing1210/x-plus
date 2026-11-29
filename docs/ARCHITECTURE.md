@@ -13,7 +13,7 @@ src/
 ├── core/
 │   ├── constants.js         # Identity, storage keys, UI attributes, timings
 │   ├── compat/              # DOM compatibility: generation detection, profiles, capability resolver
-│   ├── schema.js            # Declarative settings schema: field.bool/enum/int/text/url/list/records
+│   ├── schema.js            # Declarative settings schema: field.bool/enum/int/text/url/color/list/records
 │   ├── features.js          # Feature registry (registerFeature, hooks)
 │   ├── settings.js          # Load / save / import / export + normalization (single source of truth)
 │   ├── bus.js               # Pub/sub: settings:*, scan, navigate, theme
@@ -28,6 +28,7 @@ src/
 │   └── locales/             # en ru zh es pt de fr ja — flat 'namespace.key' maps
 ├── features/
 │   ├── general/             # UI language, sidebar button, toast settings
+│   ├── appearance/          # Theme, accent, background, fonts, glass, reduced motion
 │   ├── translate/           # In-place post translation (port of x-translator)
 │   ├── screenshot/          # Copy a post to the clipboard as a PNG
 │   ├── media/               # Video / GIF / photo download, photo clipboard copy + feed image quality
@@ -37,7 +38,7 @@ src/
 │   └── settings/            # Settings panel, spec renderer, nav button, Cache / Backup / Updates / About tabs
 ├── ui/                      # icons, toast, popup menu, scroll lock, bottom-left dock, boot intro
 ├── utils/                   # dom, html, format, handle, lists, linked-text
-└── styles/                  # tokens, base, translate, media, settings, filter (xp- prefix)
+└── styles/                  # tokens, base, translate, media, settings, filter, appearance (xp- prefix)
 ```
 
 ## Boot sequence
@@ -47,14 +48,15 @@ The script runs at `document-start`.
 ```
 loadSettings()                         # normalize stored blob against every feature's schema
 initCompat()                           # detect the DOM generation (legacy | modern), pick a profile
-setBootIntroEnabled(...)               # General → Startup intro (off by default)
+applyAppearance(...)                   # forced theme, accent, background, font before the veil
+setBootIntroEnabled(...)               # General → Startup intro (off by default; Appearance can suppress it)
 startBootVeil()                        # frosted veil before X's first paint (ui/boot.js)
 applyRuleStyles()                      # interface hide rules before X paints the feed
 
 whenReady → boot()
   initCompat()                         # re-detect once the document exists
   loadSettings()
-  observePageTheme()                   # data-xp-theme follows X
+  observePageTheme()                   # data-xp-theme follows X (or the theme forced by Appearance)
   runBootIntro(applyFeatures)          # everything below applies under the veil
     on('navigate') → refreshCompat(…, { navigation: true })   # new generation, owners reset
     on('scan')     → refreshCompat() while the generation is unknown
@@ -70,16 +72,18 @@ whenReady → boot()
 ```
 
 `general` has `order: 0`, so the UI language is configured before any other
-feature renders text. Hook failures are isolated and logged
-(`XP-1010`); one broken feature never blocks the rest.
+feature renders text; `appearance` (`order: 28`) sets the forced theme and the
+derived `--xp-*` palette, and re-applies on the `theme` event. Hook failures are
+isolated and logged (`XP-1010`); one broken feature never blocks the rest.
 
 The initial apply can run under the **boot intro** (`ui/boot.js`, enabled by
 `general.bootIntro`, off by default): a frosted veil drawn by
 `html[data-xp-booting]` pseudo-elements is put up at document-start so it covers
 X's first paint, stays while the features inject their chrome, then lifts and
 lets the visible posts fade in with a short stagger. A watchdog drops it if boot
-never happens; with the setting off, reduced motion, or a script injected after
-the page has loaded, `applyFeatures` runs synchronously without the veil.
+never happens; with the setting off, reduced motion (system or Appearance →
+Effects), or a script injected after the page has loaded, `applyFeatures` runs
+synchronously without the veil.
 
 ## DOM compatibility
 
@@ -100,7 +104,11 @@ reset) and after a scan while the answer is still `unknown`. A page forced with
 **Profiles.** `profiles/legacy.js` and `profiles/modern.js` each export
 `{ id, detect, api, css }`: `api` implements the capability functions, `css`
 holds selector fragments (`article`, `cell`, `primaryColumn`, `trend`, …) for
-the CSS that cannot go through JS.
+the CSS that cannot go through JS. A profile may also export `tokens`: the
+semantic design variables of its build (`--x-bg-primary`, `--x-fg-brand`,
+`--x-font-sans`, …). `getThemeTokens()` returns the active profile's map (or
+`{}`), and the Appearance site skin writes over those names — the feature never
+contains an X selector.
 
 **Capability kinds.** `kinds.js` names every capability and fixes how the
 resolver treats an answer. Features only call `dom.<name>(…)`.
@@ -159,6 +167,7 @@ section once with `field.*` builders (`core/schema.js`):
 | `field.int(def, {min,max})` | rounded and clamped |
 | `field.text(def, {max,trim})` | string, trimmed, length-capped |
 | `field.url(def, {max})` | absolute http(s) URL; anything else falls back to the default |
+| `field.color(def)` | opaque `#rrggbb`; `#rgb`, bare hex and upper case are normalized, alpha / `rgb()` / names fall back |
 | `field.list(kind, def)` | deduplicated, normalized items (`handle` / `lang` / `text`) |
 | `field.record(fields)` | nested object, recursively normalized |
 
@@ -244,15 +253,49 @@ stores the newest released version in `UPDATES_SEEN_KEY` (userscript storage;
 `localStorage` in the harness), which clears the dot until a newer release is
 added.
 
-**Search** (`settings/search.js`): the field sits in the panel header, so it is reachable from every tab; the index is built from the tab specs (labels, hints, section titles, select options), so it covers tabs that were never opened and needs no extra declaration — a new control is searchable as soon as it has a `labelKey`. The renderer tags every control / section with `data-xp-find`; a result opens its tab, scrolls to that node and flashes it (falling back to the section when a `showIf` hides the control).
+**Search** (`settings/search.js`): the field sits in the panel header, so it is reachable from every tab; the index is built from the tab specs (labels, hints, section titles, select options, color presets), so it covers tabs that were never opened and needs no extra declaration — a new control is searchable as soon as it has a `labelKey`. The renderer tags every control / section with `data-xp-find`; a result opens its tab, scrolls to that node and flashes it (falling back to the section when a `showIf` hides the control).
 
 Control types: `switch`, `select`, `number`, `slider`, `hotkey` (click, then press a key; stores a `KeyboardEvent.code`), `text` / `password` / `url`,
-`list` (chips for handles / languages), `hint`, `button`, `group`, `custom`.
+`color` (native swatch + hex field + optional presets), `list` (chips for
+handles / languages), `hint`, `button`, `group`, `custom`.
 `path` is relative to the feature's section and may be dotted. Any control or
 section accepts `showIf(section, root)`; visibility is re-evaluated on every
 edit. Tab `badge(draft)` renders a live pill next to the title.
 
 ## Features
+
+### appearance
+
+`features/appearance/` turns four groups of choices (theme, accent/background,
+font, effects) into CSS. Nothing is stored in the DOM beyond one generated
+`<style id="xp-appearance-style">` and three attributes on `<html>`:
+`data-xp-skin`, `data-xp-glass` and `data-xp-reduce-motion`; `engine.js` removes
+all of them on disable or Cancel, so a previewed change never survives.
+
+- `config.js` holds the option lists, accent presets and font stacks. It is pure
+  data: `scripts/check-i18n.mjs` imports it to register the generated keys.
+- `palette.js` derives the palette from the **actual surface**.
+  `derivePalette()` starts from the theme's `--xp-*` values, applies a tint or a
+  custom background, and computes readable `fg`, `fgMuted`, borders, elevated
+  surfaces, shadows and the contrast tokens (`--xp-accent-ink`,
+  `--xp-on-accent`, `--xp-warn-ink`) from it. `buildAppearanceCss()` emits only
+  the declarations a choice actually changes; the neutral default emits nothing.
+- `engine.js` reads the theme's own palette with the generated sheet disabled
+  (otherwise it would read back its own overrides), forces the theme through
+  `core/theme.js` (`data-xp-theme` stays the single source of truth for the
+  UI, boot veil and screenshot background), and re-applies on `theme` and
+  `navigate`.
+- The site skin writes the active profile's `tokens` map (`getThemeTokens()`)
+  on `html[data-xp-skin]`, and paints the root's own `background-color` there
+  as well: the document is the scroller and X paints the canvas on `:root`
+  (black in its dark theme) while `body` is only one viewport tall, so a
+  body-only paint leaves everything below the fold in X's colour. The modern
+  build repaints fully; a profile without tokens (legacy) still gets the
+  canvas and body background, text and optional font.
+
+The `color` settings control (`features/settings/controls.js`) is a native color
+input, a hex field and the preset swatches. Presets are not a separate field:
+a swatch reads as selected when its hex equals the current value.
 
 ### translate
 

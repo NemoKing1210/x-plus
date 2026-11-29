@@ -41,6 +41,7 @@ export default {
   'updates.upcoming': 'Em breve',
   'updates.hint': 'Apenas as mudanças que vale a pena conhecer. Correções e ajustes pequenos ficam no registro completo.',
   'updates.changelog': 'Registro de mudanças completo no GitHub',
+  'updates.v0170.appearance': 'Nova aba Aparência: tema, predefinições de destaque e seletor de cor, fundos, fontes, superfícies de vidro e movimento reduzido — para o X Plus e, opcionalmente, para o X.',
   'updates.v0170.settingsDock': 'As configurações ficam ancoradas ao lado da página: cada mudança aparece na linha do tempo na hora, e o painel guarda a largura.',
   'updates.v0170.captureMenu': 'O botão de câmera abre um menu de captura: copie o post como imagem, veja na galeria, salve em PNG ou JPEG, ou copie o texto e o link.',
   'updates.v0170.modernDesign': 'Pronto para o novo design do X: cada recurso detecta a versão em uso e se adapta, e o design anterior continua funcionando.',
@@ -624,4 +625,73 @@ export default {
   'screenshot.saveHint':
     'Usado quando o menu de captura está desativado: baixar o PNG em vez de copiá-lo para a área de transferência.',
   'screenshot.downloaded': 'Captura salva',
+
+  // appearance
+  'appearance.title': 'Aparência',
+  'appearance.sectionTheme': 'Tema',
+  'appearance.sectionThemeDesc':
+    'Escolha a paleta do X Plus e se ela também deve repintar o X. As cores vêm do tema e continuam legíveis.',
+  'appearance.enabled': 'Personalizar a aparência',
+  'appearance.enabledHint':
+    'Desative para voltar à aparência padrão; suas escolhas são mantidas.',
+  'appearance.theme': 'Tema',
+  'appearance.themeHint':
+    '“Auto” segue o X. Qualquer outra opção é usada pelo X Plus na hora, mesmo que o X esteja em outro tema.',
+  'appearance.theme.auto': 'Auto (seguir o X)',
+  'appearance.theme.light': 'Claro',
+  'appearance.theme.dim': 'Suave',
+  'appearance.theme.dark': 'Escuro',
+  'appearance.siteSkin': 'Aplicar cores ao X',
+  'appearance.siteSkinHint':
+    'Repinta o próprio X com a sua paleta. Completo na versão atual do X; versões antigas mudam apenas fundo, texto e fonte.',
+  'appearance.sectionColors': 'Cores',
+  'appearance.sectionColorsDesc':
+    'Escolha um destaque e um fundo. Hover, bordas e texto legível são calculados automaticamente.',
+  'appearance.accent': 'Destaque',
+  'appearance.accentHint':
+    'Usado em botões, links, interruptores e realces. Escolha uma predefinição ou digite qualquer cor.',
+  'appearance.preset.blue': 'Azul',
+  'appearance.preset.violet': 'Violeta',
+  'appearance.preset.pink': 'Rosa',
+  'appearance.preset.red': 'Vermelho',
+  'appearance.preset.orange': 'Laranja',
+  'appearance.preset.yellow': 'Amarelo',
+  'appearance.preset.green': 'Verde',
+  'appearance.preset.teal': 'Turquesa',
+  'appearance.preset.slate': 'Ardósia',
+  'appearance.background': 'Fundo',
+  'appearance.backgroundHint': '“Fundo do tema” mantém o fundo do tema escolhido.',
+  'appearance.background.theme': 'Fundo do tema',
+  'appearance.background.tint': 'Tom do destaque',
+  'appearance.background.custom': 'Cor personalizada',
+  'appearance.backgroundCustom': 'Cor de fundo',
+  'appearance.backgroundCustomHint':
+    'Texto, texto esmaecido e bordas se adaptam para continuar legíveis.',
+  'appearance.sectionType': 'Tipografia',
+  'appearance.sectionTypeDesc':
+    'Uma fonte para a interface do X Plus e, opcionalmente, para o X.',
+  'appearance.font': 'Fonte',
+  'appearance.fontHint':
+    'Todas as opções usam fontes já instaladas no dispositivo; nada é baixado.',
+  'appearance.font.default': 'Padrão',
+  'appearance.font.site': 'Igual ao X',
+  'appearance.font.system': 'Sistema',
+  'appearance.font.serif': 'Com serifa',
+  'appearance.font.mono': 'Monoespaçada',
+  'appearance.font.custom': 'Pilha personalizada',
+  'appearance.fontCustom': 'Família da fonte',
+  'appearance.fontCustomHint': 'Uma lista CSS font-family, por exemplo “Noto Sans, Arial”.',
+  'appearance.siteFont': 'Usar também no X',
+  'appearance.siteFontHint': 'Aplica a fonte também ao X. Requer “Aplicar cores ao X”.',
+  'appearance.sectionEffects': 'Efeitos',
+  'appearance.sectionEffectsDesc':
+    'Acabamento extra para a interface do X Plus. Ambos vêm desativados.',
+  'appearance.glass': 'Superfícies de vidro',
+  'appearance.glassHint':
+    'Desfoca o que está atrás de painéis, menus e avisos. Pode ficar mais lento em aparelhos modestos.',
+  'appearance.reduceMotion': 'Reduzir movimento',
+  'appearance.reduceMotionHint':
+    'Desativa as animações do X Plus e a transição de início. As animações do X não mudam.',
+  'common.hexColor': 'Cor hexadecimal',
+  'common.presets': 'Predefinições',
 };

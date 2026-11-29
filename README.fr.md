@@ -11,9 +11,9 @@
 
 Un userscript pour [X](https://x.com) (x.com / twitter.com) qui ajoute la
 **traduction des posts sur place** (un port du projet voisin x-translator), le
-**téléchargement des médias** (vidéos, GIF, photos) et un ensemble de
-**nettoyages de l’interface** — le tout configurable depuis un seul panneau qui
-suit le thème clair, atténué et sombre de X.
+**téléchargement des médias** (vidéos, GIF, photos), un ensemble de
+**nettoyages de l’interface** et un **éditeur d’apparence** — le tout
+configurable depuis un seul panneau qui suit le thème clair, atténué et sombre de X.
 
 Fonctionne avec le design actuel de X comme avec le précédent : le script
 détecte la mise en page utilisée et s'y adapte.
@@ -203,6 +203,27 @@ vidéos, aperçus de liens, articles, de l’avis « Langue source », des @pseu
 la barre d’actions, des compteurs de vues, des badges de vérification et du
 bouton Grok.
 
+### Apparence
+
+Donnez à X Plus — et, si vous voulez, à X lui-même — l’allure qui vous plaît.
+
+- **Thème :** Auto (suivre X), Clair, Tamisé ou Sombre ; il s’applique aussitôt à
+  l’interface X Plus, même si X est dans un autre thème
+- **Accent :** neuf préréglages, sélecteur de couleur et champ hexadécimal ; le
+  survol, les lueurs douces, les bordures et le texte des boutons pleins en
+  découlent et restent lisibles
+- **Fond :** celui du thème, une teinte de l’accent ou n’importe quelle couleur —
+  texte, texte atténué, bordures et surfaces surélevées s’y adaptent
+- **Polices :** comme X, système, avec empattements, monospace ou votre propre
+  pile, pour X Plus et éventuellement pour X
+- **Effets :** panneaux, menus et notifications en verre (floutés) et animations
+  réduites dans l’interface X Plus
+- **Appliquer les couleurs à X** (désactivé par défaut) recolore X via ses
+  variables de design sur la version actuelle ; les anciennes versions ne
+  reçoivent que le fond, le texte et la police
+- Chaque choix se prévisualise dans le panneau ancré ; **Annuler** rétablit
+  l’apparence précédente et désactiver l’onglet efface toute trace
+
 ### Filtrage
 
 Un constructeur de règles pour masquer les posts que vous ne voulez pas voir,
@@ -231,10 +252,11 @@ séparé du nettoyage de l’interface.
 - Ouvrez-les et fermez-les avec **Ctrl + M** (un rappel discret se trouve en bas
   à gauche ; désactivable dans Général), depuis l’entrée du menu de gauche ou le
   menu du gestionnaire de userscripts
-- Onglets : **Général · Traduction (fournisseur inclus) · Capture · Médias ·
-  Shorts · Interface · Filtrage · Cache · Sauvegarde · Nouveautés · À propos** ;
-  le panneau s’ancre à droite et décale la page, chaque modification se voit donc
-  aussitôt — **Enregistrer** la garde, **Annuler** rétablit les réglages précédents
+- Onglets : **Général · Apparence · Traduction (fournisseur inclus) · Capture ·
+  Médias · Shorts · Interface · Filtrage · Cache · Sauvegarde · Nouveautés ·
+  À propos** ; le panneau s’ancre à droite et décale la page, chaque modification
+  se voit donc aussitôt — **Enregistrer** la garde, **Annuler** rétablit les
+  réglages précédents
 - Langues de l’interface : English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (ou automatique)
 - Notifications : activées / désactivées, coin, durée

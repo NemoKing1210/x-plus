@@ -76,8 +76,8 @@
 }
 
 .xp-shot-menu__action--primary .xp-shot-menu__icon {
-  background: rgba(29, 155, 240, 0.14);
-  color: var(--xp-accent);
+  background: color-mix(in srgb, var(--xp-accent) 14%, transparent);
+  color: var(--xp-accent-ink);
 }
 
 .xp-shot-menu__icon .xp-icon {
@@ -262,8 +262,8 @@
 }
 
 .xp-shot-menu__segment.is-active {
-  background: rgba(29, 155, 240, 0.16);
-  color: var(--xp-accent);
+  background: var(--xp-accent-soft);
+  color: var(--xp-accent-ink);
 }
 
 .xp-shot-menu__segment:focus-visible {

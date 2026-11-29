@@ -2,10 +2,39 @@
 <html lang="en" data-app-version="2026.11.26-1a2b3c4">
 <head>
 <meta charset="utf-8" />
+<script>
+  // ?theme=light|dim|dark makes the fixture behave like X: same theme tokens and
+  // color-scheme, so Appearance and the site skin can be checked by eye.
+  (() => {
+    const theme = new URLSearchParams(location.search).get('theme');
+    const palette = {
+      light: { bg: '#ffffff', elevated: '#f7f9f9', fg: '#0f1419', muted: '#536471', border: '#eff3f4' },
+      dim: { bg: '#15202b', elevated: '#1e2732', fg: '#f7f9f9', muted: '#8b98a5', border: '#38444d' },
+      dark: { bg: '#000000', elevated: '#16181c', fg: '#e7e9ea', muted: '#71767b', border: '#2f3336' },
+    }[theme];
+    if (!palette) return;
+    const root = document.documentElement;
+    root.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+    const tokens = {
+      '--x-bg-primary': palette.bg,
+      '--x-bg-secondary': palette.elevated,
+      '--x-bg-tertiary': palette.elevated,
+      '--x-bg-inputs': palette.elevated,
+      '--x-bg-modal': palette.bg,
+      '--x-bg-sheets': palette.elevated,
+      '--x-fg-primary': palette.fg,
+      '--x-fg-secondary': palette.muted,
+      '--x-fg-tertiary': palette.muted,
+      '--x-border-normal': palette.border,
+      '--x-border-divider': palette.border,
+    };
+    for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value);
+  })();
+</script>
 <title>X Plus harness — modern DOM</title>
 <style>
   :root { color-scheme: dark; }
-  body { margin: 0; background: #000; color: #e7e9ea; font: 15px/20px -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: var(--x-bg-primary, #000); color: var(--x-fg-primary, #e7e9ea); font: 15px/20px -apple-system, "Segoe UI", sans-serif; }
   a { color: inherit; text-decoration: none; }
   img { display: block; }
   button { font: inherit; }

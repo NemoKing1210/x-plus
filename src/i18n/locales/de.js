@@ -41,6 +41,7 @@ export default {
   'updates.upcoming': 'Demnächst',
   'updates.hint': 'Nur die Änderungen, die man kennen sollte. Fehlerbehebungen und Kleinigkeiten stehen im vollständigen Changelog.',
   'updates.changelog': 'Vollständiges Changelog auf GitHub',
+  'updates.v0170.appearance': 'Neuer Tab „Darstellung“: Design, Akzent-Vorgaben und Farbwähler, Hintergründe, Schriften, Glasflächen und reduzierte Bewegung — für X Plus und optional für X selbst.',
   'updates.v0170.settingsDock': 'Die Einstellungen docken neben der Seite an: jede Änderung erscheint sofort in der Timeline, und das Panel merkt sich seine Breite.',
   'updates.v0170.captureMenu': 'Die Kamera-Schaltfläche öffnet ein Aufnahme-Menü: den Beitrag als Bild kopieren, in der Galerie ansehen, als PNG oder JPEG speichern oder Text und Link kopieren.',
   'updates.v0170.modernDesign': 'Bereit für X’ neues Design: jede Funktion erkennt die laufende Version und passt sich an, das bisherige Design funktioniert weiter.',
@@ -624,4 +625,75 @@ export default {
   'screenshot.saveHint':
     'Wird verwendet, wenn das Aufnahmemenü aus ist: das PNG herunterladen, statt es in die Zwischenablage zu kopieren.',
   'screenshot.downloaded': 'Screenshot gespeichert',
+
+  // appearance
+  'appearance.title': 'Darstellung',
+  'appearance.sectionTheme': 'Design',
+  'appearance.sectionThemeDesc':
+    'Wähle die Palette von X Plus und ob sie auch X selbst einfärben soll. Farben werden aus dem Design abgeleitet und bleiben lesbar.',
+  'appearance.enabled': 'Darstellung anpassen',
+  'appearance.enabledHint':
+    'Ausschalten, um zum Standardlook zurückzukehren; deine Auswahl bleibt erhalten.',
+  'appearance.theme': 'Design',
+  'appearance.themeHint':
+    '„Auto“ folgt X. Jede andere Wahl nutzt X Plus sofort, auch wenn X selbst ein anderes Design hat.',
+  'appearance.theme.auto': 'Auto (wie X)',
+  'appearance.theme.light': 'Hell',
+  'appearance.theme.dim': 'Gedimmt',
+  'appearance.theme.dark': 'Dunkel',
+  'appearance.siteSkin': 'Farben auf X anwenden',
+  'appearance.siteSkinHint':
+    'Färbt X selbst mit deiner Palette. Vollständig in der aktuellen X-Version; ältere Versionen erhalten nur Hintergrund, Text und Schrift.',
+  'appearance.sectionColors': 'Farben',
+  'appearance.sectionColorsDesc':
+    'Wähle eine Akzentfarbe und einen Hintergrund. Hover, Rahmen und lesbarer Text werden automatisch berechnet.',
+  'appearance.accent': 'Akzentfarbe',
+  'appearance.accentHint':
+    'Für Schaltflächen, Links, Schalter und Hervorhebungen. Wähle eine Vorgabe oder gib eine eigene Farbe ein.',
+  'appearance.preset.blue': 'Blau',
+  'appearance.preset.violet': 'Violett',
+  'appearance.preset.pink': 'Rosa',
+  'appearance.preset.red': 'Rot',
+  'appearance.preset.orange': 'Orange',
+  'appearance.preset.yellow': 'Gelb',
+  'appearance.preset.green': 'Grün',
+  'appearance.preset.teal': 'Türkis',
+  'appearance.preset.slate': 'Schiefer',
+  'appearance.background': 'Hintergrund',
+  'appearance.backgroundHint':
+    '„Design-Hintergrund“ behält den Hintergrund des gewählten Designs.',
+  'appearance.background.theme': 'Design-Hintergrund',
+  'appearance.background.tint': 'Akzent-Tönung',
+  'appearance.background.custom': 'Eigene Farbe',
+  'appearance.backgroundCustom': 'Hintergrundfarbe',
+  'appearance.backgroundCustomHint':
+    'Text, gedämpfter Text und Rahmen passen sich an, um lesbar zu bleiben.',
+  'appearance.sectionType': 'Schrift',
+  'appearance.sectionTypeDesc':
+    'Eine Schrift für die X-Plus-Oberfläche und optional für X.',
+  'appearance.font': 'Schrift',
+  'appearance.fontHint':
+    'Alle Optionen nutzen bereits installierte Schriften; es wird nichts heruntergeladen.',
+  'appearance.font.default': 'Standard',
+  'appearance.font.site': 'Wie X',
+  'appearance.font.system': 'System',
+  'appearance.font.serif': 'Serifen',
+  'appearance.font.mono': 'Monospace',
+  'appearance.font.custom': 'Eigene Liste',
+  'appearance.fontCustom': 'Schriftfamilie',
+  'appearance.fontCustomHint': 'Eine CSS-font-family-Liste, z. B. „Noto Sans, Arial“.',
+  'appearance.siteFont': 'Auch für X verwenden',
+  'appearance.siteFontHint':
+    'Wendet die Schrift auch auf X an. Benötigt „Farben auf X anwenden“.',
+  'appearance.sectionEffects': 'Effekte',
+  'appearance.sectionEffectsDesc':
+    'Zusätzlicher Feinschliff für die X-Plus-Oberfläche. Beides ist standardmäßig aus.',
+  'appearance.glass': 'Glasflächen',
+  'appearance.glassHint':
+    'Blurrt, was hinter Panels, Menüs und Hinweisen liegt. Kann auf schwachen Geräten langsamer sein.',
+  'appearance.reduceMotion': 'Bewegung reduzieren',
+  'appearance.reduceMotionHint':
+    'Schaltet X-Plus-Animationen und den Startübergang ab. Die Animationen von X bleiben unberührt.',
+  'common.hexColor': 'Hex-Farbe',
+  'common.presets': 'Vorgaben',
 };

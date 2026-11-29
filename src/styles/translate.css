@@ -45,7 +45,7 @@
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: var(--xp-accent);
+  color: var(--xp-accent-ink);
   font: inherit;
   font-size: 13px;
   font-weight: 400;
@@ -180,13 +180,13 @@
 }
 
 .xp-btn--header:hover:not(:disabled) {
-  color: var(--xp-accent);
+  color: var(--xp-accent-ink);
   background-color: transparent;
   text-decoration: none;
 }
 
 .xp-btn--header:hover:not(:disabled)::before {
-  background-color: rgba(29, 155, 240, 0.1);
+  background-color: var(--xp-accent-soft);
 }
 
 .xp-btn--header:focus-visible {

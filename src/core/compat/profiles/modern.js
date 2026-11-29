@@ -779,6 +779,31 @@ export default {
   },
 
   api,
+  /**
+   * Semantic color / font tokens of X's 2026 design system. The Appearance
+   * skin writes over these instead of guessing atomic classes. Roles the
+   * palette derives: backgrounds, foregrounds, brand and borders. `fontSans`
+   * is used only when the user also applies the font to X.
+   */
+  tokens: {
+    bgPrimary: '--x-bg-primary',
+    bgSecondary: '--x-bg-secondary',
+    bgTertiary: '--x-bg-tertiary',
+    bgInputs: '--x-bg-inputs',
+    bgModal: '--x-bg-modal',
+    bgSheets: '--x-bg-sheets',
+    fgPrimary: '--x-fg-primary',
+    fgSecondary: '--x-fg-secondary',
+    fgTertiary: '--x-fg-tertiary',
+    fgBrand: '--x-fg-brand',
+    fgOnBrand: '--x-fg-on-brand',
+    btnBrand: '--x-btn-brand',
+    btnBrandHover: '--x-btn-brand-hover',
+    btnBrandPressed: '--x-btn-brand-pressed',
+    borderNormal: '--x-border-normal',
+    borderDivider: '--x-border-divider',
+    fontSans: '--x-font-sans',
+  },
   css: {
     article: 'article',
     cell: 'li[data-index]',

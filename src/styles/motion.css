@@ -141,7 +141,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgba(29, 155, 240, 0.14) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--xp-accent) 14%, transparent) 50%, transparent 65%);
   background-size: 250% 100%;
   animation: xp-shimmer 0.9s var(--xp-ease-out) 0.1s 1 both;
 }

@@ -10,9 +10,9 @@
 <!-- /xp:readme -->
 
 A userscript for [X](https://x.com) that adds **in-place post translation**,
-**video / GIF / photo download** and a set of **interface clean-ups** — all
-configurable from one settings panel that follows X's light / dim / lights-out
-theme.
+**video / GIF / photo download**, a set of **interface clean-ups** and a full
+**appearance editor** — all configurable from one settings panel that follows
+X's light / dim / lights-out theme.
 
 It works with both the current X design and the previous one: the script
 detects which layout the page is running and adapts automatically.
@@ -149,6 +149,26 @@ filled or shadow, adjustable corner radius), space between posts, inner padding,
 no dividers, text size, avatar shape (circle, rounded or square) and hiding of
 avatars, quoted posts, images, videos, link previews, articles, the “Source language” notice, @handles, the action bar, view counts, verified badges and the Grok button.
 
+### Appearance
+
+Make X Plus — and optionally X itself — look the way you want.
+
+- **Theme:** Auto (follow X), Light, Dim or Dark; the choice applies to the
+  X Plus interface immediately, even when X is in another theme
+- **Accent:** nine presets plus a color picker and a hex field; hover, soft
+  highlights, borders and the text on filled buttons are derived from it so they
+  stay readable
+- **Background:** the theme's own, a tint of the accent, or any color — text,
+  muted text, borders and elevated surfaces adapt to it
+- **Fonts:** match X, system UI, serif, monospace or your own font stack, for
+  X Plus and optionally for X
+- **Effects:** glass (blurred) panels, menus and toasts, and reduced motion for
+  the X Plus interface
+- **Apply colors to X** (off by default) repaints X itself through its design
+  tokens on the current X build; older builds get the background, text and font
+- Every choice previews live in the docked panel; **Cancel** restores the
+  previous look, and turning the tab off removes every trace
+
 ### Filtering
 
 A rule builder for hiding posts you do not want to see, separate from the
@@ -173,10 +193,10 @@ Interface clean-up.
 
 - Open / close them with **Ctrl + M** (a faint reminder sits in the bottom left corner;
   switch it off in General), the left-menu entry or the userscript manager menu
-- Tabs: **General · Translation (incl. provider) · Screenshot · Media · Shorts ·
-  Interface · Filtering · Cache · Backup · Updates · About**; the panel docks on
-  the right and pushes the page aside, so every change shows up at once —
-  **Save** keeps it and **Cancel** restores what you had
+- Tabs: **General · Appearance · Translation (incl. provider) · Screenshot ·
+  Media · Shorts · Interface · Filtering · Cache · Backup · Updates · About**;
+  the panel docks on the right and pushes the page aside, so every change shows
+  up at once — **Save** keeps it and **Cancel** restores what you had
 - UI languages: English, Русский, 中文, Español, Português, Deutsch, Français,
   日本語 (or automatic)
 - Notifications: on / off, corner, display time

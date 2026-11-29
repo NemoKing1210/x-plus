@@ -11,9 +11,9 @@
 
 Ein Userscript für [X](https://x.com) (x.com / twitter.com): Übersetzung von
 Beiträgen direkt an Ort und Stelle (ein Port des Schwesterprojekts x-translator), Download von
-Medien (Videos, GIFs, Fotos) und eine Reihe von Oberflächen-Aufräumregeln — alles
-in einem Einstellungsfenster, das dem hellen, gedimmten und dunklen Thema von X
-folgt.
+Medien (Videos, GIFs, Fotos), eine Reihe von Oberflächen-Aufräumregeln und ein
+Darstellungs-Editor — alles in einem Einstellungsfenster, das dem hellen,
+gedimmten und dunklen Thema von X folgt.
 
 Funktioniert mit dem aktuellen und dem bisherigen Design von X: das Skript
 erkennt, welches Layout die Seite verwendet, und passt sich an.
@@ -207,6 +207,28 @@ Avataren, zitierten Beiträgen, Bildern, Videos, Linkvorschauen, Artikeln, dem
 Hinweis „Ausgangssprache“, @Benutzernamen, der Aktionsleiste, Aufrufzahlen,
 Verifizierungs-Abzeichen und der Grok-Schaltfläche.
 
+### Darstellung
+
+Mach X Plus — und wenn du willst auch X selbst — zu deinem Look.
+
+- **Design:** Auto (wie X), Hell, Gedimmt oder Dunkel; die Wahl gilt sofort für
+  die X-Plus-Oberfläche, auch wenn X ein anderes Design hat
+- **Akzentfarbe:** neun Vorgaben, Farbwähler und Hex-Feld; Hover, weiche Lichter,
+  Rahmen und die Schrift auf gefüllten Schaltflächen werden daraus abgeleitet und
+  bleiben lesbar
+- **Hintergrund:** der des Designs, eine Tönung der Akzentfarbe oder eine
+  beliebige Farbe — Text, gedämpfter Text, Rahmen und erhöhte Flächen passen sich
+  an
+- **Schriften:** wie X, System, Serifen, Monospace oder eine eigene Liste, für
+  X Plus und optional für X
+- **Effekte:** Glasflächen (geblurrt) für Panels, Menüs und Hinweise sowie
+  reduzierte Bewegung in der X-Plus-Oberfläche
+- **Farben auf X anwenden** (standardmäßig aus) färbt X über seine
+  Design-Variablen in der aktuellen Version; ältere Versionen erhalten nur
+  Hintergrund, Text und Schrift
+- Jede Wahl wird im angedockten Panel sofort gezeigt; **Abbrechen** stellt den
+  vorherigen Look wieder her, und Ausschalten des Tabs entfernt jede Spur
+
 ### Filterung
 
 Ein Regel-Editor zum Ausblenden von Beiträgen, die du nicht sehen willst,
@@ -234,11 +256,11 @@ getrennt vom Aufräumen der Oberfläche.
 - Öffnen und schließen mit **Ctrl + M** (unten links steht ein dezenter Hinweis;
   abschaltbar unter Allgemein), über den Eintrag im linken Menü oder das Menü des
   Userscript-Managers
-- Tabs: **Allgemein · Übersetzung (inkl. Anbieter) · Screenshot · Medien ·
-  Shorts · Oberfläche · Filterung · Cache · Sicherung · Neuerungen · Über**; das
-  Panel dockt rechts an und schiebt die Seite, sodass jede Änderung sofort
-  sichtbar ist — **Speichern** behält sie, **Abbrechen** stellt den alten Stand
-  wieder her
+- Tabs: **Allgemein · Darstellung · Übersetzung (inkl. Anbieter) · Screenshot ·
+  Medien · Shorts · Oberfläche · Filterung · Cache · Sicherung · Neuerungen ·
+  Über**; das Panel dockt rechts an und schiebt die Seite, sodass jede Änderung
+  sofort sichtbar ist — **Speichern** behält sie, **Abbrechen** stellt den alten
+  Stand wieder her
 - Sprachen der Oberfläche: English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (oder automatisch)
 - Benachrichtigungen: an / aus, Ecke, Anzeigedauer

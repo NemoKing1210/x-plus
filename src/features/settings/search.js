@@ -36,6 +36,11 @@ function optionText(spec) {
   return (options || []).map((option) => option.label ?? tr(option.labelKey)).join(' ');
 }
 
+/** Preset names, so "yellow" finds the accent picker. */
+function presetText(spec) {
+  return (spec.presets || []).map((preset) => preset.label ?? tr(preset.labelKey)).join(' ');
+}
+
 /**
  * @typedef {{ id: string, kind: 'tab' | 'section' | 'control', tabId: string,
  *   tabTitle: string, sectionTitle: string, label: string, hint: string,
@@ -61,7 +66,16 @@ function pushControl(entries, base, spec) {
     case 'text':
     case 'password':
     case 'url':
-      add(entries, base, 'control', findId(spec), tr(spec.labelKey), tr(spec.hintKey), spec.type === 'select' ? optionText(spec) : '');
+    case 'color':
+      add(
+        entries,
+        base,
+        'control',
+        findId(spec),
+        tr(spec.labelKey),
+        tr(spec.hintKey),
+        spec.type === 'select' ? optionText(spec) : spec.type === 'color' ? presetText(spec) : '',
+      );
       return;
     default:
   }

@@ -14,6 +14,7 @@ export const RELEASES = [
     version: '0.17.0',
     upcoming: true,
     items: [
+      'updates.v0170.appearance',
       'updates.v0170.settingsDock',
       'updates.v0170.captureMenu',
       'updates.v0170.modernDesign',

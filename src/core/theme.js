@@ -91,17 +91,57 @@ export function detectPageTheme() {
 
 /** @param {XpTheme} [theme] */
 export function applyPageTheme(theme = detectPageTheme()) {
-  const next = theme === 'light' || theme === 'dim' ? theme : 'dark';
-  if (document.documentElement.getAttribute(THEME_ATTR) !== next) {
-    document.documentElement.setAttribute(THEME_ATTR, next);
+  return commit(theme);
+}
+
+/**
+ * Force the palette X Plus uses (Appearance → Theme). While a theme is forced
+ * X's own flips are ignored; `null` restores following X. `data-xp-theme` is
+ * still the single source of truth, so `tokens.css`, the boot veil and the
+ * screenshot background all see the effective theme.
+ * @param {XpTheme | null} theme
+ */
+export function setForcedTheme(theme) {
+  forcedTheme = normalizeTheme(theme);
+  return commit(detectPageTheme());
+}
+
+/** @returns {XpTheme | null} */
+export function getForcedTheme() {
+  return forcedTheme;
+}
+
+/* ------------------------------------------------------------------ */
+/* Effective theme state                                               */
+/* ------------------------------------------------------------------ */
+
+let forcedTheme = null;
+let lastTheme = null;
+let themeListener = null;
+
+/** @returns {XpTheme | null} */
+function normalizeTheme(theme) {
+  return theme === 'light' || theme === 'dim' || theme === 'dark' ? theme : null;
+}
+
+/** Apply the effective theme and notify the observer only when it changed. */
+function commit(theme) {
+  const next = forcedTheme || normalizeTheme(theme) || 'dark';
+  const root = document.documentElement;
+  if (root && root.getAttribute(THEME_ATTR) !== next) {
+    root.setAttribute(THEME_ATTR, next);
   }
+  const changed = next !== lastTheme;
+  lastTheme = next;
+  if (changed) themeListener?.(next);
   return next;
 }
 
 /** Watch X theme flips on <html>/<body>. */
 export function observePageTheme(onChange) {
-  let last = applyPageTheme();
-  onChange?.(last);
+  const initial = applyPageTheme();
+  themeListener = typeof onChange === 'function' ? onChange : null;
+  onChange?.(initial);
 
   // X mutates class/style on <html> and <body> in bursts (and our own theme
   // attribute would re-trigger a synchronous detection): coalesce into a frame.
@@ -110,11 +150,9 @@ export function observePageTheme(onChange) {
     if (scheduled) return;
     scheduled = requestAnimationFrame(() => {
       scheduled = 0;
-      const next = applyPageTheme();
-      if (next !== last) {
-        last = next;
-        onChange?.(next);
-      }
+      // commit() (inside applyPageTheme) emits only when the effective theme
+      // actually changed, so a forced theme ignores X's flips entirely.
+      applyPageTheme();
     });
   };
 
@@ -137,5 +175,7 @@ export function observePageTheme(onChange) {
     if (scheduled) cancelAnimationFrame(scheduled);
     observer.disconnect();
     mql?.removeEventListener?.('change', run);
+    if (themeListener === onChange) themeListener = null;
   };
 }
+

@@ -38,6 +38,19 @@ test('url fields accept only absolute http(s) URLs', () => {
   assert.equal(normalizeField(url, 'not a url'), 'https://api.example.com/v1');
 });
 
+test('color fields store opaque #rrggbb only', () => {
+  const color = field.color('#1d9bf0');
+  assert.equal(color.default, '#1d9bf0');
+  assert.equal(normalizeField(color, '#ABC'), '#aabbcc');
+  assert.equal(normalizeField(color, 'FFD400'), '#ffd400');
+  assert.equal(normalizeField(color, ' #0f0 '), '#00ff00');
+  assert.equal(normalizeField(color, '#1d9bf0ff'), '#1d9bf0', 'alpha falls back');
+  assert.equal(normalizeField(color, 'red'), '#1d9bf0');
+  assert.equal(normalizeField(color, 42), '#1d9bf0');
+  assert.equal(normalizeField(color, null), '#1d9bf0');
+  assert.equal(defaultOf(field.color('not-a-color')), '#000000');
+});
+
 test('lists are normalized, deduplicated and sorted', () => {
   const list = field.list('handle');
   assert.deepEqual(normalizeField(list, ['@B', 'a', 'b', 'https://x.com/C']), ['a', 'b', 'c']);

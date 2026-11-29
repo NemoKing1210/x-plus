@@ -50,6 +50,18 @@ export function cssFor(key) {
   return combinedCss(PROFILES, key);
 }
 
+/**
+ * Semantic X design tokens (backgrounds, foregrounds, brand, borders) of the
+ * active profile. The Appearance skin writes over these; a profile without a
+ * design system answers `{}` and the feature falls back to page-level colors.
+ * @returns {Record<string, string>}
+ */
+export function getThemeTokens() {
+  const active = resolver.activeId();
+  const profile = PROFILES.find((candidate) => candidate.id === active) || PROFILES.find((candidate) => candidate.id === 'modern');
+  return profile?.tokens || {};
+}
+
 function forcedProfile() {
   if (typeof window === 'undefined') return null;
   const forced = window.__XP_FORCE_DOM__;

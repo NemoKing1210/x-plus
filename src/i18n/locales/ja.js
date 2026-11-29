@@ -41,6 +41,7 @@ export default {
   'updates.upcoming': '近日公開',
   'updates.hint': '知っておく価値のある変更だけを載せています。修正や小さな調整は完全な変更履歴にあります。',
   'updates.changelog': 'GitHub で完全な変更履歴を見る',
+  'updates.v0170.appearance': '新しい「外観」タブ：テーマ、アクセントのプリセットとカラーピッカー、背景、フォント、ガラス調の表面、動きの軽減 — X Plus 用、そして必要なら X 本体にも。',
   'updates.v0170.settingsDock': '設定がページの横にドッキング：変更はその場でタイムラインにプレビューされ、パネルは幅を覚えます。',
   'updates.v0170.captureMenu': 'カメラボタンでキャプチャメニューが開きます：投稿を画像としてコピー、ギャラリーでプレビュー、PNG か JPEG で保存、テキストとリンクのコピーができます。',
   'updates.v0170.modernDesign': 'X の新しいデザインに対応：各機能が表示中のビルドを判別して適応し、以前のデザインでも動作します。',
@@ -624,4 +625,72 @@ export default {
   'screenshot.saveHint':
     'キャプチャメニューがオフのときに使用: クリップボードにコピーせず PNG をダウンロードします。',
   'screenshot.downloaded': 'スクリーンショットを保存しました',
+
+  // appearance
+  'appearance.title': '外観',
+  'appearance.sectionTheme': 'テーマ',
+  'appearance.sectionThemeDesc':
+    'X Plus の配色と、X 本体も塗り替えるかを選びます。色はテーマから導出され、読みやすさが保たれます。',
+  'appearance.enabled': '外観をカスタマイズ',
+  'appearance.enabledHint': 'オフにすると標準の見た目に戻ります。設定は保持されます。',
+  'appearance.theme': 'テーマ',
+  'appearance.themeHint':
+    '「自動」は X に従います。それ以外を選ぶと、X が別のテーマでも X Plus はすぐにそのテーマを使います。',
+  'appearance.theme.auto': '自動（X に従う）',
+  'appearance.theme.light': 'ライト',
+  'appearance.theme.dim': 'ディム',
+  'appearance.theme.dark': 'ダーク',
+  'appearance.siteSkin': 'X に色を適用',
+  'appearance.siteSkinHint':
+    'X 本体をあなたの配色で塗り替えます。現在の X では完全に反映され、古いビルドでは背景・文字・フォントのみ変わります。',
+  'appearance.sectionColors': '色',
+  'appearance.sectionColorsDesc':
+    'アクセントと背景を選びます。ホバー、枠線、読みやすい文字色は自動で計算されます。',
+  'appearance.accent': 'アクセント',
+  'appearance.accentHint':
+    'ボタン、リンク、スイッチ、ハイライトに使われます。プリセットを選ぶか、任意の色を入力してください。',
+  'appearance.preset.blue': 'ブルー',
+  'appearance.preset.violet': 'バイオレット',
+  'appearance.preset.pink': 'ピンク',
+  'appearance.preset.red': 'レッド',
+  'appearance.preset.orange': 'オレンジ',
+  'appearance.preset.yellow': 'イエロー',
+  'appearance.preset.green': 'グリーン',
+  'appearance.preset.teal': 'ティール',
+  'appearance.preset.slate': 'スレート',
+  'appearance.background': '背景',
+  'appearance.backgroundHint': '「テーマの背景」は選択したテーマの背景を保ちます。',
+  'appearance.background.theme': 'テーマの背景',
+  'appearance.background.tint': 'アクセントで着色',
+  'appearance.background.custom': 'カスタムカラー',
+  'appearance.backgroundCustom': '背景色',
+  'appearance.backgroundCustomHint':
+    '文字、補助文字、枠線は読みやすさを保つよう自動調整されます。',
+  'appearance.sectionType': 'フォント',
+  'appearance.sectionTypeDesc':
+    'X Plus のインターフェース用フォントと、必要なら X にも適用します。',
+  'appearance.font': 'フォント',
+  'appearance.fontHint':
+    'どの選択肢も端末にインストール済みのフォントを使い、ダウンロードは行いません。',
+  'appearance.font.default': '既定',
+  'appearance.font.site': 'X と同じ',
+  'appearance.font.system': 'システム',
+  'appearance.font.serif': 'セリフ',
+  'appearance.font.mono': '等幅',
+  'appearance.font.custom': 'カスタム',
+  'appearance.fontCustom': 'フォントファミリー',
+  'appearance.fontCustomHint': 'CSS の font-family リスト（例: 「Noto Sans, Arial」）。',
+  'appearance.siteFont': 'X にも適用',
+  'appearance.siteFontHint': 'フォントを X にも適用します。「X に色を適用」が必要です。',
+  'appearance.sectionEffects': 'エフェクト',
+  'appearance.sectionEffectsDesc':
+    'X Plus のインターフェースに追加の質感を与えます。どちらも既定ではオフです。',
+  'appearance.glass': 'ガラス調の表面',
+  'appearance.glassHint':
+    'パネル、メニュー、通知の背後をぼかします。低性能な端末では遅くなることがあります。',
+  'appearance.reduceMotion': '動きを減らす',
+  'appearance.reduceMotionHint':
+    'X Plus のアニメーションと起動時のトランジションを無効にします。X 本体のアニメーションには影響しません。',
+  'common.hexColor': '16 進数の色',
+  'common.presets': 'プリセット',
 };

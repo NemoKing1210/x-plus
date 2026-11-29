@@ -41,6 +41,7 @@ export default {
   'updates.upcoming': 'Upcoming',
   'updates.hint': 'Only the changes worth knowing about. Fixes and small tweaks are listed in the full changelog.',
   'updates.changelog': 'Full changelog on GitHub',
+  'updates.v0170.appearance': 'A new Appearance tab: theme, accent presets and a color picker, backgrounds, fonts, glass surfaces and reduced motion — for X Plus, and optionally for X itself.',
   'updates.v0170.settingsDock': 'Settings dock beside the page: every change previews on the live timeline, and the panel remembers its width.',
   'updates.v0170.captureMenu': 'The camera button opens a capture menu: copy the post as an image, preview it in the gallery, save it as PNG or JPEG, or copy its text and link.',
   'updates.v0170.modernDesign': 'Ready for X’s new design: every feature detects the running build and adapts, while the previous one keeps working.',
@@ -624,4 +625,71 @@ export default {
   'screenshot.saveHint':
     'Used when the capture menu is off: download the PNG instead of copying it to the clipboard.',
   'screenshot.downloaded': 'Screenshot saved',
+
+  // appearance
+  'appearance.title': 'Appearance',
+  'appearance.sectionTheme': 'Theme',
+  'appearance.sectionThemeDesc':
+    'Choose the palette X Plus uses and whether it should also repaint X. Colors are derived from the theme and stay readable.',
+  'appearance.enabled': 'Customize the look',
+  'appearance.enabledHint': 'Turn off to return to the default look; your choices are kept.',
+  'appearance.theme': 'Theme',
+  'appearance.themeHint':
+    'Auto follows X. Any other choice is used by X Plus right away, even when X itself is in a different theme.',
+  'appearance.theme.auto': 'Auto (follow X)',
+  'appearance.theme.light': 'Light',
+  'appearance.theme.dim': 'Dim',
+  'appearance.theme.dark': 'Dark',
+  'appearance.siteSkin': 'Apply colors to X',
+  'appearance.siteSkinHint':
+    'Repaints X itself with your palette. Full on the current X build; older builds get the background, text and font only.',
+  'appearance.sectionColors': 'Colors',
+  'appearance.sectionColorsDesc':
+    'Pick an accent and a background. Hover, borders and readable text are derived automatically.',
+  'appearance.accent': 'Accent',
+  'appearance.accentHint':
+    'Used for buttons, links, switches and highlights. Pick a preset or enter any color.',
+  'appearance.preset.blue': 'Blue',
+  'appearance.preset.violet': 'Violet',
+  'appearance.preset.pink': 'Pink',
+  'appearance.preset.red': 'Red',
+  'appearance.preset.orange': 'Orange',
+  'appearance.preset.yellow': 'Yellow',
+  'appearance.preset.green': 'Green',
+  'appearance.preset.teal': 'Teal',
+  'appearance.preset.slate': 'Slate',
+  'appearance.background': 'Background',
+  'appearance.backgroundHint': 'Theme keeps the background of the selected theme.',
+  'appearance.background.theme': 'Theme background',
+  'appearance.background.tint': 'Tint with accent',
+  'appearance.background.custom': 'Custom color',
+  'appearance.backgroundCustom': 'Background color',
+  'appearance.backgroundCustomHint':
+    'Text, muted text and borders adapt to stay readable.',
+  'appearance.sectionType': 'Typography',
+  'appearance.sectionTypeDesc': 'A font for the X Plus interface, and optionally for X.',
+  'appearance.font': 'Font',
+  'appearance.fontHint':
+    'Every choice uses fonts already installed on your device; nothing is downloaded.',
+  'appearance.font.default': 'Default',
+  'appearance.font.site': 'Match X',
+  'appearance.font.system': 'System UI',
+  'appearance.font.serif': 'Serif',
+  'appearance.font.mono': 'Monospace',
+  'appearance.font.custom': 'Custom stack',
+  'appearance.fontCustom': 'Font family',
+  'appearance.fontCustomHint': 'A CSS font-family list, e.g. “Noto Sans, Arial”.',
+  'appearance.siteFont': 'Use for X too',
+  'appearance.siteFontHint': 'Applies the font to X as well. Needs “Apply colors to X”.',
+  'appearance.sectionEffects': 'Effects',
+  'appearance.sectionEffectsDesc':
+    'Extra polish for the X Plus interface. Both are off by default.',
+  'appearance.glass': 'Glass surfaces',
+  'appearance.glassHint':
+    'Blurs what is behind panels, menus and toasts. May be slower on low-end devices.',
+  'appearance.reduceMotion': 'Reduce motion',
+  'appearance.reduceMotionHint':
+    'Turns off X Plus animations and the startup transition. X’s own animations are not affected.',
+  'common.hexColor': 'Hex color',
+  'common.presets': 'Presets',
 };

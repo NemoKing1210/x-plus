@@ -46,6 +46,7 @@ const CLOSE_MS = 280;
 /** Rail glyph per tab; unknown tabs fall back to the gear. */
 const TAB_ICONS = {
   general: 'sliders',
+  appearance: 'palette',
   translate: 'translate',
   screenshot: 'camera',
   media: 'image',

@@ -10,9 +10,9 @@
 <!-- /xp:readme -->
 
 Um userscript para o [X](https://x.com) (x.com / twitter.com) que adiciona
-**tradução de posts no lugar**, **download de mídia** (vídeos, GIFs e fotos) e
-uma série de **limpezas da interface** — tudo configurável em um único painel
-que acompanha os temas claro, esmaecido e escuro do X.
+**tradução de posts no lugar**, **download de mídia** (vídeos, GIFs e fotos),
+uma série de **limpezas da interface** e um **editor de aparência** — tudo
+configurável em um único painel que acompanha os temas claro, esmaecido e escuro do X.
 
 Funciona com o design atual do X e com o anterior: o script detecta qual
 layout a página está usando e se adapta sozinho.
@@ -191,6 +191,26 @@ imagens, vídeos, prévias de links, artigos, o aviso “Idioma de origem”,
 @identificadores, a barra de ações, contagens de visualizações, selos de
 verificação e o botão do Grok.
 
+### Aparência
+
+Deixe o X Plus — e, se quiser, o próprio X — com a sua cara.
+
+- **Tema:** Auto (seguir o X), Claro, Suave ou Escuro; aplica-se na hora à
+  interface do X Plus, mesmo que o X esteja em outro tema
+- **Destaque:** nove predefinições, seletor de cor e campo hexadecimal; o hover,
+  os brilhos suaves, as bordas e o texto dos botões preenchidos vêm do destaque e
+  continuam legíveis
+- **Fundo:** o do tema, um tom do destaque ou qualquer cor — texto, texto
+  esmaecido, bordas e superfícies elevadas se adaptam
+- **Fontes:** igual ao X, sistema, com serifa, monoespaçada ou a sua própria
+  pilha, para o X Plus e opcionalmente para o X
+- **Efeitos:** painéis, menus e avisos de vidro (desfocados) e movimento reduzido
+  na interface do X Plus
+- **Aplicar cores ao X** (desativado por padrão) repinta o X com as variáveis de
+  design da versão atual; versões antigas recebem apenas fundo, texto e fonte
+- Cada escolha aparece na hora no painel encaixado; **Cancelar** restaura a
+  aparência anterior e desativar a aba remove todos os vestígios
+
 ### Filtragem
 
 Um construtor de regras para ocultar posts que você não quer ver, separado da
@@ -217,10 +237,10 @@ limpeza da interface.
 - Abra e feche com **Ctrl + M** (um lembrete discreto fica no canto inferior
   esquerdo; pode ser desativado em Geral), pelo item do menu esquerdo ou pelo
   menu do gerenciador de userscripts
-- Abas: **Geral · Tradução (incl. provedor) · Captura · Mídia · Shorts ·
-  Interface · Filtragem · Cache · Backup · Novidades · Sobre**; o painel fica
-  encaixado à direita e empurra a página, então cada mudança aparece na hora —
-  **Salvar** mantém e **Cancelar** restaura o que você tinha
+- Abas: **Geral · Aparência · Tradução (incl. provedor) · Captura · Mídia ·
+  Shorts · Interface · Filtragem · Cache · Backup · Novidades · Sobre**; o painel
+  fica encaixado à direita e empurra a página, então cada mudança aparece na
+  hora — **Salvar** mantém e **Cancelar** restaura o que você tinha
 - Idiomas da interface: English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (ou automático)
 - Notificações: ativadas / desativadas, canto, duração

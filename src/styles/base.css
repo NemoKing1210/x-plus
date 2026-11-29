@@ -102,8 +102,8 @@ html.xp-scroll-lock {
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  background: rgba(29, 155, 240, 0.12);
-  color: var(--xp-accent);
+  background: color-mix(in srgb, var(--xp-accent) 12%, transparent);
+  color: var(--xp-accent-ink);
 }
 
 .xp-toast__icon .xp-icon {
