@@ -635,7 +635,7 @@ export default {
   'appearance.title': 'Darstellung',
   'appearance.sectionTheme': 'Design',
   'appearance.sectionThemeDesc':
-    'Wähle die Palette von X Plus und ob sie auch X selbst einfärben soll. Farben werden aus dem Design abgeleitet und bleiben lesbar.',
+    'Wähle Design und Palette; sie gelten für X Plus und für X selbst. Farben werden aus dem Design abgeleitet und bleiben lesbar.',
   'appearance.enabled': 'Darstellung anpassen',
   'appearance.enabledHint':
     'Ausschalten, um zum Standardlook zurückzukehren; deine Auswahl bleibt erhalten.',
@@ -646,9 +646,6 @@ export default {
   'appearance.theme.light': 'Hell',
   'appearance.theme.dim': 'Gedimmt',
   'appearance.theme.dark': 'Dunkel',
-  'appearance.siteSkin': 'Farben auf X anwenden',
-  'appearance.siteSkinHint':
-    'Färbt X selbst mit deiner Palette. Vollständig in der aktuellen X-Version; ältere Versionen erhalten nur Hintergrund, Text und Schrift.',
   'appearance.sectionColors': 'Farben',
   'appearance.sectionColorsDesc':
     'Wähle eine Akzentfarbe und einen Hintergrund. Hover, Rahmen und lesbarer Text werden automatisch berechnet.',
@@ -688,8 +685,7 @@ export default {
   'appearance.fontCustom': 'Schriftfamilie',
   'appearance.fontCustomHint': 'Eine CSS-font-family-Liste, z. B. „Noto Sans, Arial“.',
   'appearance.siteFont': 'Auch für X verwenden',
-  'appearance.siteFontHint':
-    'Wendet die Schrift auch auf X an. Benötigt „Farben auf X anwenden“.',
+  'appearance.siteFontHint': 'Wendet die Schrift auch auf X an.',
   'appearance.sectionEffects': 'Effekte',
   'appearance.sectionEffectsDesc':
     'Zusätzlicher Feinschliff für die X-Plus-Oberfläche. Beides ist standardmäßig aus.',

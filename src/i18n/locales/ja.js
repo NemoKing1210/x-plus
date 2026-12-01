@@ -635,7 +635,7 @@ export default {
   'appearance.title': '外観',
   'appearance.sectionTheme': 'テーマ',
   'appearance.sectionThemeDesc':
-    'X Plus の配色と、X 本体も塗り替えるかを選びます。色はテーマから導出され、読みやすさが保たれます。',
+    'テーマと配色を選びます。X Plus と X 本体の両方に適用されます。色はテーマから導出され、読みやすさが保たれます。',
   'appearance.enabled': '外観をカスタマイズ',
   'appearance.enabledHint': 'オフにすると標準の見た目に戻ります。設定は保持されます。',
   'appearance.theme': 'テーマ',
@@ -645,9 +645,6 @@ export default {
   'appearance.theme.light': 'ライト',
   'appearance.theme.dim': 'ディム',
   'appearance.theme.dark': 'ダーク',
-  'appearance.siteSkin': 'X に色を適用',
-  'appearance.siteSkinHint':
-    'X 本体をあなたの配色で塗り替えます。現在の X では完全に反映され、古いビルドでは背景・文字・フォントのみ変わります。',
   'appearance.sectionColors': '色',
   'appearance.sectionColorsDesc':
     'アクセントと背景を選びます。ホバー、枠線、読みやすい文字色は自動で計算されます。',
@@ -686,7 +683,7 @@ export default {
   'appearance.fontCustom': 'フォントファミリー',
   'appearance.fontCustomHint': 'CSS の font-family リスト（例: 「Noto Sans, Arial」）。',
   'appearance.siteFont': 'X にも適用',
-  'appearance.siteFontHint': 'フォントを X にも適用します。「X に色を適用」が必要です。',
+  'appearance.siteFontHint': 'フォントを X にも適用します。',
   'appearance.sectionEffects': 'エフェクト',
   'appearance.sectionEffectsDesc':
     'X Plus のインターフェースに追加の質感を与えます。どちらも既定ではオフです。',

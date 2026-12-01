@@ -635,7 +635,7 @@ export default {
   'appearance.title': 'Оформление',
   'appearance.sectionTheme': 'Тема',
   'appearance.sectionThemeDesc':
-    'Палитра X Plus и перекраска самого X. Цвета выводятся из темы и остаются читаемыми.',
+    'Выберите тему и палитру — они применяются к X Plus и к самому X. Цвета выводятся из темы и остаются читаемыми.',
   'appearance.enabled': 'Настроить оформление',
   'appearance.enabledHint': 'Выключите, чтобы вернуть стандартный вид; ваши настройки сохранятся.',
   'appearance.theme': 'Тема',
@@ -645,9 +645,6 @@ export default {
   'appearance.theme.light': 'Светлая',
   'appearance.theme.dim': 'Тусклая',
   'appearance.theme.dark': 'Тёмная',
-  'appearance.siteSkin': 'Применять цвета к X',
-  'appearance.siteSkinHint':
-    'Перекрашивает сам X вашей палитрой. Полностью — в текущей сборке X; в старых меняются только фон, текст и шрифт.',
   'appearance.sectionColors': 'Цвета',
   'appearance.sectionColorsDesc':
     'Выберите акцент и фон. Наведение, границы и читаемый текст подберутся автоматически.',
@@ -685,8 +682,7 @@ export default {
   'appearance.fontCustom': 'Семейство шрифтов',
   'appearance.fontCustomHint': 'Список CSS font-family, например «Noto Sans, Arial».',
   'appearance.siteFont': 'Применять и к X',
-  'appearance.siteFontHint':
-    'Применяет шрифт и к X. Нужно включённое «Применять цвета к X».',
+  'appearance.siteFontHint': 'Применяет шрифт и к X.',
   'appearance.sectionEffects': 'Эффекты',
   'appearance.sectionEffectsDesc':
     'Дополнительная отделка интерфейса X Plus. Оба эффекта по умолчанию выключены.',

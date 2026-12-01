@@ -144,8 +144,8 @@ function applyAppearanceNow(section) {
   const backgroundCustom = normalizeHex(section?.backgroundCustom, base.surface);
   const fontMode = FONT_MODES.includes(section?.font) ? section.font : 'default';
   const font = fontMode === 'default' ? '' : resolveFont(fontMode, section?.fontCustom);
-  const siteSkin = section?.siteSkin === true;
-  const siteFont = siteSkin && section?.siteFont === true;
+  const siteSkin = true; // Appearance enabled means X itself gets the palette.
+  const siteFont = section?.siteFont === true;
   const glass = section?.glass === true;
   const reduceMotion = section?.reduceMotion === true;
 
@@ -157,7 +157,7 @@ function applyAppearanceNow(section) {
     siteSkin,
     siteFont,
     forcedTheme: themeChoice !== 'auto',
-    siteTokens: siteSkin ? getThemeTokens() : {},
+    siteTokens: getThemeTokens(),
   });
 
   const root = document.documentElement;

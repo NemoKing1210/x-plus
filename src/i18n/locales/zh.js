@@ -634,7 +634,7 @@ export default {
   'appearance.title': '外观',
   'appearance.sectionTheme': '主题',
   'appearance.sectionThemeDesc':
-    '选择 X Plus 使用的配色，以及是否同时为 X 换色。颜色取自主题并保持可读。',
+    '选择主题和配色，它们会应用到 X Plus 和 X 本身。颜色取自主题并保持可读。',
   'appearance.enabled': '自定义外观',
   'appearance.enabledHint': '关闭可恢复默认外观；你的选择会被保留。',
   'appearance.theme': '主题',
@@ -644,9 +644,6 @@ export default {
   'appearance.theme.light': '浅色',
   'appearance.theme.dim': '昏暗',
   'appearance.theme.dark': '深色',
-  'appearance.siteSkin': '将颜色应用到 X',
-  'appearance.siteSkinHint':
-    '用你的配色为 X 本身换色。在当前 X 版本中完整生效；旧版本仅改变背景、文字和字体。',
   'appearance.sectionColors': '颜色',
   'appearance.sectionColorsDesc':
     '选择强调色和背景。悬停、边框和可读文字会自动推导。',
@@ -683,7 +680,7 @@ export default {
   'appearance.fontCustom': '字体族',
   'appearance.fontCustomHint': 'CSS font-family 列表，例如 “Noto Sans, Arial”。',
   'appearance.siteFont': '同时应用到 X',
-  'appearance.siteFontHint': '将字体会同时应用到 X。需要开启“将颜色应用到 X”。',
+  'appearance.siteFontHint': '将字体会同时应用到 X。',
   'appearance.sectionEffects': '效果',
   'appearance.sectionEffectsDesc': '为 X Plus 界面增加额外质感。两项默认关闭。',
   'appearance.glass': '玻璃质感',

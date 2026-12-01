@@ -635,7 +635,7 @@ export default {
   'appearance.title': 'Aparência',
   'appearance.sectionTheme': 'Tema',
   'appearance.sectionThemeDesc':
-    'Escolha a paleta do X Plus e se ela também deve repintar o X. As cores vêm do tema e continuam legíveis.',
+    'Escolha o tema e a paleta; eles valem para o X Plus e para o X. As cores vêm do tema e continuam legíveis.',
   'appearance.enabled': 'Personalizar a aparência',
   'appearance.enabledHint':
     'Desative para voltar à aparência padrão; suas escolhas são mantidas.',
@@ -646,9 +646,6 @@ export default {
   'appearance.theme.light': 'Claro',
   'appearance.theme.dim': 'Suave',
   'appearance.theme.dark': 'Escuro',
-  'appearance.siteSkin': 'Aplicar cores ao X',
-  'appearance.siteSkinHint':
-    'Repinta o próprio X com a sua paleta. Completo na versão atual do X; versões antigas mudam apenas fundo, texto e fonte.',
   'appearance.sectionColors': 'Cores',
   'appearance.sectionColorsDesc':
     'Escolha um destaque e um fundo. Hover, bordas e texto legível são calculados automaticamente.',
@@ -687,7 +684,7 @@ export default {
   'appearance.fontCustom': 'Família da fonte',
   'appearance.fontCustomHint': 'Uma lista CSS font-family, por exemplo “Noto Sans, Arial”.',
   'appearance.siteFont': 'Usar também no X',
-  'appearance.siteFontHint': 'Aplica a fonte também ao X. Requer “Aplicar cores ao X”.',
+  'appearance.siteFontHint': 'Aplica a fonte também ao X.',
   'appearance.sectionEffects': 'Efeitos',
   'appearance.sectionEffectsDesc':
     'Acabamento extra para a interface do X Plus. Ambos vêm desativados.',

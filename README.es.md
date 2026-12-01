@@ -219,9 +219,8 @@ Haz que X Plus —y, si quieres, X— se vea como tú prefieras.
   para X Plus y opcionalmente para X
 - **Efectos:** paneles, menús y avisos de cristal (desenfocados), y movimiento
   reducido en la interfaz de X Plus
-- **Aplicar colores a X** (desactivado por defecto) recolorea X mediante sus
-  variables de diseño en la versión actual; las versiones antiguas solo reciben
-  fondo, texto y fuente
+- **Estilo de toda la página:** la paleta se aplica a X —mediante sus variables
+  de diseño en la versión actual y como fondo, texto y fuente en las antiguas
 - Cada elección se previsualiza en el panel acoplado; **Cancelar** restaura el
   aspecto anterior y desactivar la pestaña elimina todo rastro
 

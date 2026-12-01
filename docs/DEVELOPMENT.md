@@ -65,7 +65,7 @@ the README screenshots. `&theme=light|dim|dark` gives the fixture that X theme
 settings before boot, so a specific configuration can be opened directly:
 
 ```bash
-node -e "console.log(Buffer.from(JSON.stringify({appearance:{theme:'light',accent:'#ffd400',background:'custom',backgroundCustom:'#101820',siteSkin:true}})).toString('base64'))"
+node -e "console.log(Buffer.from(JSON.stringify({appearance:{theme:'light',accent:'#ffd400',background:'custom',backgroundCustom:'#101820'}})).toString('base64'))"
 # → http://localhost:5179/modern?theme=light&panel=appearance&settings=<that string>
 ```
 

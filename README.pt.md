@@ -209,8 +209,8 @@ Deixe o X Plus — e, se quiser, o próprio X — com a sua cara.
   pilha, para o X Plus e opcionalmente para o X
 - **Efeitos:** painéis, menus e avisos de vidro (desfocados) e movimento reduzido
   na interface do X Plus
-- **Aplicar cores ao X** (desativado por padrão) repinta o X com as variáveis de
-  design da versão atual; versões antigas recebem apenas fundo, texto e fonte
+- **Estilo da página inteira:** a paleta é aplicada ao próprio X — pelas
+  variáveis de design na versão atual e como fundo, texto e fonte nas antigas
 - Cada escolha aparece na hora no painel encaixado; **Cancelar** restaura a
   aparência anterior e desativar a aba remove todos os vestígios
 

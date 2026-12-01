@@ -164,8 +164,8 @@ Make X Plus — and optionally X itself — look the way you want.
   X Plus and optionally for X
 - **Effects:** glass (blurred) panels, menus and toasts, and reduced motion for
   the X Plus interface
-- **Apply colors to X** (off by default) repaints X itself through its design
-  tokens on the current X build; older builds get the background, text and font
+- **Whole-page styling:** the palette is applied to X itself, through its design
+  tokens on the current X build and as background, text and font on older builds
 - Every choice previews live in the docked panel; **Cancel** restores the
   previous look, and turning the tab off removes every trace
 

@@ -21,7 +21,6 @@ function badge(draft) {
     cfg.accent !== DEFAULT_ACCENT,
     cfg.background !== 'theme',
     cfg.font !== 'default',
-    cfg.siteSkin,
     cfg.glass,
     cfg.reduceMotion,
   ].filter(Boolean).length;
@@ -36,7 +35,6 @@ const accentPresets = ACCENT_PRESETS.map((preset) => ({
 const whenEnabled = (section) => section.enabled;
 const whenCustomBackground = (section) => section.enabled && section.background === 'custom';
 const whenCustomFont = (section) => section.enabled && section.font === 'custom';
-const whenSiteSkin = (section) => section.enabled && section.siteSkin;
 
 registerFeature({
   id: 'appearance',
@@ -51,7 +49,6 @@ registerFeature({
     font: field.enum(FONT_MODES, 'default'),
     fontCustom: field.text('', { max: 120 }),
     siteFont: field.bool(false),
-    siteSkin: field.bool(false),
     glass: field.bool(false),
     reduceMotion: field.bool(false),
   },
@@ -78,13 +75,6 @@ registerFeature({
               labelKey: 'appearance.theme',
               hintKey: 'appearance.themeHint',
               options: THEMES.map((value) => ({ value, labelKey: `appearance.theme.${value}` })),
-              showIf: whenEnabled,
-            },
-            {
-              type: 'switch',
-              path: 'siteSkin',
-              labelKey: 'appearance.siteSkin',
-              hintKey: 'appearance.siteSkinHint',
               showIf: whenEnabled,
             },
           ],
@@ -145,7 +135,7 @@ registerFeature({
               path: 'siteFont',
               labelKey: 'appearance.siteFont',
               hintKey: 'appearance.siteFontHint',
-              showIf: whenSiteSkin,
+              showIf: whenEnabled,
             },
           ],
         },

@@ -226,9 +226,9 @@ Mach X Plus — und wenn du willst auch X selbst — zu deinem Look.
   X Plus und optional für X
 - **Effekte:** Glasflächen (geblurrt) für Panels, Menüs und Hinweise sowie
   reduzierte Bewegung in der X-Plus-Oberfläche
-- **Farben auf X anwenden** (standardmäßig aus) färbt X über seine
-  Design-Variablen in der aktuellen Version; ältere Versionen erhalten nur
-  Hintergrund, Text und Schrift
+- **Ganzseitige Gestaltung:** die Palette färbt X selbst — über seine
+  Design-Variablen in der aktuellen Version, in älteren über Hintergrund, Text
+  und Schrift
 - Jede Wahl wird im angedockten Panel sofort gezeigt; **Abbrechen** stellt den
   vorherigen Look wieder her, und Ausschalten des Tabs entfernt jede Spur
 

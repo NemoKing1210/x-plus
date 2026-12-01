@@ -221,9 +221,9 @@ Donnez à X Plus — et, si vous voulez, à X lui-même — l’allure qui vous 
   pile, pour X Plus et éventuellement pour X
 - **Effets :** panneaux, menus et notifications en verre (floutés) et animations
   réduites dans l’interface X Plus
-- **Appliquer les couleurs à X** (désactivé par défaut) recolore X via ses
-  variables de design sur la version actuelle ; les anciennes versions ne
-  reçoivent que le fond, le texte et la police
+- **Habillage complet :** la palette s’applique à X lui-même — via ses variables
+  de design sur la version actuelle, et via le fond, le texte et la police sur
+  les anciennes
 - Chaque choix se prévisualise dans le panneau ancré ; **Annuler** rétablit
   l’apparence précédente et désactiver l’onglet efface toute trace
 

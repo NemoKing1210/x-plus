@@ -74,12 +74,15 @@ function withDom(run) {
   }
 }
 
-test('neutral settings apply no stylesheet', () => {
+test('an enabled appearance always skins the page', () => {
   withDom(({ attrs, nodes }) => {
-    assert.equal(applyAppearance({}), true);
+    // `siteSkin` is not a setting any more: even an old stored `false` does not
+    // keep the palette off X.
+    assert.equal(applyAppearance({ siteSkin: false }), true);
     assert.equal(attrs.get('data-xp-theme'), 'dark', 'auto follows the page');
-    assert.equal(nodes.has(STYLE_ID), false);
-    assert.equal(attrs.has(SKIN_ATTR), false);
+    assert.ok(nodes.has(STYLE_ID));
+    assert.match(nodes.get(STYLE_ID)?.textContent || '', /html\[data-xp-skin\]/);
+    assert.equal(attrs.get(SKIN_ATTR), 'on');
     clearAppearance();
   });
 });
@@ -92,7 +95,6 @@ test('a forced theme, accent, custom background and font reach the page', () => 
       background: 'custom',
       backgroundCustom: '#101820',
       font: 'serif',
-      siteSkin: true,
       glass: true,
       reduceMotion: true,
     });
@@ -154,7 +156,6 @@ test('clearing removes the stylesheet, the attributes and the forced theme', () 
       accent: '#00ba7c',
       background: 'custom',
       backgroundCustom: '#f5f3ff',
-      siteSkin: true,
       glass: true,
       reduceMotion: true,
     });
