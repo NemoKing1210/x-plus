@@ -320,6 +320,19 @@ const api = {
     return node?.closest?.(SEL.article) || null;
   },
 
+  /**
+   * The post's own article. The legacy repost context sits outside the article,
+   * and an X Article can nest a whole post inside another article: the outer
+   * one is the unit the timeline cell hides and filters.
+   */
+  getPostRoot(node) {
+    let current = api.getPostArticle(node);
+    while (current?.parentElement?.closest?.(SEL.article)) {
+      current = current.parentElement.closest(SEL.article);
+    }
+    return current;
+  },
+
   /** The legacy article inside a timeline cell *is* the rounded card around the post. */
   getPostSurface(article) {
     return article || null;

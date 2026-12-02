@@ -39,6 +39,14 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Fix X Plus controls on reposted posts on the modern build ~1h #compat @NemoKing1210 2026-12-01
+  - [x] Reported: on a repost the screenshot button sat in a toolbar after the card, the nested post had no controls, and media / filtering ignored it
+  - [x] Cause: X wraps a repost in a wrapper `<article>` (the “X reposted” row) around the real post article; modern `getArticles` dropped the nested article, so every article-based feature worked on the empty wrapper
+  - [x] `getArticles` now returns the canonical post of each cell (a wrapper folds into the post it nests, a quote stays out); the new `getPostRoot` capability exposes the same mapping, screenshot nesting and the filter's `topLevelArticle` use it, and the interface mutation pass re-checks the owning post
+  - [x] Shorts reads the canonical list (`cellPosts` no longer drops a nested post), and the screenshot pass removes a fallback toolbar left beside a wrapper
+  - [x] Follow-up report: X also renders a repost as one article, with the “X reposted” row sharing the post's article; the context link came first in document order and was taken for the author name, so the header slot was lost again and the author handle read as the reposter's — `getAuthorHeader` now only accepts a name link in the block that holds the post avatar
+  - [x] `test/compat-profiles.test.js`, `test/filter-articles.test.js`, `test/screenshot-nesting.test.js` and `test/shorts-units.test.js` cover the mapping (the flattened repost included); the `/modern` harness has a card for each repost shape; `npm run ci` green; ships as 0.17.4
+
 - [x] Stop posts without a header row from growing a column of screenshot buttons ~45m #screenshot @NemoKing1210 2026-11-29
   - [x] Reported: some posts (promoted, photo, thread) kept adding “Screenshot post” buttons until a full block of copies filled the space under the post
   - [x] Cause: the fallback called `ensureToolbar(article)`, but that helper re-places its bar after a *text root*; it adopted Translate's in-post toolbar and moved it out, Translate rebuilt its own on the next scan, and the camera button then lived outside the article, so `ensureButton` mounted another one every scan

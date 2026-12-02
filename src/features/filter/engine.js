@@ -50,15 +50,13 @@ function clearMarks() {
 }
 
 /**
- * The outermost post article a node belongs to. On the modern build a quoted
- * post is a nested `<article>` inside the post that holds it, while the hidden
- * unit (the timeline cell) is shared: reading the quote's facts would mark the
- * outer post by the quote's content.
+ * The post's own article a node belongs to: a quoted post maps to the article
+ * that holds it, and a repost's wrapper maps to the post it nests. The hidden
+ * unit (the timeline cell) is shared, so reading the quote's or the wrapper's
+ * facts would mark the outer post by content it does not own.
  */
 export function topLevelArticle(article) {
-  let current = article;
-  while (current?.parentElement?.closest?.('article')) current = current.parentElement.closest('article');
-  return current;
+  return dom.getPostRoot(article) || article;
 }
 
 /** Recompute one post; X reuses cells, so a mark that no longer applies is removed. */

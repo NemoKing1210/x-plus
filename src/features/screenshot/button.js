@@ -43,10 +43,13 @@ function removeDuplicates(article, keep) {
       if (extra !== keep) extra.remove();
     }
   }
-  const parent = article.parentElement;
+  // A repost nests the post in a wrapper article: a fallback toolbar mounted
+  // before X moved the post there sits beside the wrapper, not inside it.
+  const wrapper = dom.getPostArticle(article.parentElement);
+  const parent = wrapper && wrapper !== article ? wrapper.parentElement : article.parentElement;
   if (!parent) return;
   for (const node of [...parent.children]) {
-    if (node === article || node.contains(keep)) continue;
+    if (node.contains(article) || node.contains(keep)) continue;
     if (!node.hasAttribute?.(UI_ATTR)) continue;
     if (node.querySelector?.(`[${ATTR.button}]`)) node.remove();
   }
@@ -155,7 +158,7 @@ function ensureButton(article) {
 export function scanButtons() {
   if (!cfg().enabled) return;
   for (const article of dom.getArticles(document)) {
-    if (isOursOrNested(article, dom.getPostArticle)) continue;
+    if (isOursOrNested(article, dom.getPostRoot)) continue;
     ensureButton(article);
   }
 }

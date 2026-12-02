@@ -242,10 +242,83 @@ test('modern css centres the left nav column', () => {
 });
 
 test('modern getArticles excludes nested quote articles', () => {
-  const outer = { nodeType: 1, closest: () => null, parentElement: null, matches: () => false };
-  const inner = { nodeType: 1, closest: (sel) => (sel === 'article' ? outer : null), parentElement: { closest: () => outer }, matches: () => false };
-  const root = { querySelectorAll: () => [outer, inner] };
-  assert.deepEqual(modern.api.getArticles(root), [outer]);
+  const frame = { nodeType: 1 };
+  const post = {
+    nodeType: 1,
+    matches: () => false,
+    closest: () => null,
+    parentElement: { closest: () => null },
+    querySelectorAll: (selector) => (selector === 'article' ? [quote] : []),
+    contains: () => true,
+  };
+  const quote = {
+    nodeType: 1,
+    matches: () => false,
+    closest: (selector) => (selector === '[data-slot="embedded-tweet-frame"]' ? frame : selector === 'article' ? post : null),
+    parentElement: { closest: (selector) => (selector === 'article' ? post : null) },
+    querySelectorAll: () => [],
+  };
+  const root = { querySelectorAll: () => [post, quote] };
+  assert.deepEqual(modern.api.getArticles(root), [post]);
+});
+
+test('modern getArticles returns the post a repost wrapper nests', () => {
+  const post = {
+    nodeType: 1,
+    matches: () => false,
+    closest: (selector) => (selector === 'article' ? wrapper : null),
+    parentElement: { closest: (selector) => (selector === 'article' ? wrapper : null) },
+    querySelectorAll: () => [],
+  };
+  const wrapper = {
+    nodeType: 1,
+    matches: () => false,
+    closest: () => null,
+    parentElement: { closest: () => null },
+    querySelectorAll: (selector) => (selector === 'article' ? [post] : []),
+    contains: () => false,
+  };
+  const root = { querySelectorAll: () => [wrapper, post] };
+  assert.deepEqual(modern.api.getArticles(root), [post]);
+});
+
+test('modern getPostRoot maps a repost wrapper and its post to the post', () => {
+  const post = {
+    nodeType: 1,
+    closest: (selector) => (selector === 'article' ? wrapper : null),
+    parentElement: { closest: (selector) => (selector === 'article' ? wrapper : null) },
+    querySelectorAll: () => [],
+  };
+  const wrapper = {
+    nodeType: 1,
+    closest: () => null,
+    parentElement: { closest: () => null },
+    querySelectorAll: (selector) => (selector === 'article' ? [post] : []),
+    contains: () => false,
+  };
+  const inWrapper = { nodeType: 1, closest: (selector) => (selector === 'article' ? wrapper : null) };
+  const inPost = { nodeType: 1, closest: (selector) => (selector === 'article' ? post : null) };
+  assert.equal(modern.api.getPostRoot(inWrapper), post);
+  assert.equal(modern.api.getPostRoot(inPost), post);
+});
+
+test('modern getPostRoot maps a quote article to the post that holds it', () => {
+  const frame = { nodeType: 1 };
+  const post = {
+    nodeType: 1,
+    closest: () => null,
+    parentElement: { closest: () => null },
+    querySelectorAll: (selector) => (selector === 'article' ? [quote] : []),
+    contains: () => true,
+  };
+  const quote = {
+    nodeType: 1,
+    closest: (selector) => (selector === '[data-slot="embedded-tweet-frame"]' ? frame : selector === 'article' ? post : null),
+    parentElement: { closest: (selector) => (selector === 'article' ? post : null) },
+    querySelectorAll: () => [],
+  };
+  const inQuote = { nodeType: 1, closest: (selector) => (selector === 'article' ? quote : null) };
+  assert.equal(modern.api.getPostRoot(inQuote), post);
 });
 
 test('modern getTextRoots uses the whitespace-pre-wrap text root', () => {
@@ -543,6 +616,7 @@ test('modern getAuthorHeader reaches the actions row of a headerless post', () =
   };
   const avatarLink = { querySelector: (selector) => (selector === 'img' ? {} : null) };
   const article = {
+    querySelector: () => null,
     querySelectorAll: (selector) => (selector === 'a[href]' ? [avatarLink, handleLink, nameLink] : []),
     closest: (selector) => (selector === 'article' ? article : null),
   };
@@ -554,6 +628,53 @@ test('modern getAuthorHeader reaches the actions row of a headerless post', () =
 
   assert.equal(modern.api.getAuthorHeader(article), actionsRow);
   assert.deepEqual(modern.api.getHeaderActionsSlot(article), { row, before: caret });
+});
+
+test('modern getAuthorHeader ignores the repost context row above the author block', () => {
+  const POST_TEXT = '[dir="auto"].whitespace-pre-wrap';
+  const caret = { parentElement: null, querySelector: () => null };
+  const actionsRow = { querySelectorAll: (selector) => (selector === 'button' ? [caret] : []) };
+  caret.parentElement = actionsRow;
+  const avatar = {};
+  const article = {
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    closest: (selector) => (selector === 'article' ? article : null),
+  };
+  // The reposted post starts with "X reposted": its link comes first in document
+  // order, but the author avatar lives in the block further down.
+  const contextLink = {
+    textContent: 'Пользователь Jan Orszulik сделал репост',
+    querySelector: () => null,
+    closest: (selector) => (selector === 'article' ? article : null),
+  };
+  const authorLink = {
+    textContent: 'Unreal Engine',
+    querySelector: () => null,
+    closest: (selector) => (selector === 'article' ? article : null),
+  };
+  article.querySelectorAll = (selector) => {
+    if (selector === 'a[href]') return [contextLink, authorLink];
+    if (selector === '[data-post-avatar]') return [avatar];
+    return [];
+  };
+  avatar.closest = (selector) => (selector === 'article' ? article : null);
+
+  const contextRow = { parentElement: article, querySelector: () => null };
+  const contextText = { parentElement: contextRow, querySelector: () => null };
+  contextLink.parentElement = contextText;
+
+  const authorRow = { parentElement: null, querySelector: () => null };
+  const body = {
+    parentElement: article,
+    contains: (node) => node === avatar,
+    querySelector: (selector) => (selector === 'button[aria-haspopup="menu"]' ? caret : null),
+  };
+  authorRow.parentElement = body;
+  authorLink.parentElement = authorRow;
+
+  assert.equal(modern.api.getAuthorHeader(article), body);
+  assert.deepEqual(modern.api.getHeaderActionsSlot(article), { row: actionsRow, before: caret });
 });
 
 test('modern getTimeLink uses the post permalink when the time carries no <time>', () => {

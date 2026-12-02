@@ -3,30 +3,23 @@ import assert from 'node:assert/strict';
 
 import { cellPosts } from '../src/features/shorts/units.js';
 
-/** A fake article whose `parentElement.closest('article')` answers with `parent`. */
-function article(parentArticle = null) {
-  return { parentElement: { closest: (selector) => (selector === 'article' ? parentArticle : null) } };
+/** A fake article; the compat layer already canonicalises the list. */
+function article(id) {
+  return { id };
 }
 
-test('a cell reports only its own posts', () => {
-  // X may now draw a post and its reply inside one cell: both are posts of the cell.
-  const post = article();
-  const reply = article();
+test('a cell reports the posts the compat layer returned', () => {
+  // X may draw a post and its reply inside one cell: both are posts of the cell.
+  const post = article('post');
+  const reply = article('reply');
   assert.deepEqual(cellPosts([post, reply]), [post, reply]);
 });
 
-test('a quote embed is not a post of the cell', () => {
-  // A quote nests its own <article> inside the post that quotes it.
-  const outer = article();
-  const quote = article(outer);
-  assert.deepEqual(cellPosts([outer, quote]), [outer]);
+test('a repost is already folded into its post upstream', () => {
+  const repost = article('repost');
+  assert.deepEqual(cellPosts([repost]), [repost]);
 });
 
 test('a cell without posts yields nothing', () => {
   assert.deepEqual(cellPosts([]), []);
-});
-
-test('an article without a parent is still a post', () => {
-  const orphan = { parentElement: null };
-  assert.deepEqual(cellPosts([orphan]), [orphan]);
 });

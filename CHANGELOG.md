@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Appearance: the palette now applies to X itself whenever the tab is on, so the “Apply colors to X” switch is gone
 
+## [0.17.4] - 2026-12-01
+
+### Fixed
+
+- Reposts on the new X design get their X Plus controls again: X nests the real post inside a wrapper article that only carries the “X reposted” row, so the screenshot camera fell back to a stray toolbar after the card, the media download button was missing from the action row and filters saw no text; the post inside the wrapper is now the post X Plus works on, with its own header, actions and text
+- A repost that X renders as a single article (the “X reposted” row above the post) keeps its controls in the author row again: the context link was taken for the author name, so the camera and Translate buttons fell back to a toolbar under the text and the post was attributed to the reposter; the author block is now found from the post's avatar
+
 ## [0.17.3] - 2026-11-29
 
 ### Fixed
@@ -312,7 +319,8 @@ First release.
 - UI in 8 languages: English, Russian, Chinese, Spanish, Portuguese, German, French, Japanese
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
-[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.3...HEAD
+[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.4...HEAD
+[0.17.4]: https://github.com/NemoKing1210/x-plus/compare/v0.17.3...v0.17.4
 [0.17.3]: https://github.com/NemoKing1210/x-plus/compare/v0.17.2...v0.17.3
 [0.17.2]: https://github.com/NemoKing1210/x-plus/compare/v0.17.1...v0.17.2
 [0.17.1]: https://github.com/NemoKing1210/x-plus/compare/v0.17.0...v0.17.1

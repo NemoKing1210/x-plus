@@ -258,12 +258,14 @@ function removeToken(node, id) {
 /** Recompute the marks of one post; X reuses DOM nodes, so marks that no longer apply are removed. */
 function processArticle(article) {
   if (!article.isConnected) return;
+  // A repost wrapper (or a quote) belongs to the post that owns its content.
+  const post = dom.getPostRoot(article) || article;
   const memo = new Map();
   const fresh = new Map();
   for (const rule of articleRules) {
     const id = ruleId(rule);
     try {
-      for (const node of rule.inArticle(article, memo)) {
+      for (const node of rule.inArticle(post, memo)) {
         const ids = fresh.get(node);
         if (ids) ids.add(id);
         else fresh.set(node, new Set([id]));
@@ -272,7 +274,7 @@ function processArticle(article) {
       logWarn(Codes.DECLUTTER_RULE, `rule "${id}" failed`, { error });
     }
   }
-  const previous = applied.get(article);
+  const previous = applied.get(post);
   if (previous) {
     for (const [node, ids] of previous) {
       const keep = fresh.get(node);
@@ -280,8 +282,8 @@ function processArticle(article) {
     }
   }
   for (const [node, ids] of fresh) for (const id of ids) addToken(node, id);
-  if (fresh.size) applied.set(article, fresh);
-  else applied.delete(article);
+  if (fresh.size) applied.set(post, fresh);
+  else applied.delete(post);
 }
 
 /** Process queued posts; whatever does not fit the time budget moves to the next frame. */

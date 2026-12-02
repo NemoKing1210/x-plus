@@ -5,40 +5,37 @@ import { isOursOrNested } from '../src/features/screenshot/nesting.js';
 
 /**
  * The screenshot button is mounted for every post the scan finds. Posts we
- * already injected into and posts embedded inside an X Article (a whole post
- * inside another article) must not get their own chrome. The nesting check
+ * already injected into and posts embedded inside another post (a quote, a
+ * post inside an X Article) must not get their own chrome. The nesting check
  * used a hard-coded `article` selector in the feature; it belongs to the DOM
- * compatibility layer (`dom.getPostArticle`).
+ * compatibility layer (`dom.getPostRoot`).
  */
 
 const uiSelector = '[data-xp-ui]';
-const noOwner = () => null;
+const noRoot = () => null;
 
-function article({ ours = false, owner = null } = {}) {
+function article({ ours = false } = {}) {
   return {
     closest: (selector) => (ours && selector === uiSelector ? { id: 'ours' } : null),
-    parentElement: { id: 'parent' },
   };
 }
 
 test('a post inside our own UI is skipped', () => {
-  assert.equal(isOursOrNested(article({ ours: true }), noOwner), true);
+  assert.equal(isOursOrNested(article({ ours: true }), noRoot), true);
 });
 
 test('a post nested inside another post is skipped', () => {
   const node = article();
-  const result = isOursOrNested(node, (parent) =>
-    parent === node.parentElement ? { id: 'outer-article' } : null,
-  );
-  assert.equal(result, true);
+  assert.equal(isOursOrNested(node, () => ({ id: 'outer-article' })), true);
 });
 
 test('a top-level post is processed', () => {
-  assert.equal(isOursOrNested(article(), noOwner), false);
+  const node = article();
+  assert.equal(isOursOrNested(node, (candidate) => (candidate === node ? node : null)), false);
 });
 
 test('a missing article never crashes the scan', () => {
-  assert.equal(isOursOrNested(null, noOwner), false);
+  assert.equal(isOursOrNested(null, noRoot), false);
 });
 
 /* ------------------------------------------------------------------ */

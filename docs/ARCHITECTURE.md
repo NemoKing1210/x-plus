@@ -127,6 +127,14 @@ resolver treats an answer. Features only call `dom.<name>(…)`.
 | `element-list` | the profile that owns the element | owned `[]` is final; otherwise the first non-empty answer, never unioned |
 | `predicate` | the profile that owns the element | owned `false` is final |
 
+`getArticles` returns one canonical article per post. On the modern build a
+quote nests its article inside a frame and a repost nests the real post inside
+a wrapper `<article>` that only carries the “X reposted” row, so the profile
+folds both into the article that owns the post's text and actions.
+`getPostRoot(node)` exposes that mapping for one element; `getPostArticle(node)`
+stays the nearest article, because quote ownership (translation, quoted media)
+depends on it.
+
 **Ownership.** The resolver remembers which profile discovered an element
 (`WeakMap`). For element kinds the owner is authoritative: its "nothing here"
 is a real answer, so a profile that sees the page differently can never guess

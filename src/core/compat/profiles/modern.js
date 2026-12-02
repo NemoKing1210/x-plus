@@ -113,6 +113,66 @@ function quoteHeaderActionsSlot(quote) {
 }
 
 /**
+ * The post a repost wrapper carries: the nested `<article>` whose nearest
+ * article ancestor is `article`. Quote embeds and X Article bodies are not
+ * wrapped posts — they nest an article of their own inside the post content.
+ */
+function wrappedPost(article) {
+  for (const child of article?.querySelectorAll?.('article') || []) {
+    if (child.parentElement?.closest?.('article') !== article) continue;
+    if (child.closest?.(QUOTE_FRAME)) continue;
+    if (child.closest?.(ARTICLE_BODY)) continue;
+    return child;
+  }
+  return null;
+}
+
+/** Whether the article carries its own text or engagement row (a real post). */
+function ownChrome(article) {
+  return Boolean(api.getPostText(article) || api.getActionGroup(article));
+}
+
+/** A wrapper only holds the context row and the post it nests. */
+function isWrapper(article) {
+  return Boolean(wrappedPost(article)) && !ownChrome(article);
+}
+
+/**
+ * The article that carries the post's own text and actions: a quoted article
+ * belongs to the post that holds it, and a repost wrapper only carries the
+ * "X reposted" row, so its post is the article it nests.
+ */
+function postRootOf(article) {
+  let current = article;
+  for (;;) {
+    const parent = current.parentElement?.closest?.('article');
+    // Embedded posts (and quotes) belong to the post around them; a wrapper's
+    // nested article is the post itself and stays put.
+    if (parent && (current.closest?.(QUOTE_FRAME) || !isWrapper(parent))) {
+      current = parent;
+      continue;
+    }
+    const inner = isWrapper(current) ? wrappedPost(current) : null;
+    if (!inner) return current;
+    current = inner;
+  }
+}
+
+/**
+ * Whether `link` sits in the block that also holds the post's avatar. A
+ * reposted post starts with its "X reposted" context row, whose first link
+ * reaches the article without passing the author block; that link must not be
+ * mistaken for the display name.
+ */
+function inAuthorBlock(link, avatar, article) {
+  if (!avatar) return true;
+  for (let node = link.parentElement; node && node !== article; node = node.parentElement) {
+    if (node.contains?.(avatar)) return true;
+  }
+  return false;
+}
+
+/**
  * The sticky left column (`nav` → wrapper → column) that also holds the logo
  * spacer and the account switcher.
  */
@@ -137,12 +197,17 @@ function accountHandle(nav, root) {
 
 const api = {
   getArticles(root) {
-    return [...root.querySelectorAll('article')].filter(
-      (article) =>
-        !article.matches?.('[data-testid="tweet"]') &&
-        !article.closest?.(QUOTE_FRAME) &&
-        !article.parentElement?.closest?.('article'),
-    );
+    const posts = new Set();
+    for (const article of root.querySelectorAll('article')) {
+      if (article.matches?.('[data-testid="tweet"]')) continue;
+      // A repost nests the real post in a wrapper article; a quote nests it in
+      // a frame. Both map to the article that carries the post's own content.
+      const post = postRootOf(article);
+      // Never hand a legacy-owned article to a modern scan: its elements would
+      // be registered as modern, whose lookups answer nothing for them.
+      if (!post.matches?.('[data-testid="tweet"]')) posts.add(post);
+    }
+    return [...posts];
   },
 
   getTextRoots(root = document) {
@@ -151,6 +216,12 @@ const api = {
 
   getPostArticle(node) {
     return node?.closest?.('article') || null;
+  },
+
+  /** The post's own article: a repost wrapper and a quote map to the post inside. */
+  getPostRoot(node) {
+    const article = api.getPostArticle(node);
+    return article ? postRootOf(article) : null;
   },
 
   /**
@@ -208,13 +279,15 @@ const api = {
    */
   getAuthorHeader(article) {
     if (!article) return null;
+    const avatar = api.getAuthorAvatar(article);
     const name = [...article.querySelectorAll('a[href]')].find(
       (link) =>
         link.closest?.('article') === article &&
         !link.querySelector('img') &&
         !link.closest?.(POST_TEXT) &&
         (link.textContent || '').trim().length > 0 &&
-        !/^@/.test((link.textContent || '').trim()),
+        !/^@/.test((link.textContent || '').trim()) &&
+        inAuthorBlock(link, avatar, article),
     );
     if (name) {
       let header = name;
@@ -225,7 +298,6 @@ const api = {
       return header === article ? null : header;
     }
 
-    const avatar = api.getAuthorAvatar(article);
     if (!avatar) return null;
     const own = article.querySelector('header');
     if (own?.closest?.('article') === article && own.querySelector('div[dir="auto"]')) return own;
