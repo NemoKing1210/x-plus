@@ -13,15 +13,25 @@ permalink: "/{{ locale }}/index.html"
 
 <section class="hero">
   <div class="container hero__inner">
-    <p class="eyebrow">{{ t.landing.hero.eyebrow }}</p>
-    <h1>{{ t.landing.hero.title }}</h1>
-    <p class="lead">{{ t.landing.hero.lead }}</p>
-    <div class="hero__actions">
-      <a class="button button--primary" href="{{ site.rawInstallUrl }}">{{ t.landing.hero.install }}</a>
-      <a class="button button--ghost" href="{{ docsUrl }}">{{ t.landing.hero.docs }}</a>
+    <div class="hero__content">
+      <p class="eyebrow">{{ t.landing.hero.eyebrow }}</p>
+      <h1>{{ t.landing.hero.title }}</h1>
+      <p class="lead">{{ t.landing.hero.lead }}</p>
+      <div class="hero__actions">
+        <a class="button button--primary" href="{{ site.rawInstallUrl }}">{{ t.landing.hero.install }}</a>
+        <a class="button button--ghost" href="{{ docsUrl }}">{{ t.landing.hero.docs }}</a>
+      </div>
+      <p class="hero__meta">{{ t.landing.hero.managers }}</p>
+      <p class="hero__disclaimer">{{ t.landing.hero.disclaimer }}</p>
     </div>
-    <p class="hero__meta">{{ t.landing.hero.managers }}</p>
-    <p class="hero__disclaimer">{{ t.landing.hero.disclaimer }}</p>
+    <div class="hero__art" aria-hidden="true">
+      <div class="hero__glow"></div>
+      <figure class="hero__shot">
+        <img src="{{ '/assets/screenshots/settings-panel.png' | url }}" width="1600" height="1000" alt="" loading="eager">
+      </figure>
+      <span class="hero__chip hero__chip--translate">{{ icon('translation') }}<span>{{ t.landing.features.cards.translation.title }}</span></span>
+      <span class="hero__chip hero__chip--media">{{ icon('media') }}<span>{{ t.landing.features.cards.media.title }}</span></span>
+    </div>
   </div>
 </section>
 

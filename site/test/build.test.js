@@ -73,6 +73,28 @@ test('the feature grid is a bento of tappable cards', () => {
   }
 });
 
+test('the header shows the userscript version on every page', () => {
+  const version = JSON.parse(read(join(repoRoot, 'package.json'))).version;
+  for (const code of SUPPORTED_LOCALES) {
+    for (const file of [`${code}/index.html`, `${code}/docs/index.html`]) {
+      const html = read(join(out, file));
+      assert.ok(html.includes('class="wordmark__version"'), `${file}: version chip`);
+      assert.ok(html.includes(`v${version}`), `${file}: version ${version}`);
+    }
+  }
+  const notFound = read(join(out, '404.html'));
+  assert.ok(notFound.includes(`v${version}`), '404: version');
+});
+
+test('the hero pairs the pitch with a framed product shot', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'index.html'));
+    assert.ok(html.includes('class="hero__content"'), `${code}: copy column`);
+    assert.ok(html.includes('class="hero__art"'), `${code}: visual column`);
+    assert.ok(/class="hero__shot"[\s\S]*settings-panel\.png/.test(html), `${code}: shot`);
+  }
+});
+
 test('root page redirects by browser language', () => {
   const html = read(join(out, 'index.html'));
   assert.ok(html.includes('location.replace'));
