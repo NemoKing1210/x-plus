@@ -86,3 +86,27 @@ test('build produces a full docs page per locale', () => {
     assert.ok(decodeEntities(html).includes(firstH2), `${code}: ${firstH2}`);
   }
 });
+
+test('pages carry canonical, hreflang and social metadata', () => {
+  const pages = [];
+  for (const code of SUPPORTED_LOCALES) {
+    pages.push([`${code}/index.html`, `https://nemoking1210.github.io/x-plus/${code}/`]);
+    pages.push([`${code}/docs/index.html`, `https://nemoking1210.github.io/x-plus/${code}/docs/`]);
+  }
+  for (const [file, url] of pages) {
+    const html = read(join(out, file));
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`), file);
+    assert.equal((html.match(/rel="alternate"/g) || []).length, 9, file);
+    assert.ok(html.includes(`<meta property="og:url" content="${url}">`), file);
+    assert.ok(html.includes('assets/screenshots/settings-panel.png'), file);
+    assert.ok(/assets\/styles\.css\?v=[a-f0-9]{8}/.test(html), file);
+  }
+});
+
+test('sitemap and robots point at all localized pages', () => {
+  const sitemap = read(join(out, 'sitemap.xml'));
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 16);
+  assert.ok(sitemap.includes('https://nemoking1210.github.io/x-plus/ja/docs/'));
+  const robots = read(join(out, 'robots.txt'));
+  assert.ok(robots.includes('Sitemap: https://nemoking1210.github.io/x-plus/sitemap.xml'));
+});

@@ -4,10 +4,33 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% set t = locales[locale] %}
-    <title>{{ title or t.meta.title }}</title>
+    {% if pageType == 'docs' %}
+      {% set pageTitle = t.ui.docs ~ ' — X Plus' %}
+    {% elif pageType == '404' %}
+      {% set pageTitle = 'Not found — X Plus' %}
+    {% else %}
+      {% set pageTitle = t.meta.title %}
+    {% endif %}
+    <title>{{ pageTitle }}</title>
     <meta name="description" content="{{ description or t.meta.description }}">
     <link rel="icon" href="{{ '/assets/favicon.svg' | url }}" type="image/svg+xml">
-    <link rel="stylesheet" href="{{ '/assets/styles.css' | url }}">
+    <link rel="stylesheet" href="{{ '/assets/styles.css' | url }}?v={{ site.assetVersion }}">
+    {% if pageType != '404' %}
+    <link rel="canonical" href="{{ site.origin }}{{ site.basePath }}{{ locale }}/{{ 'docs/' if pageType == 'docs' else '' }}">
+    {% for code in site.locales %}
+    <link rel="alternate" hreflang="{{ code }}" href="{{ site.origin }}{{ site.basePath }}{{ code }}/{{ 'docs/' if pageType == 'docs' else '' }}">
+    {% endfor %}
+    <link rel="alternate" hreflang="x-default" href="{{ site.origin }}{{ site.basePath }}en/{{ 'docs/' if pageType == 'docs' else '' }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="X Plus">
+    <meta property="og:title" content="{{ pageTitle }}">
+    <meta property="og:description" content="{{ description or t.meta.description }}">
+    <meta property="og:url" content="{{ site.origin }}{{ site.basePath }}{{ locale }}/{{ 'docs/' if pageType == 'docs' else '' }}">
+    <meta property="og:image" content="{{ site.ogImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    {% else %}
+    <meta name="robots" content="noindex">
+    {% endif %}
     {% block head %}{% endblock %}
   </head>
   <body data-page-type="{{ pageType }}">
@@ -17,6 +40,6 @@
       {{ content | safe }}
     </main>
     {% include "partials/footer.njk" %}
-    <script src="{{ '/assets/site.js' | url }}" defer></script>
+    <script src="{{ '/assets/site.js' | url }}?v={{ site.assetVersion }}" defer></script>
   </body>
 </html>
