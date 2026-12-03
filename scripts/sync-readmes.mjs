@@ -113,7 +113,7 @@ function generatedHeader(locale) {
   const switcher = LOCALES.map((candidate) =>
     candidate === locale ? `**${candidate.name}**` : `[${candidate.name}](${BLOB}/${candidate.file})`,
   ).join(' · ');
-  return `${START}\n<img src="${RAW}/${ICON_PATH}" width="64" height="64" alt="X Plus">\n\n${badges.join('\n')}\n\n${switcher}\n${END}`;
+  return `${START}\n<p align="center">\n\n<img src="${RAW}/${ICON_PATH}" width="72" height="72" alt="X Plus">\n\n</p>\n\n<p align="center">\n\n${badges.join('\n')}\n\n</p>\n\n<p align="center">\n\n${switcher}\n\n</p>\n${END}`;
 }
 
 /** Heading levels outside fenced code blocks. */

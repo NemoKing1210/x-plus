@@ -1,7 +1,13 @@
 # X Plus
 
 <!-- xp:readme -->
-<img src="https://raw.githubusercontent.com/NemoKing1210/x-plus/main/site/src/assets/favicon.svg" width="64" height="64" alt="X Plus">
+<p align="center">
+
+<img src="https://raw.githubusercontent.com/NemoKing1210/x-plus/main/site/src/assets/favicon.svg" width="72" height="72" alt="X Plus">
+
+</p>
+
+<p align="center">
 
 [![CI](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml)
 [![Site](https://img.shields.io/badge/website-nemoking1210.github.io-1d9bf0?style=for-the-badge&labelColor=0f1419)](https://nemoking1210.github.io/x-plus/)
@@ -9,7 +15,13 @@
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
 [![Versão](https://img.shields.io/badge/version-0.17.4-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
+</p>
+
+<p align="center">
+
 [English](https://github.com/NemoKing1210/x-plus/blob/main/README.md) · [Русский](https://github.com/NemoKing1210/x-plus/blob/main/README.ru.md) · [中文](https://github.com/NemoKing1210/x-plus/blob/main/README.zh.md) · [Español](https://github.com/NemoKing1210/x-plus/blob/main/README.es.md) · **Português** · [Deutsch](https://github.com/NemoKing1210/x-plus/blob/main/README.de.md) · [Français](https://github.com/NemoKing1210/x-plus/blob/main/README.fr.md) · [日本語](https://github.com/NemoKing1210/x-plus/blob/main/README.ja.md)
+
+</p>
 <!-- /xp:readme -->
 
 Um userscript para o [X](https://x.com) (x.com / twitter.com) que adiciona
