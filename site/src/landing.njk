@@ -146,16 +146,20 @@ permalink: "/{{ locale }}/index.html"
   <div class="container">
     <h2>{{ t.landing.family.title }}</h2>
     <p class="section__lead">{{ t.landing.family.lead }}</p>
-    <div class="family">
+    <div class="family__panel">
       {% for slug, script in t.landing.family.scripts %}
-      <article class="family__card">
-        <a class="family__link" href="https://github.com/NemoKing1210/{{ slug }}">
-          <span class="family__icon">{{ icon('plus') }}</span>
-          <h3 class="family__name">{{ script.name }}</h3>
-          <p class="family__desc">{{ script.desc }}</p>
+      <div class="family__row">
+        <a class="family__body" href="https://github.com/NemoKing1210/{{ slug }}">
+          <span class="family__mark" aria-hidden="true">
+            <img class="family__favicon" src="{{ ('/assets/favicons/' + slug.replace('-plus', '') + '.png') | url }}" width="24" height="24" alt="" loading="lazy">
+          </span>
+          <div class="family__text">
+            <h3 class="family__name">{{ script.name }}</h3>
+            <p class="family__desc">{{ script.desc }}</p>
+          </div>
         </a>
-        <a class="family__install" href="https://raw.githubusercontent.com/NemoKing1210/{{ slug }}/main/{{ slug }}.user.js">{{ t.landing.family.install }}</a>
-      </article>
+        <a class="family__install" href="https://raw.githubusercontent.com/NemoKing1210/{{ slug }}/main/{{ slug }}.user.js" aria-label="{{ t.landing.family.install }} {{ script.name }}">{{ t.landing.family.install }}</a>
+      </div>
       {% endfor %}
     </div>
   </div>

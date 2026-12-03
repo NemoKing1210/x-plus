@@ -73,6 +73,31 @@ test('the feature grid is a bento of tappable cards', () => {
   }
 });
 
+test('the other Plus scripts render as a directory of rows', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'index.html'));
+    const copy = localeJson(code);
+    assert.ok(html.includes('class="family__panel"'), `${code}: panel`);
+    assert.equal((html.match(/class="family__row"/g) || []).length, 5, `${code}: five scripts`);
+    for (const [slug, script] of Object.entries(copy.landing.family.scripts)) {
+      assert.ok(html.includes(`href="https://github.com/NemoKing1210/${slug}"`), `${code}: ${slug} repo`);
+      assert.ok(html.includes(`class="family__name">${script.name}`), `${code}: ${slug} name`);
+      assert.ok(html.includes(script.desc), `${code}: ${slug} description`);
+      assert.ok(
+        html.includes(
+          `<img class="family__favicon" src="/x-plus/assets/favicons/${slug.replace('-plus', '')}.png"`,
+        ),
+        `${code}: ${slug} favicon`,
+      );
+      assert.ok(
+        html.includes(`aria-label="${copy.landing.family.install} ${script.name}"`),
+        `${code}: ${slug} labeled install`,
+      );
+    }
+    assert.ok(html.includes('class="family__mark"'), `${code}: script mark`);
+  }
+});
+
 test('the header shows the userscript version on every page', () => {
   const version = JSON.parse(read(join(repoRoot, 'package.json'))).version;
   for (const code of SUPPORTED_LOCALES) {
