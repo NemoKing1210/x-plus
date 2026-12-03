@@ -1,0 +1,18 @@
+{% set doc = docs[locale] %}
+<details class="docs-toc" open>
+  <summary>{{ locales[locale].ui.onThisPage }}</summary>
+  <ul>
+    {% for section in doc.toc %}
+    <li>
+      <a href="#{{ section.id }}">{{ section.text }}</a>
+      {% if section.children.length %}
+      <ul>
+        {% for child in section.children %}
+        <li><a href="#{{ child.id }}">{{ child.text }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</details>

@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SUPPORTED_LOCALES } from '../../src/i18n/meta.js';
+import { README_SECTIONS } from '../lib/sections.js';
 
 const siteRoot = fileURLToPath(new URL('..', import.meta.url));
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
@@ -67,5 +68,21 @@ test('static assets and screenshots are present', () => {
     'appearance.png',
   ]) {
     assert.ok(existsSync(join(out, 'assets', 'screenshots', file)), file);
+  }
+});
+
+test('build produces a full docs page per locale', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'docs', 'index.html'));
+    assert.match(html, new RegExp(`<html lang="${code}"`));
+    for (const section of README_SECTIONS) {
+      assert.ok(html.includes(`id="${section.id}"`), `${code}: ${section.id}`);
+      assert.ok(html.includes(`href="#${section.id}"`), `${code}: toc ${section.id}`);
+    }
+    assert.ok(!html.includes('raw.githubusercontent.com/NemoKing1210/x-plus/main/docs/screenshots'), code);
+    const markdown = read(join(repoRoot, code === 'en' ? 'README.md' : `README.${code}.md`));
+    const firstH2 = /^## (.+)$/m.exec(markdown)?.[1];
+    assert.ok(firstH2, code);
+    assert.ok(decodeEntities(html).includes(firstH2), `${code}: ${firstH2}`);
   }
 });
