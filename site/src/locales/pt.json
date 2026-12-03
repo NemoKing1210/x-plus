@@ -99,7 +99,8 @@
       "tampermonkey": "Painel → Utilities → Install from URL",
       "violentmonkey": "Painel → + → Install from URL",
       "scriptcat": "Install from URL com a URL direta",
-      "manual": "Crie um script novo e cole o arquivo"
+      "manual": "Crie um script novo e cole o arquivo",
+      "manualManager": "Manual"
     },
     "footer": {
       "tagline": "Tradução, capturas, mídia, Shorts, limpeza, filtragem e aparência para o X.",

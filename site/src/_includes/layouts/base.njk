@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="{{ locale }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% set t = locales[locale] %}
+    <title>{{ title or t.meta.title }}</title>
+    <meta name="description" content="{{ description or t.meta.description }}">
+    <link rel="icon" href="{{ '/assets/favicon.svg' | url }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ '/assets/styles.css' | url }}">
+    {% block head %}{% endblock %}
+  </head>
+  <body data-page-type="{{ pageType }}">
+    <a class="skip-link" href="#main">{{ t.ui.skipToContent }}</a>
+    {% include "partials/header.njk" %}
+    <main id="main">
+      {{ content | safe }}
+    </main>
+    {% include "partials/footer.njk" %}
+    <script src="{{ '/assets/site.js' | url }}" defer></script>
+  </body>
+</html>

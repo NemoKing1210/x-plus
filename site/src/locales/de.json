@@ -99,7 +99,8 @@
       "tampermonkey": "Dashboard → Utilities → Install from URL",
       "violentmonkey": "Dashboard → + → Install from URL",
       "scriptcat": "Install from URL mit der direkten URL",
-      "manual": "Neues Skript anlegen und die Datei einfügen"
+      "manual": "Neues Skript anlegen und die Datei einfügen",
+      "manualManager": "Manuell"
     },
     "footer": {
       "tagline": "Übersetzung, Screenshots, Medien, Shorts, Aufräumen, Filter und Aussehen für X.",

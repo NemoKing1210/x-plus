@@ -99,7 +99,8 @@
       "tampermonkey": "Панель → Utilities → Install from URL",
       "violentmonkey": "Панель → + → Install from URL",
       "scriptcat": "Install from URL с прямой ссылкой",
-      "manual": "Создайте новый скрипт и вставьте файл"
+      "manual": "Создайте новый скрипт и вставьте файл",
+      "manualManager": "Вручную"
     },
     "footer": {
       "tagline": "Перевод, скриншоты, медиа, Shorts, чистка, фильтрация и оформление для X.",

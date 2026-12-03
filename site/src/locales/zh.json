@@ -99,7 +99,8 @@
       "tampermonkey": "面板 → Utilities → Install from URL",
       "violentmonkey": "面板 → + → Install from URL",
       "scriptcat": "使用直链执行 Install from URL",
-      "manual": "新建脚本并粘贴文件内容"
+      "manual": "新建脚本并粘贴文件内容",
+      "manualManager": "手动"
     },
     "footer": {
       "tagline": "为 X 提供翻译、截图、媒体、Shorts、界面清理、过滤和外观。",

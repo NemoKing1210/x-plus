@@ -1,0 +1,113 @@
+---
+layout: layouts/base.njk
+pageType: landing
+pagination:
+  data: site.locales
+  size: 1
+  alias: locale
+permalink: "/{{ locale }}/index.html"
+---
+{% from "partials/icons.njk" import icon %}
+{% set t = locales[locale] %}
+{% set docsUrl = ('/' ~ locale ~ '/docs/') | url %}
+
+<section class="hero">
+  <div class="container hero__inner">
+    <p class="eyebrow">{{ t.landing.hero.eyebrow }}</p>
+    <h1>{{ t.landing.hero.title }}</h1>
+    <p class="lead">{{ t.landing.hero.lead }}</p>
+    <div class="hero__actions">
+      <a class="button button--primary" href="{{ site.rawInstallUrl }}">{{ t.landing.hero.install }}</a>
+      <a class="button button--ghost" href="{{ docsUrl }}">{{ t.landing.hero.docs }}</a>
+    </div>
+    <p class="hero__meta">{{ t.landing.hero.managers }}</p>
+    <p class="hero__disclaimer">{{ t.landing.hero.disclaimer }}</p>
+  </div>
+</section>
+
+<section id="features" class="section">
+  <div class="container">
+    <h2>{{ t.landing.features.title }}</h2>
+    <p class="section__lead">{{ t.landing.features.lead }}</p>
+    <div class="cards">
+      {% for key, card in t.landing.features.cards %}
+      <article class="card">
+        <span class="card__icon">{{ icon(key) }}</span>
+        <h3>{{ card.title }}</h3>
+        <p>{{ card.desc }}</p>
+        <a class="card__link" href="{{ docsUrl }}#{{ card.anchor }}">{{ t.landing.features.learnMore }}</a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="screenshots" class="section section--muted">
+  <div class="container">
+    <h2>{{ t.landing.shots.title }}</h2>
+    <p class="section__lead">{{ t.landing.shots.lead }}</p>
+    <div class="shots">
+      <figure class="shot">
+        <img src="{{ '/assets/screenshots/settings-panel.png' | url }}" width="1600" height="1000" alt="{{ t.landing.shots.panelAlt }}" loading="lazy">
+        <figcaption>{{ t.landing.shots.panelCaption }}</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="{{ '/assets/screenshots/translation.png' | url }}" width="655" height="616" alt="{{ t.landing.shots.translationAlt }}" loading="lazy">
+        <figcaption>{{ t.landing.shots.translationCaption }}</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="{{ '/assets/screenshots/media-download.png' | url }}" width="679" height="731" alt="{{ t.landing.shots.mediaAlt }}" loading="lazy">
+        <figcaption>{{ t.landing.shots.mediaCaption }}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="section">
+  <div class="container">
+    <h2>{{ t.landing.install.title }}</h2>
+    <p class="section__lead">{{ t.landing.install.lead }}</p>
+    <ol class="steps">
+      <li>
+        <h3>{{ t.landing.install.step1Title }}</h3>
+        <p>{{ t.landing.install.step1Desc }}</p>
+        <p class="steps__links">
+          <a href="https://www.tampermonkey.net/">Tampermonkey</a>
+          <a href="https://violentmonkey.github.io/">Violentmonkey</a>
+          <a href="https://scriptcat.org/">ScriptCat</a>
+        </p>
+      </li>
+      <li>
+        <h3>{{ t.landing.install.step2Title }}</h3>
+        <p>{{ t.landing.install.step2Desc }}</p>
+        <a class="button button--primary" href="{{ site.rawInstallUrl }}">{{ t.ui.install }}</a>
+      </li>
+      <li>
+        <h3>{{ t.landing.install.step3Title }}</h3>
+        <p>{{ t.landing.install.step3Desc }}</p>
+      </li>
+    </ol>
+
+    <h3 class="install__subtitle">{{ t.landing.install.managersTitle }}</h3>
+    <table class="install-table">
+      <thead>
+        <tr><th scope="col">{{ t.ui.install }}</th><th scope="col">{{ t.landing.install.whereColumn }}</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Tampermonkey</th><td>{{ t.landing.install.tampermonkey }}</td></tr>
+        <tr><th scope="row">Violentmonkey</th><td>{{ t.landing.install.violentmonkey }}</td></tr>
+        <tr><th scope="row">ScriptCat</th><td>{{ t.landing.install.scriptcat }}</td></tr>
+        <tr><th scope="row">{{ t.landing.install.manualManager }}</th><td>{{ t.landing.install.manual }}</td></tr>
+      </tbody>
+    </table>
+
+    <div class="raw-url">
+      <label for="raw-url">{{ t.landing.install.rawLabel }}</label>
+      <div class="raw-url__row">
+        <input id="raw-url" type="text" readonly value="{{ site.rawInstallUrl }}">
+        <button type="button" data-copy-target="raw-url" data-copied="{{ t.ui.copied }}">{{ t.ui.copyUrl }}</button>
+      </div>
+    </div>
+    <p class="note">{{ t.landing.install.autoUpdate }}</p>
+  </div>
+</section>

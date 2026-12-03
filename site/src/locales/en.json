@@ -99,7 +99,8 @@
       "tampermonkey": "Dashboard → Utilities → Install from URL",
       "violentmonkey": "Dashboard → + → Install from URL",
       "scriptcat": "Install from URL with the raw URL",
-      "manual": "Create a new script and paste the raw file"
+      "manual": "Create a new script and paste the raw file",
+      "manualManager": "Manual"
     },
     "footer": {
       "tagline": "Translation, screenshots, media, Shorts, clean-up, filtering and appearance for X.",

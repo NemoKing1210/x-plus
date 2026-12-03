@@ -99,7 +99,8 @@
       "tampermonkey": "ダッシュボード → Utilities → Install from URL",
       "violentmonkey": "ダッシュボード → + → Install from URL",
       "scriptcat": "直接 URL で Install from URL",
-      "manual": "新しいスクリプトを作成し、ファイルを貼り付け"
+      "manual": "新しいスクリプトを作成し、ファイルを貼り付け",
+      "manualManager": "手動"
     },
     "footer": {
       "tagline": "X の翻訳、スクリーンショット、メディア、Shorts、整理、フィルター、見た目を改善します。",
