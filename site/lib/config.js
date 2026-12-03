@@ -5,7 +5,10 @@ export function normalizeBasePath(value) {
 }
 
 export const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://nemoking1210.github.io').replace(/\/+$/, '');
-const serve = process.argv.includes('--serve');
+// Eleventy 3 loads this config in a worker, so `--serve` is not in argv there;
+// it publishes the run mode through ELEVENTY_RUN_MODE instead.
+const serve =
+  process.env.ELEVENTY_RUN_MODE === 'serve' || process.argv.includes('--serve');
 export const BASE_PATH = normalizeBasePath(
   process.env.SITE_BASE_PATH || (serve ? '/' : '/x-plus/'),
 );
