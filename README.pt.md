@@ -271,6 +271,18 @@ limpeza da interface.
   partir do seu navegador. As chaves de API ficam no armazenamento do userscript
   — elas são incluídas na exportação JSON, então mantenha esse arquivo privado.
 
+## Mais scripts Plus
+
+A mesma abordagem — um painel de ajustes, a mesma aparência — para outros sites.
+
+| Script | O que faz | Instalar |
+| --- | --- | --- |
+| [Steam Plus](https://github.com/NemoKing1210/steam-plus) | Tradução e painel de ajustes para a loja e a comunidade do Steam. | [Instalar](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js) |
+| [YouTube Plus](https://github.com/NemoKing1210/youtube-plus) | Remove a poluição visual e melhora o player. | [Instalar](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js) |
+| [GitHub Plus](https://github.com/NemoKing1210/github-plus) | Painel de ajustes e galeria em tela cheia para imagens em Markdown renderizado. | [Instalar](https://raw.githubusercontent.com/NemoKing1210/github-plus/main/github-plus.user.js) |
+| [Letterboxd Plus](https://github.com/NemoKing1210/letterboxd-plus) | Notas externas de filmes e melhorias de interface. | [Instalar](https://raw.githubusercontent.com/NemoKing1210/letterboxd-plus/main/letterboxd-plus.user.js) |
+| [Backloggd Plus](https://github.com/NemoKing1210/backloggd-plus) | Informações extras de jogos e uma interface mais rica. | [Instalar](https://raw.githubusercontent.com/NemoKing1210/backloggd-plus/main/backloggd-plus.user.js) |
+
 ## Desenvolvimento
 
 ```bash

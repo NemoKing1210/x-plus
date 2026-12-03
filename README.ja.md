@@ -254,6 +254,18 @@ X Plus を、そして必要なら X 本体も、好みの見た目にできま�
   されます。API キーはユーザースクリプトのストレージに保存され、JSON
   エクスポートにも含まれるため、このファイルは非公開にしてください。
 
+## その他の Plus スクリプト
+
+他のサイトでも、同じ考え方 — 1 つの設定パネル、同じ見た目 — で。
+
+| スクリプト | できること | インストール |
+| --- | --- | --- |
+| [Steam Plus](https://github.com/NemoKing1210/steam-plus) | Steam ストアとコミュニティの翻訳と設定パネル。 | [インストール](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js) |
+| [YouTube Plus](https://github.com/NemoKing1210/youtube-plus) | 雑多な要素を消し、プレーヤーを改善。 | [インストール](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js) |
+| [GitHub Plus](https://github.com/NemoKing1210/github-plus) | 設定パネルと、レンダリングされた Markdown の画像の全画面ギャラリー。 | [インストール](https://raw.githubusercontent.com/NemoKing1210/github-plus/main/github-plus.user.js) |
+| [Letterboxd Plus](https://github.com/NemoKing1210/letterboxd-plus) | 外部の映画評価とインターフェースの改善。 | [インストール](https://raw.githubusercontent.com/NemoKing1210/letterboxd-plus/main/letterboxd-plus.user.js) |
+| [Backloggd Plus](https://github.com/NemoKing1210/backloggd-plus) | ゲーム情報の追加と、より豊かなインターフェース。 | [インストール](https://raw.githubusercontent.com/NemoKing1210/backloggd-plus/main/backloggd-plus.user.js) |
+
 ## 開発
 
 ```bash

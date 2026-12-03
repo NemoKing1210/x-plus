@@ -11,6 +11,7 @@ export const README_SECTIONS = Object.freeze([
   { level: 3, id: 'filtering', en: 'Filtering' },
   { level: 3, id: 'settings', en: 'Settings' },
   { level: 2, id: 'limitations', en: 'Limitations' },
+  { level: 2, id: 'more-plus-scripts', en: 'More Plus scripts' },
   { level: 2, id: 'development', en: 'Development' },
   { level: 2, id: 'license', en: 'License' },
 ]);

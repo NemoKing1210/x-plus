@@ -119,6 +119,33 @@
     "footer": {
       "tagline": "Traduction, captures, médias, Shorts, nettoyage, filtrage et apparence pour X.",
       "disclaimer": "Sans affiliation avec X Corp. ni Twitter."
+    },
+    "family": {
+      "title": "D’autres scripts Plus",
+      "lead": "La même approche — un panneau de réglages, la même allure — pour d’autres sites.",
+      "install": "Installer",
+      "scripts": {
+        "steam-plus": {
+          "name": "Steam Plus",
+          "desc": "Traduction et panneau de réglages pour la boutique et la communauté Steam."
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "Nettoie l’interface et améliore le lecteur."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "Panneau de réglages et galerie plein écran pour les images du Markdown rendu."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "Notes de films externes et améliorations d’interface."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "Infos de jeu supplémentaires et une interface plus riche."
+        }
+      }
     }
   }
 }

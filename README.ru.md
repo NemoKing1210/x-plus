@@ -275,6 +275,18 @@ Premium, тренды, *Кого читать*, ссылки в подвале),
   вашего браузера. API-ключи остаются в хранилище юзерскрипта — они попадают в
   JSON-экспорт, поэтому храните этот файл в тайне.
 
+## Другие Plus-скрипты
+
+Тот же подход — одна панель настроек, тот же вид — для других сайтов.
+
+| Скрипт | Что делает | Установить |
+| --- | --- | --- |
+| [Steam Plus](https://github.com/NemoKing1210/steam-plus) | Перевод и панель настроек для магазина Steam и сообщества. | [Установить](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js) |
+| [YouTube Plus](https://github.com/NemoKing1210/youtube-plus) | Убирает лишнее и улучшает плеер. | [Установить](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js) |
+| [GitHub Plus](https://github.com/NemoKing1210/github-plus) | Панель настроек и полноэкранная галерея изображений в отрендеренном Markdown. | [Установить](https://raw.githubusercontent.com/NemoKing1210/github-plus/main/github-plus.user.js) |
+| [Letterboxd Plus](https://github.com/NemoKing1210/letterboxd-plus) | Внешние оценки фильмов и улучшения интерфейса. | [Установить](https://raw.githubusercontent.com/NemoKing1210/letterboxd-plus/main/letterboxd-plus.user.js) |
+| [Backloggd Plus](https://github.com/NemoKing1210/backloggd-plus) | Дополнительная информация об играх и более богатый интерфейс. | [Установить](https://raw.githubusercontent.com/NemoKing1210/backloggd-plus/main/backloggd-plus.user.js) |
+
 ## Разработка
 
 ```bash

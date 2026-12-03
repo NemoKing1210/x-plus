@@ -119,6 +119,33 @@
     "footer": {
       "tagline": "Translation, screenshots, media, Shorts, clean-up, filtering and appearance for X.",
       "disclaimer": "Not affiliated with X Corp. or Twitter."
+    },
+    "family": {
+      "title": "More Plus scripts",
+      "lead": "The same approach — one settings panel, the same look — for other sites.",
+      "install": "Install",
+      "scripts": {
+        "steam-plus": {
+          "name": "Steam Plus",
+          "desc": "Translation and a settings panel for the Steam Store and Community."
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "Hides the clutter and improves the player."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "A settings panel and a fullscreen gallery for images in rendered Markdown."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "External film ratings and interface improvements."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "Extra game information and a richer interface."
+        }
+      }
     }
   }
 }

@@ -119,6 +119,33 @@
     "footer": {
       "tagline": "Übersetzung, Screenshots, Medien, Shorts, Aufräumen, Filter und Aussehen für X.",
       "disclaimer": "Keine Verbindung zu X Corp. oder Twitter."
+    },
+    "family": {
+      "title": "Weitere Plus-Skripte",
+      "lead": "Derselbe Ansatz – ein Einstellungsfenster, dasselbe Aussehen – für andere Websites.",
+      "install": "Installieren",
+      "scripts": {
+        "steam-plus": {
+          "name": "Steam Plus",
+          "desc": "Übersetzung und Einstellungsfenster für Steam Store und Community."
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "Räumt die Oberfläche auf und verbessert den Player."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "Einstellungsfenster und Vollbild-Galerie für Bilder in gerendertem Markdown."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "Externe Filmwertungen und Oberflächenverbesserungen."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "Zusätzliche Spielinformationen und eine reichere Oberfläche."
+        }
+      }
     }
   }
 }

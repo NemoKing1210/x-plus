@@ -131,3 +131,22 @@ permalink: "/{{ locale }}/index.html"
     <p class="note">{{ t.landing.install.autoUpdate }}</p>
   </div>
 </section>
+
+<section id="more-plus" class="section section--muted">
+  <div class="container">
+    <h2>{{ t.landing.family.title }}</h2>
+    <p class="section__lead">{{ t.landing.family.lead }}</p>
+    <div class="family">
+      {% for slug, script in t.landing.family.scripts %}
+      <article class="family__card">
+        <a class="family__link" href="https://github.com/NemoKing1210/{{ slug }}">
+          <span class="family__icon">{{ icon('plus') }}</span>
+          <h3 class="family__name">{{ script.name }}</h3>
+          <p class="family__desc">{{ script.desc }}</p>
+        </a>
+        <a class="family__install" href="https://raw.githubusercontent.com/NemoKing1210/{{ slug }}/main/{{ slug }}.user.js">{{ t.landing.family.install }}</a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

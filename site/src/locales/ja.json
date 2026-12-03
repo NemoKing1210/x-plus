@@ -119,6 +119,33 @@
     "footer": {
       "tagline": "X の翻訳、スクリーンショット、メディア、Shorts、整理、フィルター、見た目を改善します。",
       "disclaimer": "X Corp. や Twitter とは無関係です。"
+    },
+    "family": {
+      "title": "その他の Plus スクリプト",
+      "lead": "他のサイトでも、同じ考え方 — 1 つの設定パネル、同じ見た目 — で。",
+      "install": "インストール",
+      "scripts": {
+        "steam-plus": {
+          "name": "Steam Plus",
+          "desc": "Steam ストアとコミュニティの翻訳と設定パネル。"
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "雑多な要素を消し、プレーヤーを改善。"
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "設定パネルと、レンダリングされた Markdown の画像の全画面ギャラリー。"
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "外部の映画評価とインターフェースの改善。"
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "ゲーム情報の追加と、より豊かなインターフェース。"
+        }
+      }
     }
   }
 }

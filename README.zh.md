@@ -214,6 +214,18 @@ https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js
 - 翻译请求会从你的浏览器发往你选择的服务商（默认 Google）。API 密钥保存在
   用户脚本存储中——它们会包含在 JSON 导出里，请妥善保管该文件。
 
+## 其他 Plus 脚本
+
+同样的思路——一个设置面板、同样的外观——用于其他网站。
+
+| 脚本 | 功能 | 安装 |
+| --- | --- | --- |
+| [Steam Plus](https://github.com/NemoKing1210/steam-plus) | 为 Steam 商店与社区提供翻译和设置面板。 | [安装](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js) |
+| [YouTube Plus](https://github.com/NemoKing1210/youtube-plus) | 清理冗余元素并改进播放器。 | [安装](https://raw.githubusercontent.com/NemoKing1210/youtube-plus/main/youtube-plus.user.js) |
+| [GitHub Plus](https://github.com/NemoKing1210/github-plus) | 设置面板，以及渲染后 Markdown 中图片的全屏画廊。 | [安装](https://raw.githubusercontent.com/NemoKing1210/github-plus/main/github-plus.user.js) |
+| [Letterboxd Plus](https://github.com/NemoKing1210/letterboxd-plus) | 外部电影评分和界面改进。 | [安装](https://raw.githubusercontent.com/NemoKing1210/letterboxd-plus/main/letterboxd-plus.user.js) |
+| [Backloggd Plus](https://github.com/NemoKing1210/backloggd-plus) | 额外的游戏信息和更丰富的界面。 | [安装](https://raw.githubusercontent.com/NemoKing1210/backloggd-plus/main/backloggd-plus.user.js) |
+
 ## 开发
 
 ```bash

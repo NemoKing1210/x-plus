@@ -119,6 +119,33 @@
     "footer": {
       "tagline": "Перевод, скриншоты, медиа, Shorts, чистка, фильтрация и оформление для X.",
       "disclaimer": "Не связан с X Corp. или Twitter."
+    },
+    "family": {
+      "title": "Другие Plus-скрипты",
+      "lead": "Тот же подход — одна панель настроек, тот же вид — для других сайтов.",
+      "install": "Установить",
+      "scripts": {
+        "steam-plus": {
+          "name": "Steam Plus",
+          "desc": "Перевод и панель настроек для магазина Steam и сообщества."
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "Убирает лишнее и улучшает плеер."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "Панель настроек и полноэкранная галерея изображений в отрендеренном Markdown."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "Внешние оценки фильмов и улучшения интерфейса."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "Дополнительная информация об играх и более богатый интерфейс."
+        }
+      }
     }
   }
 }

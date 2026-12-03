@@ -277,6 +277,36 @@ body.lightbox-open { overflow: hidden; }
 .raw-url button:hover { background: var(--elevated); }
 .note { color: var(--muted); font-size: 0.88rem; margin-top: 10px; }
 
+/* More Plus scripts */
+.family { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.family__card {
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.family__card:hover, .family__card:focus-within {
+  transform: translateY(-2px); border-color: var(--accent);
+  box-shadow: 0 12px 30px rgba(15, 20, 25, 0.14);
+}
+.family__link { display: flex; flex-direction: column; gap: 8px; flex: 1; text-decoration: none; color: inherit; }
+.family__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 11px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent);
+}
+.family__icon svg { width: 20px; height: 20px; }
+.family__name { margin: 2px 0 0; font-size: 1.02rem; }
+.family__desc { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.family__install {
+  margin-top: 16px; align-self: flex-start;
+  padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--fg);
+  font-size: 0.88rem; font-weight: 600; text-decoration: none;
+}
+.family__install:hover { background: var(--elevated); border-color: var(--accent); }
+
+
 /* Footer */
 .site-footer { border-top: 1px solid var(--border); padding: 32px 0 40px; margin-top: 24px; }
 .site-footer__inner { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; display: flex; gap: 24px; flex-wrap: wrap; justify-content: space-between; }
