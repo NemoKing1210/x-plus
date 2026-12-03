@@ -19,7 +19,9 @@
     "version": "バージョン",
     "license": "ライセンス",
     "changelog": "変更履歴",
-    "issues": "問題報告"
+    "issues": "問題報告",
+    "menu": "メニュー",
+    "menuClose": "メニューを閉じる"
   },
   "landing": {
     "hero": {

@@ -119,6 +119,39 @@ function initDocsToc() {
   update();
 }
 
+/** Small screens fold the nav into a menu button; this opens and closes it. */
+function initSiteMenu() {
+  const toggle = document.querySelector('[data-site-menu]');
+  const nav = document.getElementById('site-nav');
+  if (!toggle || !nav) return;
+
+  const setOpen = (open) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? toggle.dataset.labelClose : toggle.dataset.labelOpen);
+    nav.classList.toggle('is-open', open);
+  };
+
+  toggle.addEventListener('click', () => {
+    setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (toggle.getAttribute('aria-expanded') !== 'true') return;
+    if (!event.target.closest('.site-header')) setOpen(false);
+  });
+  window.matchMedia('(min-width: 901px)').addEventListener('change', (event) => {
+    if (event.matches) setOpen(false);
+  });
+}
+
 /** Release dates are marked up for machines; show them in the reader's format. */
 function initReleaseDates() {
   const format = new Intl.DateTimeFormat(document.documentElement.lang, {

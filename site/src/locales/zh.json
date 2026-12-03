@@ -19,7 +19,9 @@
     "version": "版本",
     "license": "许可证",
     "changelog": "更新日志",
-    "issues": "问题反馈"
+    "issues": "问题反馈",
+    "menu": "菜单",
+    "menuClose": "关闭菜单"
   },
   "landing": {
     "hero": {

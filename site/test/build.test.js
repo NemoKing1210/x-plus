@@ -157,6 +157,31 @@ test('the header shows the userscript version on every page', () => {
   assert.ok(notFound.includes(`v${version}`), '404: version');
 });
 
+test('the header collapses into a menu button on small screens', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const pages = [
+      `${code}/index.html`,
+      `${code}/docs/index.html`,
+      `${code}/updates/index.html`,
+    ];
+    for (const file of pages) {
+      const html = read(join(out, file));
+      const copy = localeJson(code);
+      assert.ok(html.includes('data-site-menu'), `${file}: toggle`);
+      assert.ok(html.includes('aria-controls="site-nav"'), `${file}: toggle controls the nav`);
+      assert.ok(html.includes('aria-expanded="false"'), `${file}: starts closed`);
+      assert.ok(html.includes('id="site-nav"'), `${file}: nav id`);
+      assert.ok(html.includes(`aria-label="${copy.ui.menu}"`), `${file}: labeled toggle`);
+      assert.ok(html.includes(`data-label-close="${copy.ui.menuClose}"`), `${file}: labeled close state`);
+    }
+  }
+  const js = read(join(siteRoot, 'src', 'assets', 'site.js'));
+  assert.ok(js.includes('data-site-menu'), 'script wires the toggle');
+  assert.ok(js.includes('Escape'), 'script closes on Escape');
+  const css = read(join(siteRoot, 'src', 'assets', 'styles.css'));
+  assert.ok(/\.site-nav\.is-open\s*\{\s*display:\s*flex/.test(css), 'CSS has an open state');
+});
+
 test('the hero pairs the pitch with a framed product shot', () => {
   for (const code of SUPPORTED_LOCALES) {
     const html = read(join(out, code, 'index.html'));

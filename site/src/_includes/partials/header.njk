@@ -5,7 +5,10 @@
 <header class="site-header">
   <div class="site-header__inner">
     <a class="wordmark" href="{{ home }}">X Plus<span class="wordmark__version">v{{ site.version }}</span></a>
-    <nav class="site-nav" aria-label="{{ t.ui.nav }}">
+    <button class="site-menu-toggle" type="button" data-site-menu aria-controls="site-nav" aria-expanded="false" aria-label="{{ t.ui.menu }}" data-label-open="{{ t.ui.menu }}" data-label-close="{{ t.ui.menuClose }}">
+      <span class="site-menu-toggle__bars" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="{{ t.ui.nav }}">
       <a href="{{ home }}#features">{{ t.landing.features.title }}</a>
       <a href="{{ home }}#screenshots">{{ t.landing.shots.title }}</a>
       <a href="{{ docs }}">{{ t.ui.docs }}</a>

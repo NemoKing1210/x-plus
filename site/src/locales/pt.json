@@ -19,7 +19,9 @@
     "version": "Versão",
     "license": "Licença",
     "changelog": "Novidades",
-    "issues": "Problemas"
+    "issues": "Problemas",
+    "menu": "Menu",
+    "menuClose": "Fechar menu"
   },
   "landing": {
     "hero": {
