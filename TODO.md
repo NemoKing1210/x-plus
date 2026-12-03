@@ -41,6 +41,11 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Give X Plus its own icon across the site, userscript and READMEs ~30m #site @NemoKing1210 2026-12-03
+  - [x] Redraw `site/src/assets/favicon.svg` as a legible X and plus at favicon sizes and use it in the userscript metadata
+  - [x] Add the shared icon to the generated header of all eight READMEs
+  - [x] Run root CI and site checks, and inspect the icon at favicon and README sizes
+
 - [x] Add a project website with a localized landing and full documentation ~1d #site @NemoKing1210 2026-12-03
   - [x] `site/` (Eleventy) builds `/{locale}/` and `/{locale}/docs/` in all eight languages
   - [x] The docs are generated from the localized READMEs with canonical anchors; the landing links to every feature

@@ -19,7 +19,7 @@
 // @description:fr     Traduction, téléchargement de vidéos et nombreuses améliorations pour X (x.com)
 // @description:ja     X (x.com) に翻訳・動画ダウンロードなど多数の改善を追加
 // @license            MIT
-// @icon               https://abs.twimg.com/favicons/twitter.3.ico
+// @icon               https://raw.githubusercontent.com/NemoKing1210/x-plus/main/site/src/assets/favicon.svg
 // @homepage           https://github.com/NemoKing1210/x-plus
 // @homepageURL        https://github.com/NemoKing1210/x-plus
 // @source             https://github.com/NemoKing1210/x-plus.git

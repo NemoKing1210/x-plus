@@ -2,7 +2,7 @@
  * Localized README sync and check.
  *
  * Every README carries a generated header between the `<!-- xp:readme -->`
- * markers: the CI / install / license / version badges and the language
+ * markers: the project icon, badges and the language
  * switcher. The header is derived from `package.json` and the locale list, so
  * the version badge and the links never drift between languages.
  *
@@ -25,6 +25,7 @@ const END = '<!-- /xp:readme -->';
 const BASE = 'https://github.com/NemoKing1210/x-plus';
 const BLOB = `${BASE}/blob/main`;
 const RAW = 'https://raw.githubusercontent.com/NemoKing1210/x-plus/main';
+const ICON_PATH = 'site/src/assets/favicon.svg';
 
 const LOCALES = [
   {
@@ -112,7 +113,7 @@ function generatedHeader(locale) {
   const switcher = LOCALES.map((candidate) =>
     candidate === locale ? `**${candidate.name}**` : `[${candidate.name}](${BLOB}/${candidate.file})`,
   ).join(' · ');
-  return `${START}\n${badges.join('\n')}\n\n${switcher}\n${END}`;
+  return `${START}\n<img src="${RAW}/${ICON_PATH}" width="64" height="64" alt="X Plus">\n\n${badges.join('\n')}\n\n${switcher}\n${END}`;
 }
 
 /** Heading levels outside fenced code blocks. */
@@ -147,6 +148,8 @@ const sameList = (a, b) => a.length === b.length && a.every((value, index) => va
 
 const problems = [];
 const report = (file, message) => problems.push(`${file}: ${message}`);
+
+if (!existsSync(join(root, ICON_PATH))) report(ICON_PATH, 'project icon is missing');
 
 const files = new Map();
 for (const locale of LOCALES) {

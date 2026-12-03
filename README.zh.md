@@ -1,6 +1,8 @@
 # X Plus
 
 <!-- xp:readme -->
+<img src="https://raw.githubusercontent.com/NemoKing1210/x-plus/main/site/src/assets/favicon.svg" width="64" height="64" alt="X Plus">
+
 [![CI](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/x-plus/actions/workflows/ci.yml)
 [![网站](https://img.shields.io/badge/website-nemoking1210.github.io-1d9bf0?style=for-the-badge&labelColor=0f1419)](https://nemoking1210.github.io/x-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)

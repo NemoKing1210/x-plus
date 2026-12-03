@@ -54,7 +54,7 @@ export default defineConfig({
         updateURL: `${RAW_BASE}/x-plus.user.js`,
         downloadURL: `${RAW_BASE}/x-plus.user.js`,
         license: 'MIT',
-        icon: 'https://abs.twimg.com/favicons/twitter.3.ico',
+        icon: `${RAW_BASE}/site/src/assets/favicon.svg`,
         match: [
           'https://x.com/*',
           'https://www.x.com/*',
