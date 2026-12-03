@@ -200,7 +200,6 @@ img { max-width: 100%; height: auto; }
 .docs-toc__title { margin: 0; font-weight: 700; font-size: 0.86rem; letter-spacing: 0.02em; color: var(--muted); text-transform: uppercase; }
 .docs-toc__toggle { display: none; align-items: center; gap: 8px; border: 0; background: none; color: var(--fg); font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; padding: 4px 0; }
 .docs-toc__toggle svg { transition: transform 0.18s ease; }
-.docs-toc.is-collapsed .docs-toc__toggle svg { transform: rotate(-90deg); }
 .docs-toc__progress { height: 2px; background: var(--border); margin: 0 12px 6px; border-radius: 2px; overflow: hidden; }
 .docs-toc__progress span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width 0.12s ease; }
 .docs-toc__list { list-style: none; margin: 0; padding: 4px 10px 12px; border-left: 0; }
@@ -228,6 +227,7 @@ img { max-width: 100%; height: auto; }
 .docs-toc.is-collapsed .docs-toc__title { display: none; }
 .docs-toc.is-collapsed .docs-toc__head { padding: 12px 16px; }
 .docs-toc.is-collapsed .docs-toc__toggle { display: inline-flex; }
+.docs-toc.is-collapsed .docs-toc__toggle svg { transform: rotate(-90deg); }
 
 .docs-content { min-width: 0; max-width: 78ch; }
 .docs-content h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -0.02em; margin: 0 0 20px; }

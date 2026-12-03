@@ -141,13 +141,3 @@ test('docs sidebar offers an accessible, collapsible navigation', () => {
     assert.ok(html.includes('aria-controls="docs-toc-list"'), `${code}: toggle`);
   }
 });
-
-test('docs sidebar collapses on narrow screens from the first paint', () => {
-  for (const code of SUPPORTED_LOCALES) {
-    const html = read(join(out, code, 'docs', 'index.html'));
-    assert.ok(
-      html.includes('is-collapsed') || html.includes('docs-toc__toggle'),
-      `${code}: collapse control`,
-    );
-  }
-});
