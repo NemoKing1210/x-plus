@@ -18,7 +18,7 @@ import { icon } from '../../ui/icons.js';
 import { showToast } from '../../ui/toast.js';
 import { debounce, el, isVisible } from '../../utils/dom.js';
 import { confirmDialog } from './confirm.js';
-import { clampDockWidth, DOCK_COMPACT, DOCK_DEFAULT, DOCK_GAP, DOCK_MAX, DOCK_MIN } from './dock.js';
+import { clampDockWidth, DOCK_COMPACT, DOCK_DEFAULT, DOCK_GAP, DOCK_MAX, DOCK_MIN, useFullDock } from './dock.js';
 import { endPeek, renderTab } from './renderer.js';
 import { buildIndex, highlight, searchIndex, tokenize } from './search.js';
 
@@ -29,9 +29,11 @@ import { buildIndex, highlight, searchIndex, tokenize } from './search.js';
  * stay in memory: Save persists them, Cancel (or closing) puts the snapshot
  * taken when the panel opened back on the page.
  *
- * The rail always docks, at every window size: the page keeps a minimum width
- * next to it and is shifted, never covered. Below `DOCK_COMPACT` the tab rail
- * drops its labels so the controls stay usable.
+ * The rail docks at every window size: the page keeps a minimum width next to
+ * it and is shifted, never covered. On a narrow window there is no room for a
+ * usable page beside it, so below `DOCK_FULL` the panel takes the whole
+ * viewport instead (`is-full`). Below `DOCK_COMPACT` the tab rail drops its
+ * labels so the controls stay usable.
  *
  * Structure: header, a vertical tab rail (icons + labels) and a content column
  * with the active tab title, search, the lazily rendered tab body and the
@@ -65,7 +67,7 @@ const TAB_ICONS = {
  *   draft: object, baseline: object, tabs: object[], active: string,
  *   rendered: Map<string, { panel: HTMLElement, view: ReturnType<typeof renderTab> }>,
  *   search: object, width: number, wanted: number, compact: boolean,
- *   saving: boolean }} */
+ *   full: boolean, saving: boolean }} */
 let state = null;
 /** Panel being animated out; a reopen cancels it instead of stacking roots. */
 let closing = null;
@@ -101,15 +103,24 @@ function syncGeometry() {
 /**
  * Push the page aside by the panel width plus a gap. The panel never overlays
  * the page and never touches it: there is no modal mode to switch to, only the
+ * full-width panel for a window that has no room for a page beside it and the
  * compact rail for small widths.
+ *
+ * In the full mode the panel spans the viewport, so there is nothing to keep
+ * beside it: the page shift goes to zero and the whole rail fits (`is-compact`
+ * depends on the effective width, not on the remembered one).
  */
 function syncDockMode() {
   if (!state) return;
-  const compact = state.width < DOCK_COMPACT;
+  const full = useFullDock(layoutWidth());
+  const effective = full ? layoutWidth() : state.width;
+  const compact = effective < DOCK_COMPACT;
+  state.full = full;
   state.compact = compact;
+  state.root.classList.toggle('is-full', full);
   state.root.classList.toggle('is-compact', compact);
   document.documentElement.classList.add('xp-settings-docked');
-  setVar('--xp-settings-dock', `${state.width + DOCK_GAP}px`);
+  setVar('--xp-settings-dock', `${full ? 0 : state.width + DOCK_GAP}px`);
   moveInk();
 }
 
@@ -777,6 +788,7 @@ export function openSettings(tabId) {
     wanted: getValue(SETTINGS_DOCK_KEY, DOCK_DEFAULT),
     width: remembered,
     compact: false,
+    full: false,
     saving: false,
   };
 
@@ -793,8 +805,9 @@ export function openSettings(tabId) {
   requestAnimationFrame(() => {
     if (!state) return;
     state.root.classList.add('is-open');
-    // Start the page shift on the same frame the rail slides in.
-    setVar('--xp-settings-dock', `${state.width + DOCK_GAP}px`);
+    // Start the page shift on the same frame the rail slides in (none when the
+    // panel spans the window).
+    setVar('--xp-settings-dock', `${state.full ? 0 : state.width + DOCK_GAP}px`);
     // The pill is in place; from now on it animates between tabs.
     state.ink.style.transition = '';
   });

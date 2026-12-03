@@ -210,13 +210,13 @@
   animation-delay: 0.12s;
 }
 
-/* Settings dialog + confirm */
+/* Confirm dialog. The docked settings panel animates itself in settings.css
+   (slide-in and page shift); this scale would fight its transform. */
 .xp-settings-backdrop,
 .xp-confirm-overlay {
   animation: xp-fade 0.2s ease both;
 }
 
-.xp-settings,
 .xp-confirm {
   animation: xp-dialog-in 0.32s var(--xp-ease-out) both;
 }

@@ -211,7 +211,8 @@ Interface clean-up.
 - Tabs: **General · Appearance · Translation (incl. provider) · Screenshot ·
   Media · Shorts · Interface · Filtering · Cache · Backup · Updates · About**;
   the panel docks on the right and pushes the page aside, so every change shows
-  up at once — **Save** keeps it and **Cancel** restores what you had
+  up at once — **Save** keeps it and **Cancel** restores what you had; on a
+  narrow window the panel takes the whole screen instead of squeezing the page
 - UI languages: English, Русский, 中文, Español, Português, Deutsch, Français,
   日本語 (or automatic)
 - Notifications: on / off, corner, display time

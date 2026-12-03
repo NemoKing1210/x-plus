@@ -274,7 +274,8 @@ séparé du nettoyage de l’interface.
   Médias · Shorts · Interface · Filtrage · Cache · Sauvegarde · Nouveautés ·
   À propos** ; le panneau s’ancre à droite et décale la page, chaque modification
   se voit donc aussitôt — **Enregistrer** la garde, **Annuler** rétablit les
-  réglages précédents
+  réglages précédents ; dans une fenêtre étroite, le panneau occupe tout l’écran
+  au lieu de comprimer la page
 - Langues de l’interface : English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (ou automatique)
 - Notifications : activées / désactivées, coin, durée

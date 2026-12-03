@@ -258,7 +258,8 @@ limpeza da interface.
 - Abas: **Geral · Aparência · Tradução (incl. provedor) · Captura · Mídia ·
   Shorts · Interface · Filtragem · Cache · Backup · Novidades · Sobre**; o painel
   fica encaixado à direita e empurra a página, então cada mudança aparece na
-  hora — **Salvar** mantém e **Cancelar** restaura o que você tinha
+  hora — **Salvar** mantém e **Cancelar** restaura o que você tinha; numa janela
+  estreita o painel ocupa a tela inteira em vez de espremer a página
 - Idiomas da interface: English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (ou automático)
 - Notificações: ativadas / desativadas, canto, duração

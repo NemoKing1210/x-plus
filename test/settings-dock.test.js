@@ -5,9 +5,11 @@ import {
   clampDockWidth,
   DOCK_COMPACT,
   DOCK_DEFAULT,
+  DOCK_FULL,
   DOCK_MAX,
   DOCK_MIN,
   DOCK_PAGE_MIN,
+  useFullDock,
 } from '../src/features/settings/dock.js';
 
 const css = readFileSync(new URL('../src/styles/settings.css', import.meta.url), 'utf8');
@@ -93,10 +95,36 @@ test('the panel never becomes an overlay', () => {
   assert.doesNotMatch(css, /is-narrow/);
 });
 
+test('a narrow window gives the panel the whole viewport', () => {
+  // A page sliver next to the rail is unusable, so the panel stops pushing the
+  // page and spans the window instead of overlaying it.
+  assert.equal(DOCK_FULL, 720);
+  assert.equal(useFullDock(719), true);
+  assert.equal(useFullDock(720), false);
+  assert.equal(useFullDock(1920), false);
+  assert.equal(useFullDock(0), false, 'an unknown viewport keeps the docked rail');
+  assert.equal(useFullDock(undefined), false);
+
+  const body = ruleBody('.xp-settings-dock.is-full .xp-settings {');
+  // 100% of the fixed dock: 100vw would include the page scrollbar and push
+  // the panel off the left edge.
+  assert.match(body, /width:\s*100%;/);
+  assert.doesNotMatch(body, /100vw/);
+  assert.match(body, /max-width:\s*none/);
+  assert.match(body, /box-shadow:\s*none/);
+  assert.match(ruleBody('.xp-settings-dock.is-full .xp-settings-dock__resizer {'), /display:\s*none/);
+  assert.match(panelSource, /useFullDock\(layoutWidth\(\)\)/);
+  assert.match(panelSource, /toggle\('is-full', full\)/);
+  assert.match(panelSource, /full \? 0 : state\.width \+ DOCK_GAP/);
+});
+
 test('a narrow panel keeps an icon rail instead of covering the page', () => {
   const body = ruleBody('.xp-settings-dock.is-compact .xp-settings__tabs {');
   assert.match(body, /flex-basis:\s*60px/);
   assert.ok(DOCK_COMPACT > DOCK_MIN);
+  // In the full mode the rail was not resized, so the compact check must use
+  // the effective (viewport) width, not the remembered one.
+  assert.match(panelSource, /const effective = full \? layoutWidth\(\) : state\.width/);
 });
 
 test('the search field lives in the panel header', () => {

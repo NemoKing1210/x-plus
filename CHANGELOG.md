@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - X Plus has its own icon for the userscript, website and READMEs.
 - Appearance: the palette now applies to X itself whenever the tab is on, so the “Apply colors to X” switch is gone
+- Settings: on a narrow window the panel now spans the whole screen instead of squeezing the page into a sliver next to it; the page waits behind it, and the panel keeps the docked, page-previewing layout whenever there is room beside it
 
 ## [0.17.4] - 2026-12-01
 

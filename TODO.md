@@ -41,6 +41,14 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Stretch the settings panel to the full screen on narrow windows ~1h #settings @NemoKing1210 2026-12-03
+  - [x] Reported: on a narrow window the docked rail squeezed the page into an unusable sliver, so the settings panel should take the whole screen
+  - [x] `dock.js` gained `DOCK_FULL` (720) and `useFullDock()`; below it the panel spans the viewport (`is-full`: width 100% of the fixed dock, no page shift, no resizer) instead of narrowing further
+  - [x] The compact rail is derived from the effective width, so the full panel keeps its tab labels down to 400px and drops them only below that
+  - [x] The stale `xp-dialog-in` scale on `.xp-settings` in `motion.css` is gone: it fought the dock's own slide-in transform and off-centred the full panel
+  - [x] `test/settings-dock.test.js` pins the threshold and the full-mode CSS; `npm run ci` green and the root artifacts rebuilt
+  - [x] Checked in the harness at 400, 500, 600, 719, 720, 730, 760 and 900px in the dark theme: the mode switches at 720, the panel is flush to the window and the page is no longer shifted there
+
 - [x] Give X Plus its own icon across the site, userscript and READMEs ~30m #site @NemoKing1210 2026-12-03
   - [x] Redraw `site/src/assets/favicon.svg` as a legible X and plus at favicon sizes and use it in the userscript metadata
   - [x] Add the shared icon to the generated header of all eight READMEs

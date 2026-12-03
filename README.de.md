@@ -278,7 +278,8 @@ getrennt vom Aufräumen der Oberfläche.
   Medien · Shorts · Oberfläche · Filterung · Cache · Sicherung · Neuerungen ·
   Über**; das Panel dockt rechts an und schiebt die Seite, sodass jede Änderung
   sofort sichtbar ist — **Speichern** behält sie, **Abbrechen** stellt den alten
-  Stand wieder her
+  Stand wieder her; in einem schmalen Fenster nimmt das Panel den ganzen
+  Bildschirm ein, statt die Seite zusammenzudrücken
 - Sprachen der Oberfläche: English, Русский, 中文, Español, Português, Deutsch,
   Français, 日本語 (oder automatisch)
 - Benachrichtigungen: an / aus, Ecke, Anzeigedauer

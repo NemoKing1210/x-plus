@@ -248,8 +248,11 @@ open the page is pushed left by `body { padding-right }` (the rail width plus a
 free gap) and stays scrollable, so every change can be watched on the real
 timeline. It never covers the page — there is no modal mode; on small windows
 the rail narrows (`dock.js` keeps at least `DOCK_PAGE_MIN` for the content) and
-below `DOCK_COMPACT` the tab rail drops its labels. The left edge is a drag /
-arrow-key resizer; the width lives in `SETTINGS_DOCK_KEY`.
+below `DOCK_COMPACT` the tab rail drops its labels. Below `DOCK_FULL` there is
+no room for a usable page beside the rail at all, so the panel takes the whole
+viewport (`is-full`: no page shift, no resizer) and the page waits behind it.
+The left edge is a drag / arrow-key resizer; the width lives in
+`SETTINGS_DOCK_KEY`.
 
 **Live preview:** editing the draft applies it to the page at once through
 `previewSettings(next)` (`core/settings.js`), which normalizes and announces the

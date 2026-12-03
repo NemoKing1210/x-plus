@@ -5,7 +5,8 @@
    keeps its scroll position and is pushed left by `body` padding — the panel
    width plus a free gap — so every change can be watched on the real timeline.
    It never covers the page: at small widths it narrows and the tab rail drops
-   its labels (`is-compact`). */
+   its labels (`is-compact`). A window too narrow for a usable page beside the
+   rail gives the panel the whole viewport instead (`is-full`). */
 .xp-settings-dock {
   position: fixed;
   inset: 0;
@@ -65,6 +66,17 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
   transform: none;
 }
 
+/* A window too narrow for a usable page beside the rail: the panel takes the
+   whole viewport and nothing is left to push aside. `100%` of the fixed dock,
+   not `100vw`: the viewport unit counts the page scrollbar, the fixed dock does
+   not, so `100vw` would push the panel off the left edge. */
+.xp-settings-dock.is-full .xp-settings {
+  width: 100%;
+  max-width: none;
+  border-left: 0;
+  box-shadow: none;
+}
+
 .xp-settings-dock.is-closing .xp-settings {
   transform: translateX(100%);
 }
@@ -97,6 +109,11 @@ html.xp-settings-docked .xp-toast-host--bottom-right {
 .xp-settings-dock__resizer:focus-visible::after,
 .xp-settings-dock__resizer.is-active::after {
   background: var(--xp-accent);
+}
+
+/* The full-width panel spans the window: there is no edge to drag. */
+.xp-settings-dock.is-full .xp-settings-dock__resizer {
+  display: none;
 }
 
 /* Hovering a control with a page preview leaves a note above the footer. */
