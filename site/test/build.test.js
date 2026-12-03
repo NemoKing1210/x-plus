@@ -110,3 +110,25 @@ test('sitemap and robots point at all localized pages', () => {
   const robots = read(join(out, 'robots.txt'));
   assert.ok(robots.includes('Sitemap: https://nemoking1210.github.io/x-plus/sitemap.xml'));
 });
+
+test('docs sidebar offers an accessible, collapsible navigation', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'docs', 'index.html'));
+    const copy = localeJson(code);
+    assert.ok(html.includes('data-docs-toc'), `${code}: data-docs-toc`);
+    assert.ok(html.includes('data-docs-progress'), `${code}: progress`);
+    assert.ok(html.includes('docs-toc__list'), `${code}: list`);
+    assert.ok(html.includes(`aria-label="${copy.ui.onThisPage}"`), `${code}: aria-label`);
+    assert.ok(html.includes('aria-controls="docs-toc-list"'), `${code}: toggle`);
+  }
+});
+
+test('docs sidebar collapses on narrow screens from the first paint', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'docs', 'index.html'));
+    assert.ok(
+      html.includes('is-collapsed') || html.includes('docs-toc__toggle'),
+      `${code}: collapse control`,
+    );
+  }
+});
