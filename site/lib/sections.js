@@ -1,0 +1,16 @@
+export const README_SECTIONS = Object.freeze([
+  { level: 2, id: 'screenshots', en: 'Screenshots' },
+  { level: 2, id: 'install', en: 'Install' },
+  { level: 2, id: 'features', en: 'Features' },
+  { level: 3, id: 'translation', en: 'Translation' },
+  { level: 3, id: 'screenshot', en: 'Screenshots' },
+  { level: 3, id: 'media-download', en: 'Media download' },
+  { level: 3, id: 'shorts-mode', en: 'Shorts mode' },
+  { level: 3, id: 'interface', en: 'Interface' },
+  { level: 3, id: 'appearance', en: 'Appearance' },
+  { level: 3, id: 'filtering', en: 'Filtering' },
+  { level: 3, id: 'settings', en: 'Settings' },
+  { level: 2, id: 'limitations', en: 'Limitations' },
+  { level: 2, id: 'development', en: 'Development' },
+  { level: 2, id: 'license', en: 'License' },
+]);
