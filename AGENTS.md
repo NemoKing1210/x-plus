@@ -15,6 +15,11 @@ reference for architecture and conventions.
 - Version source of truth: `package.json`
 - Generated install artifacts (committed): `x-plus.user.js`, `x-plus.meta.js`
   — produced only by `npm run build`; never hand-edit them
+- Project website sources: `site/` (Eleventy). It builds the GitHub Pages
+  site — `/{locale}/` landing and `/{locale}/docs/` generated from the
+  localized READMEs — with `cd site && npm run build`; `.github/workflows/pages.yml`
+  deploys `site/_site`. Site work is a `docs`/`build` change with no version
+  bump and uses the `#site` task scope.
 - Docs: `README.md` (plus localized `README.<lang>.md` for every UI locale),
   `CHANGELOG.md` (Keep a Changelog + SemVer), `docs/ARCHITECTURE.md`,
   `docs/DEVELOPMENT.md`

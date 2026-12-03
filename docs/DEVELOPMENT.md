@@ -69,6 +69,40 @@ node -e "console.log(Buffer.from(JSON.stringify({appearance:{theme:'light',accen
 # → http://localhost:5179/modern?theme=light&panel=appearance&settings=<that string>
 ```
 
+## Website
+
+The project site on GitHub Pages (`https://nemoking1210.github.io/x-plus/`)
+lives in `site/` as a standalone Eleventy project with its own
+`package.json`. It pre-renders a landing page at `/{locale}/` and the full
+documentation at `/{locale}/docs/` for all eight UI locales.
+
+```bash
+cd site
+npm install
+npm run dev        # http://localhost:8080 (path prefix /)
+npm test           # locale parity, README parsing, built output
+npm run build      # copy screenshots + render _site/ (path prefix /x-plus/)
+```
+
+- `site/_site`, `site/node_modules` and the copied screenshots are generated
+  and gitignored; never commit them.
+- The documentation is generated from `README.md` / `README.<lang>.md`. Add or
+  rename a section in the English README and update `site/lib/sections.js`
+  (the canonical heading ids), otherwise the build fails with a named section.
+  Localized heading *text* is not compared, so translations only need the same
+  heading levels, which `check:readmes` already enforces.
+- Copy lives in `site/src/locales/<locale>.json`; the site tests fail if the
+  eight files do not have exactly the same keys. `anchor` values are
+  identifiers, not translations.
+- Screenshots are copied from `docs/screenshots/` on every build — refresh
+  those files, not any copy in `site/`.
+- Site origin and base path default to the production values; override them
+  with `SITE_ORIGIN` and `SITE_BASE_PATH`.
+- Deployment: `.github/workflows/pages.yml` builds and publishes `site/_site`.
+  The repository needs **Settings → Pages → Source = GitHub Actions** once;
+  until then the workflow cannot publish. PR builds run the `site` job in
+  `ci.yml`.
+
 ## Screenshots
 
 README screenshots live in `docs/screenshots/`. They are captures of the

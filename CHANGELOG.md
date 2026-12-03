@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A project website at <https://nemoking1210.github.io/x-plus/>: a localized landing page and the full documentation in all eight languages
+
 ### Changed
 
 - Appearance: the palette now applies to X itself whenever the tab is on, so the “Apply colors to X” switch is gone
