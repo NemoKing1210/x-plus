@@ -6,6 +6,8 @@
     {% set t = locales[locale] %}
     {% if pageType == 'docs' %}
       {% set pageTitle = t.ui.docs ~ ' — X Plus' %}
+    {% elif pageType == 'updates' %}
+      {% set pageTitle = updates[locale].title ~ ' — X Plus' %}
     {% elif pageType == '404' %}
       {% set pageTitle = 'Not found — X Plus' %}
     {% else %}
@@ -16,16 +18,17 @@
     <link rel="icon" href="{{ '/assets/favicon.svg' | url }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ '/assets/styles.css' | url }}?v={{ site.assetVersion }}">
     {% if pageType != '404' %}
-    <link rel="canonical" href="{{ site.origin }}{{ site.basePath }}{{ locale }}/{{ 'docs/' if pageType == 'docs' else '' }}">
+    {% set section = 'updates/' if pageType == 'updates' else ('docs/' if pageType == 'docs' else '') %}
+    <link rel="canonical" href="{{ site.origin }}{{ site.basePath }}{{ locale }}/{{ section }}">
     {% for code in site.locales %}
-    <link rel="alternate" hreflang="{{ code }}" href="{{ site.origin }}{{ site.basePath }}{{ code }}/{{ 'docs/' if pageType == 'docs' else '' }}">
+    <link rel="alternate" hreflang="{{ code }}" href="{{ site.origin }}{{ site.basePath }}{{ code }}/{{ section }}">
     {% endfor %}
-    <link rel="alternate" hreflang="x-default" href="{{ site.origin }}{{ site.basePath }}en/{{ 'docs/' if pageType == 'docs' else '' }}">
+    <link rel="alternate" hreflang="x-default" href="{{ site.origin }}{{ site.basePath }}en/{{ section }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="X Plus">
     <meta property="og:title" content="{{ pageTitle }}">
     <meta property="og:description" content="{{ description or t.meta.description }}">
-    <meta property="og:url" content="{{ site.origin }}{{ site.basePath }}{{ locale }}/{{ 'docs/' if pageType == 'docs' else '' }}">
+    <meta property="og:url" content="{{ site.origin }}{{ site.basePath }}{{ locale }}/{{ section }}">
     <meta property="og:image" content="{{ site.ogImage }}">
     <meta name="twitter:card" content="summary_large_image">
     {% else %}

@@ -1,6 +1,7 @@
 {% set t = locales[locale] %}
 {% set home = ('/' ~ locale ~ '/') | url %}
 {% set docs = ('/' ~ locale ~ '/docs/') | url %}
+{% set updatesUrl = ('/' ~ locale ~ '/updates/') | url %}
 <header class="site-header">
   <div class="site-header__inner">
     <a class="wordmark" href="{{ home }}">X Plus<span class="wordmark__version">v{{ site.version }}</span></a>
@@ -8,6 +9,7 @@
       <a href="{{ home }}#features">{{ t.landing.features.title }}</a>
       <a href="{{ home }}#screenshots">{{ t.landing.shots.title }}</a>
       <a href="{{ docs }}">{{ t.ui.docs }}</a>
+      <a href="{{ updatesUrl }}">{{ updates[locale].title }}</a>
       <a href="{{ site.repoUrl }}">{{ t.ui.github }}</a>
     </nav>
     <div class="site-header__actions">

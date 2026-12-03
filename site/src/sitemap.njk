@@ -7,5 +7,6 @@ eleventyExcludeFromCollections: true
 {%- for code in site.locales %}
   <url><loc>{{ site.origin }}{{ site.basePath }}{{ code }}/</loc></url>
   <url><loc>{{ site.origin }}{{ site.basePath }}{{ code }}/docs/</loc></url>
+  <url><loc>{{ site.origin }}{{ site.basePath }}{{ code }}/updates/</loc></url>
 {%- endfor %}
 </urlset>

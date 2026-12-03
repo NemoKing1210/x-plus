@@ -1,7 +1,7 @@
 <details class="lang">
   <summary aria-label="{{ locales[locale].ui.language }}">{{ site.names[locale] }}</summary>
   <ul>
-    {% set suffix = '/docs/' if pageType == 'docs' else '/' %}
+    {% set suffix = '/updates/' if pageType == 'updates' else ('/docs/' if pageType == 'docs' else '/') %}
     {% for code in site.locales %}
       <li><a href="{{ ('/' ~ code ~ suffix) | url }}"{% if code == locale %} aria-current="page"{% endif %}>{{ site.names[code] }}</a></li>
     {% endfor %}

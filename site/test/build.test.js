@@ -98,6 +98,52 @@ test('the other Plus scripts render as a directory of rows', () => {
   }
 });
 
+test('the updates page mirrors the settings tab in every locale', async () => {
+  const { RELEASES } = await import('../../src/features/settings/updates.js');
+  const { TRANSLATIONS } = await import('../../src/i18n/locales/index.js');
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'updates', 'index.html'));
+    const copy = TRANSLATIONS[code];
+    assert.match(html, new RegExp(`<html lang="${code}"`));
+    assert.ok(html.includes('class="container updates-page"'), `${code}: page wrapper`);
+    assert.ok(html.includes(copy['updates.title']), `${code}: title`);
+    assert.ok(html.includes(copy['updates.hint']), `${code}: hint`);
+    assert.ok(html.includes('updates.changelog') === false, `${code}: no raw keys`);
+    RELEASES.forEach((release, index) => {
+      assert.ok(html.includes(`v${release.version}`), `${code}: v${release.version}`);
+      for (const key of release.items) {
+        assert.ok(html.includes(copy[key]), `${code}: ${key}`);
+      }
+      if (index === 0) assert.ok(html.includes('updates-release--latest'), `${code}: latest card`);
+      if (release.upcoming) assert.ok(html.includes(copy['updates.upcoming']), `${code}: upcoming chip`);
+      else assert.ok(html.includes(`datetime="${release.date}"`), `${code}: ${release.version} date`);
+    });
+    const changelog = html.indexOf(copy['updates.changelog']);
+    assert.ok(changelog > 0, `${code}: changelog link`);
+    assert.ok(
+      html.includes('href="https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md"'),
+      `${code}: changelog target`,
+    );
+  }
+});
+
+test('the updates page is reachable from every page and the sitemap', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const landing = read(join(out, code, 'index.html'));
+    assert.ok(landing.includes(`href="/x-plus/${code}/updates/"`), `${code}: header link`);
+    const updates = read(join(out, code, 'updates', 'index.html'));
+    assert.ok(
+      updates.includes(`<link rel="canonical" href="https://nemoking1210.github.io/x-plus/${code}/updates/">`),
+      `${code}: canonical`,
+    );
+    assert.equal((updates.match(/rel="alternate"/g) || []).length, 9, `${code}: hreflang`);
+    assert.ok(updates.includes(`<meta property="og:url" content="https://nemoking1210.github.io/x-plus/${code}/updates/">`));
+  }
+  const sitemap = read(join(out, 'sitemap.xml'));
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 24);
+  assert.ok(sitemap.includes('https://nemoking1210.github.io/x-plus/ja/updates/'));
+});
+
 test('the header shows the userscript version on every page', () => {
   const version = JSON.parse(read(join(repoRoot, 'package.json'))).version;
   for (const code of SUPPORTED_LOCALES) {
@@ -191,7 +237,7 @@ test('pages carry canonical, hreflang and social metadata', () => {
 
 test('sitemap and robots point at all localized pages', () => {
   const sitemap = read(join(out, 'sitemap.xml'));
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 16);
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 24);
   assert.ok(sitemap.includes('https://nemoking1210.github.io/x-plus/ja/docs/'));
   const robots = read(join(out, 'robots.txt'));
   assert.ok(robots.includes('Sitemap: https://nemoking1210.github.io/x-plus/sitemap.xml'));

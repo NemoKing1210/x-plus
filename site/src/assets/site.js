@@ -119,12 +119,33 @@ function initDocsToc() {
   update();
 }
 
+/** Release dates are marked up for machines; show them in the reader's format. */
+function initReleaseDates() {
+  const format = new Intl.DateTimeFormat(document.documentElement.lang, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+    year: 'numeric',
+  });
+  for (const time of document.querySelectorAll('time[data-date]')) {
+    try {
+      time.textContent = format.format(new Date(`${time.dataset.date}T12:00:00Z`));
+    } catch {
+      // Keep the ISO date when the locale or date is unknown.
+    }
+  }
+}
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
     initLightbox();
     initDocsToc();
+    initSiteMenu();
+    initReleaseDates();
   }, { once: true });
 } else {
   initLightbox();
   initDocsToc();
+  initSiteMenu();
+  initReleaseDates();
 }
