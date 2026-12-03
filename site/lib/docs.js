@@ -53,6 +53,7 @@ export function parseDocs(markdown, options = {}) {
     const token = tokens[idx];
     const src = token.attrGet('src');
     if (src) token.attrSet('src', rewriteImage(src, { rawBase, assetBase: `${basePath}assets/` }));
+    token.attrSet('alt', self.renderInlineAsText(token.children ?? [], opts, env));
     return self.renderToken(tokens, idx, opts);
   };
 

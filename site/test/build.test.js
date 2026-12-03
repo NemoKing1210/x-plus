@@ -53,6 +53,12 @@ test('404 links to every language', () => {
   for (const code of SUPPORTED_LOCALES) {
     assert.ok(html.includes(`/x-plus/${code}/`));
   }
+  assert.match(html, /^<!doctype html>/i, '404 is a full document');
+  assert.match(html, /<html lang="en"/, '404 declares its language');
+  assert.ok(/assets\/styles\.css\?v=[a-f0-9]{8}/.test(html), '404 loads the stylesheet');
+  assert.ok(html.includes('class="site-header"'), '404 renders the site header');
+  assert.ok(html.includes('class="site-footer"'), '404 renders the site footer');
+  assert.ok(html.includes('<meta name="robots" content="noindex">'), '404 is not indexed');
 });
 
 test('static assets and screenshots are present', () => {
@@ -109,6 +115,19 @@ test('sitemap and robots point at all localized pages', () => {
   assert.ok(sitemap.includes('https://nemoking1210.github.io/x-plus/ja/docs/'));
   const robots = read(join(out, 'robots.txt'));
   assert.ok(robots.includes('Sitemap: https://nemoking1210.github.io/x-plus/sitemap.xml'));
+});
+
+test('docs images keep the README alt text', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'docs', 'index.html'));
+    const markdown = read(join(repoRoot, code === 'en' ? 'README.md' : `README.${code}.md`));
+    const alt = /!\[([^\]]+)\]\([^)]*docs\/screenshots\/settings-panel\.png\)/.exec(markdown)?.[1];
+    assert.ok(alt, `${code}: README alt text`);
+    assert.ok(
+      html.includes(`alt="${alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`),
+      `${code}: docs image alt`,
+    );
+  }
 });
 
 test('docs sidebar offers an accessible, collapsible navigation', () => {
