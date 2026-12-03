@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "name": "中文",
+    "title": "X Plus — X 的翻译、媒体下载与增强功能",
+    "description": "适用于 X (x.com) 的用户脚本：原位翻译帖子、下载视频和图片、一次阅读一条帖子、精简界面、过滤时间线并自定义外观。"
+  },
+  "ui": {
+    "docs": "文档",
+    "install": "安装",
+    "github": "GitHub",
+    "language": "语言",
+    "nav": "导航",
+    "links": "链接",
+    "skipToContent": "跳到内容",
+    "backHome": "返回首页",
+    "onThisPage": "本页内容",
+    "copyUrl": "复制链接",
+    "copied": "已复制",
+    "version": "版本",
+    "license": "许可证",
+    "changelog": "更新日志",
+    "issues": "问题反馈"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "适用于 x.com 的用户脚本",
+      "title": "X，只保留你真正想要的部分。",
+      "lead": "原位翻译帖子、下载视频和图片、一次浏览一条帖子、隐藏不想看到的内容，并让 X 变成你喜欢的模样——全部在一个设置面板里。",
+      "install": "安装用户脚本",
+      "docs": "阅读文档",
+      "managers": "支持 Tampermonkey、Violentmonkey 和 ScriptCat。",
+      "disclaimer": "X Plus 是一个独立的用户脚本，与 X Corp. 无关。"
+    },
+    "features": {
+      "title": "功能一览",
+      "lead": "七个独立功能共用一个设置面板，按需开启。",
+      "learnMore": "了解更多",
+      "cards": {
+        "translation": {
+          "title": "原位翻译帖子",
+          "desc": "每条帖子、回复和引用帖都会有翻译按钮。可选择 Google、DeepL、Microsoft、OpenAI、Yandex 或 LibreTranslate，也可以只自动翻译你关注的账号。",
+          "anchor": "translation"
+        },
+        "screenshot": {
+          "title": "把帖子变成图片",
+          "desc": "将帖子复制为 PNG、先预览、保存为 PNG 或 JPEG，或复制文字和链接——包含当前主题、媒体和译文。",
+          "anchor": "screenshot"
+        },
+        "media": {
+          "title": "按所需画质下载媒体",
+          "desc": "下载任意帖子中的视频、GIF 和图片，列出每个版本及其码率，支持文件名模板和快速图片画廊。",
+          "anchor": "media-download"
+        },
+        "shorts": {
+          "title": "一次专注一条帖子",
+          "desc": "Shorts 模式将当前帖子居中、模糊相邻帖子，用滚轮或方向键切换，并可选自动滚动和视频处理。",
+          "anchor": "shorts-mode"
+        },
+        "interface": {
+          "title": "精简界面",
+          "desc": "隐藏推广帖子、浏览量、Grok、右栏、菜单项、浮动面板等，每条规则都支持实时预览。",
+          "anchor": "interface"
+        },
+        "filtering": {
+          "title": "按你的方式过滤时间线",
+          "desc": "按作者、文字、语言、媒体、附件和标记建立规则，保存前可在页面上测试。",
+          "anchor": "filtering"
+        },
+        "appearance": {
+          "title": "打造属于你的 X",
+          "desc": "为 X Plus 提供主题、强调色、背景、字体和效果——也可以选择应用到整个 X 界面。",
+          "anchor": "appearance"
+        }
+      }
+    },
+    "shots": {
+      "title": "快速预览",
+      "lead": "在已安装用户脚本的真实 x.com 登录会话中截取。",
+      "panelAlt": "包含所有标签页的 X Plus 设置面板",
+      "panelCaption": "一个面板管理所有功能",
+      "translationAlt": "原位翻译的俄语帖子，一键查看原文",
+      "translationCaption": "原位翻译，一键查看原文",
+      "mediaAlt": "列出视频版本及其码率的下载选择器",
+      "mediaCaption": "每个视频版本及其码率"
+    },
+    "install": {
+      "title": "一分钟完成安装",
+      "lead": "你需要一个用户脚本管理器。如果已经安装，请跳到第 2 步。",
+      "step1Title": "安装用户脚本管理器",
+      "step1Desc": "Tampermonkey、Violentmonkey 或 ScriptCat，任意一个都可以。",
+      "step2Title": "添加 X Plus",
+      "step2Desc": "点击“安装”并在管理器中确认。脚本会从 main 分支自动更新。",
+      "step3Title": "打开 X",
+      "step3Desc": "访问 x.com。按 Ctrl + M 或点击左侧菜单中的 X Plus 项打开设置。",
+      "managersTitle": "通过链接安装",
+      "whereColumn": "位置",
+      "rawLabel": "用户脚本直链",
+      "autoUpdate": "已安装的脚本会从 main 分支检查更新。",
+      "tampermonkey": "面板 → Utilities → Install from URL",
+      "violentmonkey": "面板 → + → Install from URL",
+      "scriptcat": "使用直链执行 Install from URL",
+      "manual": "新建脚本并粘贴文件内容"
+    },
+    "footer": {
+      "tagline": "为 X 提供翻译、截图、媒体、Shorts、界面清理、过滤和外观。",
+      "disclaimer": "与 X Corp. 或 Twitter 无关。"
+    }
+  }
+}

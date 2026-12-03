@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "name": "Deutsch",
+    "title": "X Plus — Übersetzung, Medien-Download und Verbesserungen für X",
+    "description": "Ein Userscript für X (x.com): Beiträge direkt übersetzen, Videos und Fotos herunterladen, jeweils einen Beitrag lesen, die Oberfläche aufräumen, die Timeline filtern und das Aussehen ändern."
+  },
+  "ui": {
+    "docs": "Dokumentation",
+    "install": "Installieren",
+    "github": "GitHub",
+    "language": "Sprache",
+    "nav": "Navigation",
+    "links": "Links",
+    "skipToContent": "Zum Inhalt springen",
+    "backHome": "Zur Startseite",
+    "onThisPage": "Auf dieser Seite",
+    "copyUrl": "URL kopieren",
+    "copied": "Kopiert",
+    "version": "Version",
+    "license": "Lizenz",
+    "changelog": "Änderungen",
+    "issues": "Probleme"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Userscript für x.com",
+      "title": "X, mit den Teilen, die du wirklich wolltest.",
+      "lead": "Beiträge direkt übersetzen, Videos und Fotos herunterladen, jeweils einen Beitrag lesen, Unerwünschtes ausblenden und X nach deinem Geschmack gestalten — in einem Einstellungsfenster.",
+      "install": "Userscript installieren",
+      "docs": "Dokumentation lesen",
+      "managers": "Funktioniert mit Tampermonkey, Violentmonkey und ScriptCat.",
+      "disclaimer": "X Plus ist ein unabhängiges Userscript. Keine Verbindung zu X Corp."
+    },
+    "features": {
+      "title": "Was es kann",
+      "lead": "Sieben unabhängige Funktionen in einem Einstellungsfenster. Aktiviere, was du brauchst.",
+      "learnMore": "Mehr erfahren",
+      "cards": {
+        "translation": {
+          "title": "Beiträge direkt übersetzen",
+          "desc": "Jeder Beitrag, jede Antwort und jedes Zitat erhält einen Übersetzen-Knopf. Wähle Google, DeepL, Microsoft, OpenAI, Yandex oder LibreTranslate – oder übersetze automatisch nur die Konten, denen du folgst.",
+          "anchor": "translation"
+        },
+        "screenshot": {
+          "title": "Beiträge als Bilder",
+          "desc": "Kopiere einen Beitrag als PNG, sieh dir zuerst die Vorschau an, speichere PNG oder JPEG oder übernimm Text und Link — mit aktuellem Theme, Medien und Übersetzung.",
+          "anchor": "screenshot"
+        },
+        "media": {
+          "title": "Medien in der gewünschten Qualität laden",
+          "desc": "Videos, GIFs und Fotos aus jedem Beitrag, mit jeder Version und ihrer Bitrate, Dateinamen-Vorlagen und einer schnellen Fotogalerie.",
+          "anchor": "media-download"
+        },
+        "shorts": {
+          "title": "Einen Beitrag nach dem anderen",
+          "desc": "Der Shorts-Modus zentriert den aktuellen Beitrag, blendet die Nachbarn aus und wechselt mit Mausrad oder Pfeiltasten, optional mit Auto-Scroll und Videosteuerung.",
+          "anchor": "shorts-mode"
+        },
+        "interface": {
+          "title": "Oberfläche aufräumen",
+          "desc": "Blende beworbene Beiträge, Aufrufzahlen, Grok, die rechte Spalte, Menüpunkte, schwebende Panels und mehr aus — mit Live-Vorschau jeder Regel.",
+          "anchor": "interface"
+        },
+        "filtering": {
+          "title": "Timeline nach deinen Regeln filtern",
+          "desc": "Regeln zu Autor, Text, Sprache, Medien, Anhängen und Merkmalen erstellen und vor dem Speichern auf der Seite testen.",
+          "anchor": "filtering"
+        },
+        "appearance": {
+          "title": "Mach es zu deinem",
+          "desc": "Themes, Akzentfarben, Hintergründe, Schriften und Effekte für X Plus — und optional für die gesamte X-Oberfläche.",
+          "anchor": "appearance"
+        }
+      }
+    },
+    "shots": {
+      "title": "Ein kurzer Blick",
+      "lead": "Aufgenommen in einer echten, angemeldeten X-Sitzung mit installiertem Userscript.",
+      "panelAlt": "Das X Plus-Einstellungsfenster mit allen Tabs",
+      "panelCaption": "Ein Fenster für alle Funktionen",
+      "translationAlt": "Ein russischer Beitrag direkt übersetzt, das Original nur einen Klick entfernt",
+      "translationCaption": "Übersetzung direkt im Beitrag, das Original nur einen Klick entfernt",
+      "mediaAlt": "Die Download-Auswahl mit Videoversionen und ihren Bitraten",
+      "mediaCaption": "Jede Videoversion mit ihrer Bitrate"
+    },
+    "install": {
+      "title": "Installation in einer Minute",
+      "lead": "Du brauchst einen Userscript-Manager. Falls du schon einen hast, springe zu Schritt 2.",
+      "step1Title": "Userscript-Manager installieren",
+      "step1Desc": "Tampermonkey, Violentmonkey oder ScriptCat — jeder davon funktioniert.",
+      "step2Title": "X Plus hinzufügen",
+      "step2Desc": "Klicke auf Installieren und bestätige im Manager. Das Skript aktualisiert sich selbst über den main-Branch.",
+      "step3Title": "X öffnen",
+      "step3Desc": "Gehe auf x.com. Öffne die Einstellungen mit Strg + M oder über den X Plus-Eintrag im linken Menü.",
+      "managersTitle": "Per URL installieren",
+      "whereColumn": "Wo",
+      "rawLabel": "Direkte Userscript-URL",
+      "autoUpdate": "Das installierte Skript sucht Aktualisierungen im main-Branch.",
+      "tampermonkey": "Dashboard → Utilities → Install from URL",
+      "violentmonkey": "Dashboard → + → Install from URL",
+      "scriptcat": "Install from URL mit der direkten URL",
+      "manual": "Neues Skript anlegen und die Datei einfügen"
+    },
+    "footer": {
+      "tagline": "Übersetzung, Screenshots, Medien, Shorts, Aufräumen, Filter und Aussehen für X.",
+      "disclaimer": "Keine Verbindung zu X Corp. oder Twitter."
+    }
+  }
+}

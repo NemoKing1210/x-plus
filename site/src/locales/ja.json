@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "name": "日本語",
+    "title": "X Plus — X の翻訳、メディアのダウンロードと改善",
+    "description": "X (x.com) 向けユーザースクリプト：その場で投稿を翻訳し、動画や写真をダウンロードし、1 件ずつ投稿を読み、インターフェースを整理し、タイムラインを絞り込み、見た目を変更できます。"
+  },
+  "ui": {
+    "docs": "ドキュメント",
+    "install": "インストール",
+    "github": "GitHub",
+    "language": "言語",
+    "nav": "ナビゲーション",
+    "links": "リンク",
+    "skipToContent": "コンテンツへスキップ",
+    "backHome": "ホームに戻る",
+    "onThisPage": "このページの内容",
+    "copyUrl": "URL をコピー",
+    "copied": "コピーしました",
+    "version": "バージョン",
+    "license": "ライセンス",
+    "changelog": "変更履歴",
+    "issues": "問題報告"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "x.com 向けユーザースクリプト",
+      "title": "本当に欲しかった機能を、X に。",
+      "lead": "その場で投稿を翻訳し、動画や写真をダウンロードし、1 件ずつ投稿を読み、見たくないものを隠し、X を好きな見た目に — すべて 1 つの設定パネルから。",
+      "install": "ユーザースクリプトをインストール",
+      "docs": "ドキュメントを読む",
+      "managers": "Tampermonkey、Violentmonkey、ScriptCat に対応。",
+      "disclaimer": "X Plus は独立したユーザースクリプトです。X Corp. とは無関係です。"
+    },
+    "features": {
+      "title": "できること",
+      "lead": "7 つの独立した機能を 1 つの設定パネルに。必要なものだけ有効にできます。",
+      "learnMore": "詳しく見る",
+      "cards": {
+        "translation": {
+          "title": "その場で投稿を翻訳",
+          "desc": "すべての投稿、返信、引用投稿に翻訳ボタンが付きます。Google、DeepL、Microsoft、OpenAI、Yandex、LibreTranslate から選ぶか、フォロー中のアカウントだけを自動翻訳できます。",
+          "anchor": "translation"
+        },
+        "screenshot": {
+          "title": "投稿を画像に",
+          "desc": "投稿を PNG としてコピーし、プレビューしてから PNG または JPEG で保存、あるいはテキストとリンクを取得 — 現在のテーマ、メディア、翻訳もそのまま。",
+          "anchor": "screenshot"
+        },
+        "media": {
+          "title": "希望の画質でメディアをダウンロード",
+          "desc": "どの投稿からでも動画、GIF、写真を、各バージョンとビットレート付きでダウンロード。ファイル名テンプレートと高速なフォトギャラリーも。",
+          "anchor": "media-download"
+        },
+        "shorts": {
+          "title": "1 件ずつじっくり読む",
+          "desc": "Shorts モードは現在の投稿を中央に表示し、隣の投稿をぼかし、ホイールや矢印キーで移動します。自動スクロールと動画の制御も可能です。",
+          "anchor": "shorts-mode"
+        },
+        "interface": {
+          "title": "インターフェースを整理",
+          "desc": "プロモーション投稿、表示回数、Grok、右カラム、メニュー項目、フローティングパネルなどを非表示に。各ルールはライブプレビューできます。",
+          "anchor": "interface"
+        },
+        "filtering": {
+          "title": "タイムラインを自分好みに絞り込む",
+          "desc": "投稿者、テキスト、言語、メディア、添付、フラグでルールを作成し、保存前にページ上でテストできます。",
+          "anchor": "filtering"
+        },
+        "appearance": {
+          "title": "自分だけの X に",
+          "desc": "X Plus のテーマ、アクセントカラー、背景、フォント、エフェクト — 必要なら X のインターフェース全体にも適用できます。",
+          "anchor": "appearance"
+        }
+      }
+    },
+    "shots": {
+      "title": "ちょっと見てみる",
+      "lead": "実際にサインインした x.com で、ユーザースクリプトを入れた状態で撮影しました。",
+      "panelAlt": "すべてのタブが並ぶ X Plus 設定パネル",
+      "panelCaption": "すべての機能を 1 つのパネルで",
+      "translationAlt": "その場で翻訳されたロシア語の投稿。ワンクリックで原文を表示",
+      "translationCaption": "その場で翻訳、ワンクリックで原文",
+      "mediaAlt": "動画の各バージョンとビットレートを表示するダウンロード選択画面",
+      "mediaCaption": "各動画バージョンとビットレート"
+    },
+    "install": {
+      "title": "1 分でインストール",
+      "lead": "ユーザースクリプトマネージャーが必要です。すでにお持ちなら手順 2 へ。",
+      "step1Title": "ユーザースクリプトマネージャーを入れる",
+      "step1Desc": "Tampermonkey、Violentmonkey、ScriptCat のいずれかで構いません。",
+      "step2Title": "X Plus を追加",
+      "step2Desc": "「インストール」を押してマネージャーで確認します。スクリプトは main ブランチから自動更新されます。",
+      "step3Title": "X を開く",
+      "step3Desc": "x.com にアクセスし、Ctrl + M または左メニューの X Plus から設定を開きます。",
+      "managersTitle": "URL からインストール",
+      "whereColumn": "場所",
+      "rawLabel": "ユーザースクリプトの直接 URL",
+      "autoUpdate": "インストール済みのスクリプトは main ブランチから更新を確認します。",
+      "tampermonkey": "ダッシュボード → Utilities → Install from URL",
+      "violentmonkey": "ダッシュボード → + → Install from URL",
+      "scriptcat": "直接 URL で Install from URL",
+      "manual": "新しいスクリプトを作成し、ファイルを貼り付け"
+    },
+    "footer": {
+      "tagline": "X の翻訳、スクリーンショット、メディア、Shorts、整理、フィルター、見た目を改善します。",
+      "disclaimer": "X Corp. や Twitter とは無関係です。"
+    }
+  }
+}

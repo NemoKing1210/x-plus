@@ -37,6 +37,15 @@ you are about to work on here.
   - [ ] `interface/engine.js` runs the page-level rule pass on additions outside posts; it is throttled but still runs while the feed scrolls — skip it during a scroll and run one pass when it settles  
   - [ ] Measure `media/ui.js` and the translate post pass on a long feed with the harness Performance panel before changing them: both still walk every post in the document per scan
 
+### In Progress
+
+- [ ] Add a project website with a localized landing and full documentation ~1d #site @NemoKing1210 2026-12-03
+  - [ ] `site/` (Eleventy) builds `/{locale}/` and `/{locale}/docs/` in all eight languages
+  - [ ] The docs are generated from the localized READMEs with canonical anchors; the landing links to every feature
+  - [ ] `.github/workflows/pages.yml` deploys `site/_site`; the `site` CI job builds it on PRs
+  - [ ] Pages source is documented as GitHub Actions; READMEs carry the Website badge
+  - [ ] `npm run ci` and `cd site && npm test && npm run build` are green  
+
 ### Done ✓
 
 - [x] Fix X Plus controls on reposted posts on the modern build ~1h #compat @NemoKing1210 2026-12-01

@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "name": "Português",
+    "title": "X Plus — tradução, download de mídia e melhorias para o X",
+    "description": "Um userscript para o X (x.com): traduza publicações no lugar, baixe vídeos e fotos, leia uma publicação de cada vez, limpe a interface, filtre a linha do tempo e mude a aparência."
+  },
+  "ui": {
+    "docs": "Documentação",
+    "install": "Instalar",
+    "github": "GitHub",
+    "language": "Idioma",
+    "nav": "Navegação",
+    "links": "Links",
+    "skipToContent": "Ir para o conteúdo",
+    "backHome": "Voltar ao início",
+    "onThisPage": "Nesta página",
+    "copyUrl": "Copiar URL",
+    "copied": "Copiado",
+    "version": "Versão",
+    "license": "Licença",
+    "changelog": "Novidades",
+    "issues": "Problemas"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Userscript para x.com",
+      "title": "X, com as partes que você realmente queria.",
+      "lead": "Traduza publicações no lugar, baixe vídeos e fotos, navegue uma publicação de cada vez, esconda o que não quer ver e deixe o X com a sua cara — em um único painel de ajustes.",
+      "install": "Instalar userscript",
+      "docs": "Ler a documentação",
+      "managers": "Funciona com Tampermonkey, Violentmonkey e ScriptCat.",
+      "disclaimer": "X Plus é um userscript independente. Sem vínculo com a X Corp."
+    },
+    "features": {
+      "title": "O que ele faz",
+      "lead": "Sete recursos independentes em um único painel de ajustes. Ative o que precisar.",
+      "learnMore": "Saiba mais",
+      "cards": {
+        "translation": {
+          "title": "Traduza publicações no lugar",
+          "desc": "Toda publicação, resposta e citação ganha um botão Traduzir. Escolha Google, DeepL, Microsoft, OpenAI, Yandex ou LibreTranslate, ou traduza automaticamente só as contas que você segue.",
+          "anchor": "translation"
+        },
+        "screenshot": {
+          "title": "Transforme publicações em imagens",
+          "desc": "Copie uma publicação como PNG, veja a prévia, salve em PNG ou JPEG, ou pegue o texto e o link — com o tema, a mídia e a tradução atuais.",
+          "anchor": "screenshot"
+        },
+        "media": {
+          "title": "Baixe mídia na qualidade que quiser",
+          "desc": "Vídeos, GIFs e fotos de qualquer publicação, com cada versão e seu bitrate, modelos de nome de arquivo e uma galeria de fotos rápida.",
+          "anchor": "media-download"
+        },
+        "shorts": {
+          "title": "Leia uma publicação de cada vez",
+          "desc": "O modo Shorts centraliza a publicação atual, desfoca as vizinhas e avança com a roda ou as setas, com rolagem automática e controle de vídeos.",
+          "anchor": "shorts-mode"
+        },
+        "interface": {
+          "title": "Limpe a interface",
+          "desc": "Oculte publicações promovidas, visualizações, Grok, a coluna direita, itens do menu, painéis flutuantes e mais, com prévia de cada regra.",
+          "anchor": "interface"
+        },
+        "filtering": {
+          "title": "Filtre a linha do tempo do seu jeito",
+          "desc": "Crie regras por autor, texto, idioma, mídia, anexos e sinalizadores, e teste na página antes de salvar.",
+          "anchor": "filtering"
+        },
+        "appearance": {
+          "title": "Deixe com a sua cara",
+          "desc": "Temas, cores de destaque, fundos, fontes e efeitos para o X Plus — e, se quiser, para toda a interface do X.",
+          "anchor": "appearance"
+        }
+      }
+    },
+    "shots": {
+      "title": "Uma olhada rápida",
+      "lead": "Capturado em uma sessão real do x.com, conectado e com o userscript instalado.",
+      "panelAlt": "O painel de ajustes do X Plus com todas as abas",
+      "panelCaption": "Um painel para todos os recursos",
+      "translationAlt": "Uma publicação em russo traduzida no lugar, com o original a um clique",
+      "translationCaption": "Tradução no lugar, com o original a um clique",
+      "mediaAlt": "O seletor de download listando as versões do vídeo e seus bitrates",
+      "mediaCaption": "Cada versão do vídeo, com seu bitrate"
+    },
+    "install": {
+      "title": "Instale em um minuto",
+      "lead": "Você precisa de um gerenciador de userscripts. Se já tem um, vá para o passo 2.",
+      "step1Title": "Instale um gerenciador de userscripts",
+      "step1Desc": "Tampermonkey, Violentmonkey ou ScriptCat — qualquer um serve.",
+      "step2Title": "Adicione o X Plus",
+      "step2Desc": "Clique em Instalar e confirme no gerenciador. O script se atualiza sozinho a partir da branch main.",
+      "step3Title": "Abra o X",
+      "step3Desc": "Acesse x.com. Abra os ajustes com Ctrl + M ou pelo item X Plus no menu esquerdo.",
+      "managersTitle": "Instalar por URL",
+      "whereColumn": "Onde",
+      "rawLabel": "URL direta do userscript",
+      "autoUpdate": "O script instalado busca atualizações na branch main.",
+      "tampermonkey": "Painel → Utilities → Install from URL",
+      "violentmonkey": "Painel → + → Install from URL",
+      "scriptcat": "Install from URL com a URL direta",
+      "manual": "Crie um script novo e cole o arquivo"
+    },
+    "footer": {
+      "tagline": "Tradução, capturas, mídia, Shorts, limpeza, filtragem e aparência para o X.",
+      "disclaimer": "Sem vínculo com a X Corp. ou o Twitter."
+    }
+  }
+}

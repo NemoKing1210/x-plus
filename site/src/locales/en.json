@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "name": "English",
+    "title": "X Plus — translation, media download and improvements for X",
+    "description": "A userscript for X (x.com): translate posts in place, download videos and photos, read one post at a time, clean up the interface, filter the timeline and change the look."
+  },
+  "ui": {
+    "docs": "Documentation",
+    "install": "Install",
+    "github": "GitHub",
+    "language": "Language",
+    "nav": "Main",
+    "links": "Links",
+    "skipToContent": "Skip to content",
+    "backHome": "Back to home",
+    "onThisPage": "On this page",
+    "copyUrl": "Copy URL",
+    "copied": "Copied",
+    "version": "Version",
+    "license": "License",
+    "changelog": "Changelog",
+    "issues": "Issues"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Userscript for x.com",
+      "title": "X, with the parts you actually wanted.",
+      "lead": "Translate posts in place, download videos and photos, browse one post at a time, hide what you don't want to see and make X look like yours — from one settings panel.",
+      "install": "Install userscript",
+      "docs": "Read the docs",
+      "managers": "Works with Tampermonkey, Violentmonkey and ScriptCat.",
+      "disclaimer": "X Plus is an independent userscript. Not affiliated with X Corp."
+    },
+    "features": {
+      "title": "What it does",
+      "lead": "Seven independent features behind one settings panel. Turn on what you need.",
+      "learnMore": "Learn more",
+      "cards": {
+        "translation": {
+          "title": "Translate posts in place",
+          "desc": "Every post, reply and quoted post gets a Translate button. Choose Google, DeepL, Microsoft, OpenAI, Yandex or LibreTranslate, or translate automatically only the accounts you follow.",
+          "anchor": "translation"
+        },
+        "screenshot": {
+          "title": "Turn posts into images",
+          "desc": "Copy a post as a PNG, preview it first, save PNG or JPEG, or grab its text and link — with the current theme, media and translated text.",
+          "anchor": "screenshot"
+        },
+        "media": {
+          "title": "Download media in the quality you want",
+          "desc": "Videos, GIFs and photos from any post, with every rendition and its bitrate, file-name templates and a fast photo gallery.",
+          "anchor": "media-download"
+        },
+        "shorts": {
+          "title": "Read one post at a time",
+          "desc": "Shorts mode centres the current post, blurs its neighbours and steps with the wheel or the arrow keys, with optional auto-scroll and video handling.",
+          "anchor": "shorts-mode"
+        },
+        "interface": {
+          "title": "Clean up the interface",
+          "desc": "Hide promoted posts, view counts, Grok, the right column, menu entries, floating panels and more, with a live preview of every rule.",
+          "anchor": "interface"
+        },
+        "filtering": {
+          "title": "Filter the timeline your way",
+          "desc": "Build rules on author, text, language, media, attachments and flags, and test them on the page before saving.",
+          "anchor": "filtering"
+        },
+        "appearance": {
+          "title": "Make it yours",
+          "desc": "Themes, accent colours, backgrounds, fonts and effects for X Plus — and optionally for the whole X interface.",
+          "anchor": "appearance"
+        }
+      }
+    },
+    "shots": {
+      "title": "A quick look",
+      "lead": "Captured in a real, signed-in X session with the userscript installed.",
+      "panelAlt": "The X Plus settings panel with all of its tabs",
+      "panelCaption": "One panel for every feature",
+      "translationAlt": "A Russian post translated in place, with the original one click away",
+      "translationCaption": "Translation in place, with the original one click away",
+      "mediaAlt": "The download picker listing video renditions with their bitrates",
+      "mediaCaption": "Every video rendition, with its bitrate"
+    },
+    "install": {
+      "title": "Install in a minute",
+      "lead": "You need a userscript manager. If you already have one, skip to step 2.",
+      "step1Title": "Install a userscript manager",
+      "step1Desc": "Tampermonkey, Violentmonkey or ScriptCat — any of them works.",
+      "step2Title": "Add X Plus",
+      "step2Desc": "Press Install and confirm in your manager. The script updates itself from the main branch.",
+      "step3Title": "Open X",
+      "step3Desc": "Go to x.com. Open the settings with Ctrl + M or the X Plus entry in the left menu.",
+      "managersTitle": "Install from URL",
+      "whereColumn": "Where",
+      "rawLabel": "Raw userscript URL",
+      "autoUpdate": "The installed script checks for updates from the main branch.",
+      "tampermonkey": "Dashboard → Utilities → Install from URL",
+      "violentmonkey": "Dashboard → + → Install from URL",
+      "scriptcat": "Install from URL with the raw URL",
+      "manual": "Create a new script and paste the raw file"
+    },
+    "footer": {
+      "tagline": "Translation, screenshots, media, Shorts, clean-up, filtering and appearance for X.",
+      "disclaimer": "Not affiliated with X Corp. or Twitter."
+    }
+  }
+}
