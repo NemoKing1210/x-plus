@@ -29,13 +29,16 @@ permalink: "/{{ locale }}/index.html"
   <div class="container">
     <h2>{{ t.landing.features.title }}</h2>
     <p class="section__lead">{{ t.landing.features.lead }}</p>
-    <div class="cards">
+    <div class="features">
       {% for key, card in t.landing.features.cards %}
-      <article class="card">
-        <span class="card__icon">{{ icon(key) }}</span>
-        <h3>{{ card.title }}</h3>
-        <p>{{ card.desc }}</p>
-        <a class="card__link" href="{{ docsUrl }}#{{ card.anchor }}">{{ t.landing.features.learnMore }}</a>
+      {% set wide = key == 'translation' %}
+      <article class="feature feature--{{ key }}{% if wide %} feature--wide{% endif %}">
+        <a class="feature__link" href="{{ docsUrl }}#{{ card.anchor }}">
+          <span class="feature__icon">{{ icon(key) }}</span>
+          <h3 class="feature__title">{{ card.title }}</h3>
+          <p class="feature__desc">{{ card.desc }}</p>
+          <span class="feature__more">{{ t.landing.features.learnMore }} <span aria-hidden="true">→</span></span>
+        </a>
       </article>
       {% endfor %}
     </div>

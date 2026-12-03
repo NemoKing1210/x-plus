@@ -56,6 +56,23 @@ test('the quick look gallery is a lightbox with captions over the images', () =>
   }
 });
 
+test('the feature grid is a bento of tappable cards', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'index.html'));
+    const copy = localeJson(code);
+    assert.ok(html.includes('class="features"'), `${code}: grid`);
+    for (const [key, card] of Object.entries(copy.landing.features.cards)) {
+      assert.ok(html.includes(`class="feature feature--${key}`), `${code}: ${key} card`);
+      assert.ok(
+        html.includes(`class="feature__link" href="/x-plus/${code}/docs/#${card.anchor}"`),
+        `${code}: ${key} card links to its docs section`,
+      );
+    }
+    assert.ok(html.includes('feature--translation feature--wide'), `${code}: wide lead card`);
+    assert.ok(!html.includes('feature--appearance feature--wide'), `${code}: one wide card only`);
+  }
+});
+
 test('root page redirects by browser language', () => {
   const html = read(join(out, 'index.html'));
   assert.ok(html.includes('location.replace'));
