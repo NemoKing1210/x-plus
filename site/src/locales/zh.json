@@ -81,7 +81,21 @@
       "translationAlt": "原位翻译的俄语帖子，一键查看原文",
       "translationCaption": "原位翻译，一键查看原文",
       "mediaAlt": "列出视频版本及其码率的下载选择器",
-      "mediaCaption": "每个视频版本及其码率"
+      "mediaCaption": "每个视频版本及其码率",
+      "panelTag": "设置",
+      "translationTag": "翻译",
+      "mediaTag": "媒体",
+      "appearanceTag": "外观",
+      "filteringTag": "过滤",
+      "shortsTag": "Shorts",
+      "appearanceAlt": "外观标签页，紫色强调色和着色背景已应用到 X",
+      "appearanceCaption": "你的配色，用于 X Plus，也用于 X",
+      "filteringAlt": "过滤标签页，含一条规则及其条件",
+      "filteringCaption": "隐藏你不想看的内容",
+      "shortsAlt": "Shorts 模式：当前帖子居中，相邻帖子模糊",
+      "shortsCaption": "一次只看一条帖子，远离噪音",
+      "hint": "点击任意图片可查看大图。",
+      "close": "关闭"
     },
     "install": {
       "title": "一分钟完成安装",

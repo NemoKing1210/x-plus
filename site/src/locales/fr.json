@@ -81,7 +81,21 @@
       "translationAlt": "Une publication en russe traduite sur place, l'original à un clic",
       "translationCaption": "Traduction sur place, l'original à un clic",
       "mediaAlt": "Le sélecteur de téléchargement listant les versions vidéo et leurs débits",
-      "mediaCaption": "Chaque version vidéo, avec son débit"
+      "mediaCaption": "Chaque version vidéo, avec son débit",
+      "panelTag": "Réglages",
+      "translationTag": "Traduction",
+      "mediaTag": "Médias",
+      "appearanceTag": "Apparence",
+      "filteringTag": "Filtrage",
+      "shortsTag": "Shorts",
+      "appearanceAlt": "L’onglet Apparence avec un accent violet et un fond teinté appliqués à X",
+      "appearanceCaption": "Vos couleurs, sur X Plus et sur X",
+      "filteringAlt": "L’onglet Filtrage avec une règle et ses conditions",
+      "filteringCaption": "Masquez ce que vous ne voulez pas lire",
+      "shortsAlt": "Mode Shorts avec la publication courante centrée et ses voisines floutées",
+      "shortsCaption": "Une publication à la fois, sans bruit",
+      "hint": "Cliquez sur une image pour l’afficher en grand.",
+      "close": "Fermer"
     },
     "install": {
       "title": "Installation en une minute",

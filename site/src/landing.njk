@@ -47,21 +47,38 @@ permalink: "/{{ locale }}/index.html"
     <h2>{{ t.landing.shots.title }}</h2>
     <p class="section__lead">{{ t.landing.shots.lead }}</p>
     <div class="shots">
-      <figure class="shot">
-        <img src="{{ '/assets/screenshots/settings-panel.png' | url }}" width="1600" height="1000" alt="{{ t.landing.shots.panelAlt }}" loading="lazy">
-        <figcaption>{{ t.landing.shots.panelCaption }}</figcaption>
+      {% set images = [
+        { src: 'settings-panel.png', width: 1600, height: 1000, alt: t.landing.shots.panelAlt, caption: t.landing.shots.panelCaption, tag: t.landing.shots.panelTag },
+        { src: 'translation.png', width: 655, height: 616, alt: t.landing.shots.translationAlt, caption: t.landing.shots.translationCaption, tag: t.landing.shots.translationTag },
+        { src: 'media-download.png', width: 679, height: 731, alt: t.landing.shots.mediaAlt, caption: t.landing.shots.mediaCaption, tag: t.landing.shots.mediaTag },
+        { src: 'appearance.png', width: 1600, height: 1000, alt: t.landing.shots.appearanceAlt, caption: t.landing.shots.appearanceCaption, tag: t.landing.shots.appearanceTag },
+        { src: 'filtering.png', width: 1600, height: 1000, alt: t.landing.shots.filteringAlt, caption: t.landing.shots.filteringCaption, tag: t.landing.shots.filteringTag },
+        { src: 'shorts.png', width: 961, height: 1000, alt: t.landing.shots.shortsAlt, caption: t.landing.shots.shortsCaption, tag: t.landing.shots.shortsTag }
+      ] %}
+      {% for image in images %}
+      <figure class="shot shot--{{ image.src.split('.')[0] }}">
+        <a class="shot__frame" href="{{ ('/assets/screenshots/' ~ image.src) | url }}" data-lightbox-src="{{ ('/assets/screenshots/' ~ image.src) | url }}" data-lightbox-caption="{{ image.caption }}">
+          <img src="{{ ('/assets/screenshots/' ~ image.src) | url }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ image.alt }}" loading="lazy">
+          <figcaption class="shot__caption">
+            <span class="shot__tag">{{ image.tag }}</span>
+            <span class="shot__text">{{ image.caption }}</span>
+            <span class="shot__zoom" aria-hidden="true">{{ icon('expand') }}</span>
+          </figcaption>
+        </a>
       </figure>
-      <figure class="shot">
-        <img src="{{ '/assets/screenshots/translation.png' | url }}" width="655" height="616" alt="{{ t.landing.shots.translationAlt }}" loading="lazy">
-        <figcaption>{{ t.landing.shots.translationCaption }}</figcaption>
-      </figure>
-      <figure class="shot">
-        <img src="{{ '/assets/screenshots/media-download.png' | url }}" width="679" height="731" alt="{{ t.landing.shots.mediaAlt }}" loading="lazy">
-        <figcaption>{{ t.landing.shots.mediaCaption }}</figcaption>
-      </figure>
+      {% endfor %}
     </div>
+    <p class="shots__hint">{{ t.landing.shots.hint }}</p>
   </div>
 </section>
+
+<div class="lightbox" data-lightbox hidden>
+  <button class="lightbox__close" type="button" data-lightbox-close aria-label="{{ t.landing.shots.close }}">{{ icon('close') }}</button>
+  <figure class="lightbox__figure">
+    <img data-lightbox-image src="" alt="">
+    <figcaption class="lightbox__caption" data-lightbox-text></figcaption>
+  </figure>
+</div>
 
 <section id="install" class="section">
   <div class="container">

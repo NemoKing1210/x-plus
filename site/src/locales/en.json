@@ -81,7 +81,21 @@
       "translationAlt": "A Russian post translated in place, with the original one click away",
       "translationCaption": "Translation in place, with the original one click away",
       "mediaAlt": "The download picker listing video renditions with their bitrates",
-      "mediaCaption": "Every video rendition, with its bitrate"
+      "mediaCaption": "Every video rendition, with its bitrate",
+      "panelTag": "Settings",
+      "translationTag": "Translation",
+      "mediaTag": "Media",
+      "appearanceTag": "Appearance",
+      "filteringTag": "Filtering",
+      "shortsTag": "Shorts",
+      "appearanceAlt": "The Appearance tab with a violet accent and a tinted background applied to X",
+      "appearanceCaption": "Your colors, on X Plus and on X",
+      "filteringAlt": "The Filtering tab with a rule and its conditions",
+      "filteringCaption": "Hide what you do not want to read",
+      "shortsAlt": "Shorts mode with the current post centred and its neighbours blurred",
+      "shortsCaption": "One post at a time, without the noise",
+      "hint": "Click any image to see it full size.",
+      "close": "Close"
     },
     "install": {
       "title": "Install in a minute",

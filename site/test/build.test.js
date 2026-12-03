@@ -40,6 +40,22 @@ test('build produces a landing page per locale', () => {
   }
 });
 
+test('the quick look gallery is a lightbox with captions over the images', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'index.html'));
+    const copy = localeJson(code);
+    assert.ok(html.includes('class="shot__frame"'), `${code}: framed image`);
+    assert.ok(html.includes('class="shot__caption"'), `${code}: caption over the image`);
+    assert.ok(html.includes(`data-lightbox-src="/x-plus/assets/screenshots/settings-panel.png"`), `${code}: opens the panel`);
+    assert.ok(html.includes('data-lightbox-close'), `${code}: lightbox close`);
+    assert.ok(
+      html.includes(`data-lightbox-close aria-label="${copy.landing.shots.close}"`),
+      `${code}: labeled close button`,
+    );
+    assert.ok(html.includes(copy.landing.shots.panelCaption), `${code}: caption copy`);
+  }
+});
+
 test('root page redirects by browser language', () => {
   const html = read(join(out, 'index.html'));
   assert.ok(html.includes('location.replace'));

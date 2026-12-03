@@ -81,7 +81,21 @@
       "translationAlt": "Ein russischer Beitrag direkt übersetzt, das Original nur einen Klick entfernt",
       "translationCaption": "Übersetzung direkt im Beitrag, das Original nur einen Klick entfernt",
       "mediaAlt": "Die Download-Auswahl mit Videoversionen und ihren Bitraten",
-      "mediaCaption": "Jede Videoversion mit ihrer Bitrate"
+      "mediaCaption": "Jede Videoversion mit ihrer Bitrate",
+      "panelTag": "Einstellungen",
+      "translationTag": "Übersetzung",
+      "mediaTag": "Medien",
+      "appearanceTag": "Aussehen",
+      "filteringTag": "Filterung",
+      "shortsTag": "Shorts",
+      "appearanceAlt": "Der Tab „Aussehen“ mit violettem Akzent und getöntem Hintergrund, auf X angewendet",
+      "appearanceCaption": "Deine Farben – in X Plus und in X",
+      "filteringAlt": "Der Tab „Filterung“ mit einer Regel und ihren Bedingungen",
+      "filteringCaption": "Blende aus, was du nicht lesen willst",
+      "shortsAlt": "Shorts-Modus mit dem aktuellen Beitrag in der Mitte und unscharfen Nachbarn",
+      "shortsCaption": "Ein Beitrag nach dem anderen, ohne Lärm",
+      "hint": "Klicke auf ein Bild, um es in voller Größe zu sehen.",
+      "close": "Schließen"
     },
     "install": {
       "title": "Installation in einer Minute",

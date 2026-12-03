@@ -13,6 +13,49 @@ document.addEventListener('click', async (event) => {
   }
 });
 
+function initLightbox() {
+  const box = document.querySelector('[data-lightbox]');
+  if (!box) return;
+  const image = box.querySelector('[data-lightbox-image]');
+  const text = box.querySelector('[data-lightbox-text]');
+  const close = box.querySelector('[data-lightbox-close]');
+  let opener = null;
+
+  const shut = () => {
+    if (box.hidden) return;
+    box.hidden = true;
+    document.body.classList.remove('lightbox-open');
+    image.removeAttribute('src');
+    opener?.focus();
+    opener = null;
+  };
+
+  const show = (link) => {
+    opener = link;
+    image.src = link.dataset.lightboxSrc;
+    const img = link.querySelector('img');
+    if (img) image.alt = img.alt;
+    text.textContent = link.dataset.lightboxCaption || '';
+    box.hidden = false;
+    document.body.classList.add('lightbox-open');
+    close.focus();
+  };
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-lightbox-src]');
+    if (link) {
+      event.preventDefault();
+      show(link);
+      return;
+    }
+    if (event.target.closest('[data-lightbox-close]') || event.target === box) shut();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') shut();
+  });
+}
+
 function initDocsToc() {
   const toc = document.querySelector('[data-docs-toc]');
   if (!toc) return;
@@ -77,7 +120,11 @@ function initDocsToc() {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initDocsToc, { once: true });
+  document.addEventListener('DOMContentLoaded', () => {
+    initLightbox();
+    initDocsToc();
+  }, { once: true });
 } else {
+  initLightbox();
   initDocsToc();
 }

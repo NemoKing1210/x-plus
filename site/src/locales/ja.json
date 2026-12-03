@@ -81,7 +81,21 @@
       "translationAlt": "その場で翻訳されたロシア語の投稿。ワンクリックで原文を表示",
       "translationCaption": "その場で翻訳、ワンクリックで原文",
       "mediaAlt": "動画の各バージョンとビットレートを表示するダウンロード選択画面",
-      "mediaCaption": "各動画バージョンとビットレート"
+      "mediaCaption": "各動画バージョンとビットレート",
+      "panelTag": "設定",
+      "translationTag": "翻訳",
+      "mediaTag": "メディア",
+      "appearanceTag": "外観",
+      "filteringTag": "フィルター",
+      "shortsTag": "ショート",
+      "appearanceAlt": "紫のアクセントと色付き背景を X に適用した「外観」タブ",
+      "appearanceCaption": "あなたの色を、X Plus でも X でも",
+      "filteringAlt": "ルールと条件を含む「フィルター」タブ",
+      "filteringCaption": "読みたくないものを隠す",
+      "shortsAlt": "現在の投稿を中央に、隣をぼかしたショートモード",
+      "shortsCaption": "1 件ずつ、雑音なしで",
+      "hint": "画像をクリックすると拡大表示します。",
+      "close": "閉じる"
     },
     "install": {
       "title": "1 分でインストール",
