@@ -27,12 +27,20 @@ function findSideNavs() {
 }
 
 
+/** One observer at a time: X replaces the whole nav on a re-render, and an
+ *  observer attached to the old (detached) nav would keep it in memory. */
+let hoverObserver = null;
+let hoverNav = null;
+/** Nav bars we already learned the hover class from: no need to watch them again. */
+const learnedNavs = new WeakSet();
+
 /** Learn the live hover class from native rows (X renames r-* hashes over time). */
 function observeNativeNavHoverClass(nav) {
   // The modern build styles the row with CSS: nothing to learn, nothing to mirror.
   if (!navUsesHoverClass(getGeneration())) return;
-  if (nav.dataset.xpHoverObs === '1') return;
-  nav.dataset.xpHoverObs = '1';
+  if (learnedNavs.has(nav) || hoverNav === nav) return;
+  hoverObserver?.disconnect();
+  hoverNav = nav;
   const observer = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
       if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') continue;
@@ -50,7 +58,12 @@ function observeNativeNavHoverClass(nav) {
         navHoverClass = added[0];
         // Learned once per navigation bar: stop observing class churn on the
         // whole sidebar for the rest of the session.
+        learnedNavs.add(nav);
         observer.disconnect();
+        if (hoverObserver === observer) {
+          hoverObserver = null;
+          hoverNav = null;
+        }
         break;
       }
     }
@@ -61,6 +74,7 @@ function observeNativeNavHoverClass(nav) {
     attributeFilter: ['class'],
     attributeOldValue: true,
   });
+  hoverObserver = observer;
 }
 
 const navHoverPill = (btn) =>
@@ -142,8 +156,11 @@ function buildNavButton(template) {
   return btn;
 }
 
-/** Remove our row (feature switched off). */
+/** Remove our row (feature switched off) and stop watching the old nav. */
 export function removeNavButton() {
+  hoverObserver?.disconnect();
+  hoverObserver = null;
+  hoverNav = null;
   document.querySelectorAll(`[${NAV_ATTR}]`).forEach((node) => node.remove());
 }
 

@@ -113,7 +113,7 @@ test('a narrow window gives the panel the whole viewport', () => {
   assert.match(body, /max-width:\s*none/);
   assert.match(body, /box-shadow:\s*none/);
   assert.match(ruleBody('.xp-settings-dock.is-full .xp-settings-dock__resizer {'), /display:\s*none/);
-  assert.match(panelSource, /useFullDock\(layoutWidth\(\)\)/);
+  assert.match(panelSource, /useFullDock\(viewport\)/);
   assert.match(panelSource, /toggle\('is-full', full\)/);
   assert.match(panelSource, /full \? 0 : state\.width \+ DOCK_GAP/);
 });
@@ -124,7 +124,7 @@ test('a narrow panel keeps an icon rail instead of covering the page', () => {
   assert.ok(DOCK_COMPACT > DOCK_MIN);
   // In the full mode the rail was not resized, so the compact check must use
   // the effective (viewport) width, not the remembered one.
-  assert.match(panelSource, /const effective = full \? layoutWidth\(\) : state\.width/);
+  assert.match(panelSource, /const effective = full \? viewport : state\.width/);
 });
 
 test('the search field lives in the panel header', () => {

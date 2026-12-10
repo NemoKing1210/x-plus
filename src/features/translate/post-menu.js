@@ -41,18 +41,22 @@ const MENU_SIGNALS = [
 function isTweetActionMenu(menu) {
   if (!(menu instanceof Element)) return false;
   if (menu.querySelector(`[${ATTR.menu}]`)) return true;
-
-  const items = menu.querySelectorAll('[role="menuitem"]');
-  if (!items.length) return false;
-
-  const text = (menu.textContent || '').toLowerCase();
-  if (MENU_SIGNALS.some((signal) => text.includes(signal))) return true;
+  if (!menu.querySelector('[role="menuitem"]')) return false;
+  if (menuLooksLikeTweet(menu)) return true;
 
   // Fallback: a post's ⋮ button was expanded nearby.
   return dom.getArticles(document).some((article) => {
     const trigger = dom.getPostMenuTrigger(article);
     return Boolean(trigger && dom.isMenuOpen(trigger));
   });
+}
+
+/** Whether the menu's own items already prove it is a post's action menu. */
+function menuLooksLikeTweet(menu) {
+  if (menu.querySelector(`[${ATTR.menu}]`)) return true;
+  if (!menu.querySelector('[role="menuitem"]')) return false;
+  const text = (menu.textContent || '').toLowerCase();
+  return MENU_SIGNALS.some((signal) => text.includes(signal));
 }
 
 function buildMenuShell(kind, label, iconName, onClick) {
@@ -158,6 +162,9 @@ function removeMenuItems() {
   document.querySelectorAll(`[${ATTR.menu}]`).forEach((node) => node.remove());
 }
 
+const isVisible = (node) =>
+  typeof node.getClientRects === 'function' && node.getClientRects().length > 0;
+
 export function scanPostMenus() {
   if (!cfg().enabled) {
     removeMenuItems();
@@ -167,6 +174,10 @@ export function scanPostMenus() {
   // expensive trigger / author lookups when no menu is open (the common case).
   const menus = dom.getMenus(document);
   if (!menus.length) return;
+  // X keeps closed menus (the nav "More" menu) mounted. Skip the expensive
+  // trigger / article scan unless a menu is on screen or already looks like a
+  // post menu; opening one mounts/updates its items and triggers a new scan.
+  if (!menus.some((menu) => isVisible(menu) || menuLooksLikeTweet(menu))) return;
 
   const trigger = findOpenDropdownTrigger();
   const handle = resolveHandleFromDropdownTrigger(trigger);

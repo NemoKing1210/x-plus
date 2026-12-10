@@ -583,14 +583,39 @@ test('modern getGrokButton finds the button carrying the Grok icon', () => {
 
 test('modern getNavItem finds the logo above the nav on the home column', () => {
   // The home column keeps the logo in a spacer that is a sibling of the <nav>.
-  const navHome = { querySelector: () => null };
+  const navHome = { querySelector: () => null, textContent: 'Home' };
   const nav = { querySelector: () => navHome, querySelectorAll: () => [navHome] };
-  const logo = { querySelector: (selector) => (selector === 'svg[data-icon="icon-logo-x"]' ? {} : null) };
+  const logo = {
+    textContent: '',
+    querySelector: (selector) => (selector === 'svg' ? {} : null),
+  };
   const root = {
     querySelectorAll: (selector) =>
       selector === 'nav' ? [nav] : selector === 'a[href="/home"]' ? [logo, navHome] : [],
   };
   assert.equal(modern.api.getNavItem(root, 'logo'), logo);
+});
+
+test('modern getNavLogos returns every logo anchor, not the first one', () => {
+  // The visible column logo no longer carries `data-icon="icon-logo-x"`, and X
+  // keeps a hidden second logo mounted for narrow windows: both must be found,
+  // while the Home row (same href, but labelled) stays out.
+  const visible = { textContent: '', querySelector: (s) => (s === 'svg' ? {} : null) };
+  const homeRow = { textContent: 'Home', querySelector: (s) => (s === 'svg' ? {} : null) };
+  const hidden = {
+    textContent: '',
+    querySelector: (s) => (s === 'svg[data-icon="icon-logo-x"]' || s === 'svg' ? {} : null),
+  };
+  const root = { querySelectorAll: () => [visible, homeRow, hidden] };
+  assert.deepEqual(modern.api.getNavLogos(root), [visible, hidden]);
+  assert.equal(modern.api.getNavItem(root, 'logo'), visible);
+});
+
+test('legacy getNavLogos scopes the logo to the banner heading', () => {
+  const logo = { tag: 'a' };
+  const banner = { querySelectorAll: (selector) => (selector === 'h1 a[href="/home"]' ? [logo] : []) };
+  const root = { querySelector: (selector) => (selector === 'header[role="banner"]' ? banner : null) };
+  assert.deepEqual(legacy.api.getNavLogos(root), [logo]);
 });
 
 test('modern getAuthorHeader reaches the actions row of a headerless post', () => {

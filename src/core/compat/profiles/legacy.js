@@ -592,6 +592,12 @@ const api = {
     );
   },
 
+  getNavLogos(root) {
+    const scope = root?.querySelector?.('header[role="banner"]') || root;
+    if (!scope?.querySelectorAll) return [];
+    return [...scope.querySelectorAll('h1 a[href="/home"]')];
+  },
+
   getNavItem(root, kind) {
     const scope = root.querySelector?.('header[role="banner"]') || root;
     const selector = NAV_ITEM_SELECTORS[kind];

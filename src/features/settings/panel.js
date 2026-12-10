@@ -7,7 +7,7 @@ import {
 import { getFeatures } from '../../core/features.js';
 import {
   getDefaults,
-  getSettings,
+  persistedSettings,
   previewSettings,
   saveSettings,
   snapshotSettings,
@@ -110,18 +110,24 @@ function syncGeometry() {
  * beside it: the page shift goes to zero and the whole rail fits (`is-compact`
  * depends on the effective width, not on the remembered one).
  */
-function syncDockMode() {
+function syncDockMode(viewport = layoutWidth()) {
   if (!state) return;
-  const full = useFullDock(layoutWidth());
-  const effective = full ? layoutWidth() : state.width;
+  const full = useFullDock(viewport);
+  const effective = full ? viewport : state.width;
   const compact = effective < DOCK_COMPACT;
+  const modeChanged = full !== state.full || compact !== state.compact;
   state.full = full;
   state.compact = compact;
   state.root.classList.toggle('is-full', full);
   state.root.classList.toggle('is-compact', compact);
   document.documentElement.classList.add('xp-settings-docked');
   setVar('--xp-settings-dock', `${full ? 0 : state.width + DOCK_GAP}px`);
-  moveInk();
+  // The pill's geometry only depends on the rail mode: re-measuring it on
+  // every pointer frame of a resize was a forced layout per frame.
+  if (modeChanged || !state.inkReady) {
+    state.inkReady = true;
+    moveInk();
+  }
 }
 
 function applyWidth(width, { persist = false } = {}) {
@@ -213,7 +219,7 @@ function ensurePanel(tab) {
   const view = renderTab(tab, {
     draft: state.draft,
     featureId: tab.featureId,
-    onChange: onDraftChange,
+    onChange: () => onDraftChange(tab.featureId),
     rerender: rerenderAll,
   });
   panel.appendChild(view.root);
@@ -280,7 +286,8 @@ function rerenderAll() {
 /* ------------------------------------------------------------------ */
 
 /** Every draft edit previews on the page (debounced) and refreshes the header. */
-function onDraftChange() {
+function onDraftChange(featureId) {
+  if (featureId) state?.dirtyFeatures.add(featureId);
   schedulePreview();
   updateHeader();
 }
@@ -293,7 +300,7 @@ const flushPreview = () => {
 
 function applyPreview() {
   if (!state || state.saving) return;
-  previewSettings(state.draft);
+  previewSettings(state.draft, state.dirtyFeatures);
   updateDirty();
 }
 
@@ -311,7 +318,10 @@ function updateHeader() {
 
 function isDirty() {
   if (!state) return false;
-  return JSON.stringify(state.draft) !== JSON.stringify(state.baseline);
+  // Baseline is fixed for the lifetime of the panel: serialize it once instead
+  // of on every keystroke and every header refresh.
+  state.baselineJson ??= JSON.stringify(state.baseline);
+  return JSON.stringify(state.draft) !== state.baselineJson;
 }
 
 function updateDirty() {
@@ -341,6 +351,7 @@ function setActiveResult(index, scroll = true) {
 }
 
 function renderResults() {
+  if (!state?.search) return;
   const { search } = state;
   const query = search.input.value;
   const tokens = tokenize(query);
@@ -384,8 +395,12 @@ function renderResults() {
   setActiveResult(0, false);
 }
 
+/** Typing re-renders the result list; coalesce keystrokes into one pass. */
+const scheduleResults = debounce(renderResults, 90);
+
 function clearSearch() {
   if (!state?.search) return;
+  scheduleResults.cancel();
   state.search.input.value = '';
   renderResults();
 }
@@ -441,7 +456,7 @@ function buildSearch() {
   results.setAttribute('role', 'listbox');
   results.setAttribute('aria-label', t('panel.search'));
 
-  input.addEventListener('input', renderResults);
+  input.addEventListener('input', scheduleResults);
   clear.addEventListener('click', () => {
     clearSearch();
     input.focus();
@@ -451,8 +466,11 @@ function buildSearch() {
     if (!search) return;
     if (event.key === 'ArrowDown') setActiveResult(search.active + 1);
     else if (event.key === 'ArrowUp') setActiveResult(search.active - 1);
-    else if (event.key === 'Enter' && search.found[search.active]) jumpTo(search.found[search.active]);
-    else return;
+    else if (event.key === 'Enter') {
+      // The list is debounced; Enter right after typing must use fresh results.
+      renderResults();
+      if (search.found[search.active]) jumpTo(search.found[search.active]);
+    } else return;
     event.preventDefault();
   });
 
@@ -472,6 +490,7 @@ export function closeSettings() {
 function finish({ restore }) {
   if (!state) return;
   schedulePreview.cancel();
+  scheduleResults.cancel();
   const snapshot = state;
   state = null;
 
@@ -482,7 +501,10 @@ function finish({ restore }) {
     viewportFrame = 0;
   }
   endPeek();
-  if (restore && snapshot.baseline) previewSettings(snapshot.baseline);
+  // Cancel/close must undo the draft preview but keep what the user changed on
+  // the page meanwhile (a quick action writes through `updateFeatureSettings`).
+  // Restoring the open-time snapshot would silently revert those writes.
+  if (restore) previewSettings(persistedSettings());
 
   snapshot.root.classList.remove('is-open');
   snapshot.root.classList.add('is-closing');
@@ -542,11 +564,27 @@ function onKeyDown(event) {
   closeSettings();
 }
 
+/**
+ * Save the draft without clobbering sections the user did not edit. Quick
+ * actions in the page write straight to the persisted settings while the panel
+ * is open; saving the open-time copy would revert them. Only sections whose
+ * value differs from the open-time baseline come from the draft.
+ */
+function mergeDraft(state) {
+  const persisted = persistedSettings();
+  const result = {};
+  for (const id of Object.keys(state.draft)) {
+    const edited = JSON.stringify(state.draft[id]) !== JSON.stringify(state.baseline[id]);
+    result[id] = edited ? state.draft[id] : persisted[id] ?? state.draft[id];
+  }
+  return result;
+}
+
 function save() {
   if (!state) return;
   flushPreview();
   state.saving = true;
-  saveSettings(state.draft);
+  saveSettings(mergeDraft(state));
   showToast(t('panel.saved'), { type: 'success' });
   finish({ restore: false });
 }
@@ -560,6 +598,8 @@ async function reset() {
   });
   if (!confirmed || !state) return;
   state.draft = getDefaults();
+  // Every section changed: the preview must normalize all of them.
+  state.dirtyFeatures = new Set(Object.keys(state.draft));
   rerenderAll();
   flushPreview();
 }
@@ -572,7 +612,9 @@ export function reloadDraft() {
   if (!state) return;
   schedulePreview.cancel();
   state.baseline = snapshotSettings();
+  state.baselineJson = null;
   state.draft = clone(state.baseline);
+  state.dirtyFeatures.clear();
   rerenderAll();
 }
 
@@ -583,12 +625,14 @@ export function reloadDraft() {
 function bindResizer(resizer) {
   let drag = null;
 
-  const widthAt = (clientX) => clampDockWidth(layoutWidth() - clientX, window.innerWidth);
+  const widthAt = (clientX, viewport = layoutWidth()) => clampDockWidth(viewport - clientX, viewport);
 
   resizer.addEventListener('pointerdown', (event) => {
     if (!state || event.button !== 0) return;
     event.preventDefault();
-    drag = { id: event.pointerId, frame: 0, pending: 0 };
+    // The viewport cannot change during a drag: read it once instead of on
+    // every pointer event (clientWidth forces a layout).
+    drag = { id: event.pointerId, frame: 0, pending: 0, viewport: layoutWidth() };
     resizer.setPointerCapture(event.pointerId);
     resizer.classList.add('is-active');
     document.documentElement.classList.add('xp-settings-resizing');
@@ -596,7 +640,7 @@ function bindResizer(resizer) {
 
   resizer.addEventListener('pointermove', (event) => {
     if (!drag || !state) return;
-    drag.pending = widthAt(event.clientX);
+    drag.pending = widthAt(event.clientX, drag.viewport);
     if (drag.frame) return;
     drag.frame = requestAnimationFrame(() => {
       if (!drag || !state) return;
@@ -604,7 +648,7 @@ function bindResizer(resizer) {
       state.width = drag.pending;
       syncGeometry();
       // The page shift may need a different mode while dragging.
-      syncDockMode();
+      syncDockMode(drag.viewport);
     });
   });
 
@@ -790,6 +834,7 @@ export function openSettings(tabId) {
     compact: false,
     full: false,
     saving: false,
+    dirtyFeatures: new Set(),
   };
 
   syncGeometry();

@@ -113,6 +113,13 @@ function hideFloatingPeekBadge(postEl) {
   peekUiByPost.delete(postEl);
 }
 
+/** Drop badges whose post X removed from the page (the listeners would leak otherwise). */
+export function prunePeekBadges() {
+  for (const postEl of [...peekUiByPost.keys()]) {
+    if (!postEl.isConnected) hideFloatingPeekBadge(postEl);
+  }
+}
+
 function showFloatingPeekBadge(postEl, code) {
   hideFloatingPeekBadge(postEl);
   const label = formatPeekLangLabel(code);

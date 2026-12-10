@@ -1,5 +1,6 @@
 import { dom } from '../../core/compat/index.js';
 import { UI_ATTR } from '../../core/constants.js';
+import { onRecords } from '../../core/scan.js';
 import { createCellMarks, MARK_ATTR } from './cell-marks.js';
 import { readPost, focalArticleFor } from './facts.js';
 import { compileRules, postMatches } from './match.js';
@@ -26,7 +27,9 @@ const PEEK_CSS = `[${PEEK_ATTR}]{outline:2px solid var(--xp-accent,#1d9bf0)!impo
 
 /** @type {ReturnType<typeof compileRules>} */
 let rules = [];
-let observer = null;
+/** Settings signature of the last compile, so a value-only edit skips the full pass. */
+let lastSignature = null;
+let unsubscribe = null;
 const dirty = new Set();
 let frame = 0;
 /** post → cell claims; a shared cell stays marked while any post needs it. */
@@ -67,7 +70,12 @@ function process(article, focal) {
   const facts = readPost(post, focal);
   const hit = facts ? postMatches(rules, facts) : false;
   if (hit) marked.claim(post, cell);
-  else marked.release(post);
+  else {
+    marked.release(post);
+    // The cell may have been recycled for this (non-matching) post: drop the
+    // claims of posts that are no longer inside it so it becomes visible.
+    marked.prune(cell);
+  }
 }
 
 /** Process queued posts; whatever does not fit the budget moves to the next frame. */
@@ -86,14 +94,19 @@ function flush() {
 }
 
 function onMutations(records) {
+  let removed = false;
   for (const record of records) {
+    const target = record.target?.nodeType === 1 ? record.target : record.target?.parentElement;
+    // Everything that happens inside our own chrome is not a post change.
+    if (target?.closest?.(`[${UI_ATTR}]`)) continue;
+    if (record.removedNodes.length) removed = true;
     for (const node of record.addedNodes) {
       if (node.nodeType !== 1) continue;
+      // Our own UI inside a post must not re-read that post.
+      if (node.closest?.(`[${UI_ATTR}]`)) continue;
       const owner = dom.getPostArticle(node);
       if (owner) {
-        // The added node may be our own UI inside a post: ignore it, but not
-        // the article that happens to contain it.
-        if (!node.closest(`[${UI_ATTR}]`)) dirty.add(owner);
+        dirty.add(owner);
         continue;
       }
       for (const article of dom.getArticles(node)) {
@@ -101,17 +114,17 @@ function onMutations(records) {
       }
     }
   }
+  if (removed) marked.pruneDetached();
   // Same task as the mutation, before paint: nothing flashes.
   if (dirty.size && !frame) flush();
 }
 
 function setObserving(on) {
-  if (on && !observer) {
-    observer = new MutationObserver(onMutations);
-    observer.observe(document.documentElement, { childList: true, subtree: true });
-  } else if (!on && observer) {
-    observer.disconnect();
-    observer = null;
+  if (on && !unsubscribe) {
+    unsubscribe = onRecords(onMutations);
+  } else if (!on && unsubscribe) {
+    unsubscribe();
+    unsubscribe = null;
     dirty.clear();
     if (frame) {
       cancelAnimationFrame(frame);
@@ -122,14 +135,19 @@ function setObserving(on) {
 
 /** Apply a settings section: compile, write CSS, watch (or stop) and re-check. */
 export function sync(cfg) {
+  const signature = JSON.stringify({ enabled: Boolean(cfg.enabled), rules: cfg.rules || [] });
+  if (signature === lastSignature) return;
+  lastSignature = signature;
   rules = compileRules(cfg);
   if (!rules.length) {
     setObserving(false);
     clearMarks();
-    ensureStyle(STYLE_ID).textContent = '';
+    const style = ensureStyle(STYLE_ID);
+    if (style.textContent) style.textContent = '';
     return;
   }
-  ensureStyle(STYLE_ID).textContent = HIDE_CSS;
+  const style = ensureStyle(STYLE_ID);
+  if (style.textContent !== HIDE_CSS) style.textContent = HIDE_CSS;
   setObserving(true);
   for (const article of dom.getArticles(document)) dirty.add(article);
   if (!frame) flush();

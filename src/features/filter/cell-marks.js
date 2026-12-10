@@ -21,11 +21,27 @@ export function createCellMarks(attr = MARK_ATTR) {
     cell.removeAttribute?.(attr);
   };
 
+  const isStale = (cell, post) =>
+    post?.isConnected === false || (typeof cell.contains === 'function' && cell.contains(post) === false);
+
+  /**
+   * Drop claims that no longer describe the DOM. X reuses a timeline cell for a
+   * different post: the old post is no longer inside it (or left the document),
+   * and keeping its claim would leave the recycled cell hidden.
+   */
+  const prune = (cell) => {
+    const posts = postsOf.get(cell);
+    if (!posts) return;
+    for (const post of [...posts]) if (isStale(cell, post)) removeFrom(cell, post);
+  };
+
   return {
     /** Remember that `post` hides `cell`, releasing any cell it claimed before. */
     claim(post, cell) {
       const previous = cellOf.get(post);
       if (previous && previous !== cell) removeFrom(previous, post);
+      prune(cell);
+      if (cell.isConnected === false) return;
       cellOf.set(post, cell);
       let posts = postsOf.get(cell);
       if (!posts) {
@@ -43,6 +59,20 @@ export function createCellMarks(attr = MARK_ATTR) {
       if (!cell) return;
       cellOf.delete(post);
       removeFrom(cell, post);
+    },
+
+    /** Re-check one cell's claims (a recycled cell may now hold another post). */
+    prune,
+
+    /** Forget marks whose cell left the document (X removes off-screen cells). */
+    pruneDetached() {
+      for (const cell of [...cells]) {
+        if (cell.isConnected === false) {
+          postsOf.delete(cell);
+          cells.delete(cell);
+          cell.removeAttribute?.(attr);
+        }
+      }
     },
 
     /** Forget every mark (rules disabled, or the page was rebuilt). */

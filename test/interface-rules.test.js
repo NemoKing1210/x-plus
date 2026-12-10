@@ -69,7 +69,14 @@ test('the logo rule maps to a wrapper only while it holds the logo alone', () =>
       querySelector: (selector) => (selector === 'a[href="/home"]' ? link : null),
       querySelectorAll: (selector) => (selector === 'a[href="/home"]' ? [link] : []),
     };
-    return { wrapper, heading, root: { querySelectorAll: (selector) => (selector === 'nav' ? [nav] : []) } };
+    return {
+      wrapper,
+      heading,
+      root: {
+        querySelectorAll: (selector) =>
+          selector === 'nav' ? [nav] : selector === 'a[href="/home"]' ? [link] : [],
+      },
+    };
   };
   const rule = RULES.find((candidate) => ruleId(candidate) === 'nav.logo');
 

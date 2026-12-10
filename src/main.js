@@ -44,7 +44,7 @@ function boot() {
 
   initCompat();
   syncPostPage();
-  loadSettings();
+  // Settings were loaded at document-start; re-reading them here is wasted work.
   observePageTheme((theme) => emit('theme', theme));
 
   // Everything that injects or reshapes the page runs under the boot veil, so

@@ -137,6 +137,25 @@ function commit(theme) {
   return next;
 }
 
+/**
+ * Whether a batch only rewrote our own `--xp-*` custom properties. The script
+ * writes dock widths and Shorts geometry onto `<html>`; without this filter
+ * every such write would run a full computed-style theme detection.
+ */
+function onlyOurStyle(records) {
+  for (const record of records) {
+    if (record.attributeName !== 'style') return false;
+    const strip = (value) =>
+      (value || '')
+        .split(';')
+        .map((part) => part.trim())
+        .filter((part) => part && !part.startsWith('--xp-'))
+        .join(';');
+    if (strip(record.oldValue) !== strip(record.target.getAttribute('style'))) return false;
+  }
+  return records.length > 0;
+}
+
 /** Watch X theme flips on <html>/<body>. */
 export function observePageTheme(onChange) {
   const initial = applyPageTheme();
@@ -156,14 +175,20 @@ export function observePageTheme(onChange) {
     });
   };
 
-  const observer = new MutationObserver(run);
+  const observer = new MutationObserver((records) => {
+    // Our own `--xp-*` writes are not a theme change.
+    if (onlyOurStyle(records)) return;
+    run();
+  });
   observer.observe(document.documentElement, {
     attributes: true,
+    attributeOldValue: true,
     attributeFilter: ['class', 'style', 'data-color-mode', 'data-theme'],
   });
   if (document.body) {
     observer.observe(document.body, {
       attributes: true,
+      attributeOldValue: true,
       attributeFilter: ['class', 'style', 'data-color-mode', 'data-theme'],
     });
   }

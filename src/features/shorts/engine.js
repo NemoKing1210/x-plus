@@ -97,6 +97,9 @@ let lastWheelAbs = 0;
 let wheelNative = false;
 let lastUpdateAt = 0;
 let frameTimer = 0;
+/** Cells / surfaces currently marked by us, so pruning does not query the page. */
+const markedCells = new Set();
+const markedSurfaces = new Set();
 let recentreTimer = 0;
 let recentreBudget = 0;
 let lastInputAt = 0;
@@ -517,13 +520,21 @@ function update(units = null) {
       }
     });
   });
-  // X reuses cells: drop marks from the ones that stopped being posts.
-  for (const cell of document.querySelectorAll(`[${CELL_ATTR}]`)) {
-    if (!seen.has(cell)) cell.removeAttribute(CELL_ATTR);
+  // X reuses cells: drop marks from the ones that stopped being posts. Keep
+  // the marked nodes in a Set instead of re-querying the whole document on
+  // every ~10 Hz update.
+  for (const cell of markedCells) {
+    if (seen.has(cell)) continue;
+    cell.removeAttribute(CELL_ATTR);
+    markedCells.delete(cell);
   }
-  for (const surface of document.querySelectorAll(`[${SHORTS_SURFACE_ATTR}]`)) {
-    if (!surfaces.has(surface)) surface.removeAttribute(SHORTS_SURFACE_ATTR);
+  for (const surface of markedSurfaces) {
+    if (surfaces.has(surface)) continue;
+    surface.removeAttribute(SHORTS_SURFACE_ATTR);
+    markedSurfaces.delete(surface);
   }
+  for (const cell of seen) markedCells.add(cell);
+  for (const surface of surfaces) markedSurfaces.add(surface);
   applyClip(clip);
   syncVideos(!tween);
   trackSettled(current, cfg.translateOnlyCurrent);
@@ -552,13 +563,13 @@ function clearMarks() {
   clearTimeout(frameTimer);
   frame = 0;
   frameTimer = 0;
-  for (const cell of document.querySelectorAll(`[${CELL_ATTR}]`)) {
+  for (const cell of markedCells) {
     cell.removeAttribute(CELL_ATTR);
     cell.style.removeProperty('--xp-shorts-oy');
   }
-  for (const surface of document.querySelectorAll(`[${SHORTS_SURFACE_ATTR}]`)) {
-    surface.removeAttribute(SHORTS_SURFACE_ATTR);
-  }
+  markedCells.clear();
+  for (const surface of markedSurfaces) surface.removeAttribute(SHORTS_SURFACE_ATTR);
+  markedSurfaces.clear();
   for (const node of document.querySelectorAll(`[${SHORTS_UNCLIP_ATTR}]`)) {
     node.removeAttribute(SHORTS_UNCLIP_ATTR);
   }
@@ -860,18 +871,30 @@ const AUTOPLAY_API = {
   toggle: togglePause,
 };
 
+/** Last Shorts custom-property values written to `<html>`; repeated scans skip the writes. */
+let lastVars = '';
+
 /** Bring the mode in line with the settings and the current page. Idempotent. */
 export function syncShorts() {
   const cfg = getFeatureSettings('shorts');
   refreshChrome();
+  const values = {
+    '--xp-shorts-scale': String(cfg.scale / 100),
+    '--xp-shorts-blur': `${cfg.blur}px`,
+    '--xp-shorts-prev-opacity': String(cfg.prevOpacity / 100),
+    '--xp-shorts-next-opacity': String(cfg.nextOpacity / 100),
+    // Posts further away follow the fainter of the two neighbours.
+    '--xp-shorts-far-opacity': String(Math.min(cfg.prevOpacity, cfg.nextOpacity) / 100),
+    '--xp-shorts-time': `${FADE_SECONDS * (SPEED[cfg.speed] ?? 1)}s`,
+  };
+  const signature = Object.values(values).join('|');
   const style = document.documentElement.style;
-  style.setProperty('--xp-shorts-scale', String(cfg.scale / 100));
-  style.setProperty('--xp-shorts-blur', `${cfg.blur}px`);
-  style.setProperty('--xp-shorts-prev-opacity', String(cfg.prevOpacity / 100));
-  style.setProperty('--xp-shorts-next-opacity', String(cfg.nextOpacity / 100));
-  // Posts further away follow the fainter of the two neighbours.
-  style.setProperty('--xp-shorts-far-opacity', String(Math.min(cfg.prevOpacity, cfg.nextOpacity) / 100));
-  style.setProperty('--xp-shorts-time', `${FADE_SECONDS * (SPEED[cfg.speed] ?? 1)}s`);
+  // X may rewrite `<html>`'s style attribute wholesale (color scheme), which
+  // drops our properties without changing their values: re-check one of them.
+  if (signature !== lastVars || !style.getPropertyValue('--xp-shorts-scale')) {
+    lastVars = signature;
+    for (const [name, value] of Object.entries(values)) style.setProperty(name, value);
+  }
 
   const wanted = cfg.enabled && isFeedPage();
   if (wanted && !active) start();

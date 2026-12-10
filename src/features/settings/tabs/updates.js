@@ -10,7 +10,12 @@ import { newestVersion, RELEASES, unseenReleases } from '../updates.js';
  * newer release is added to the release list.
  */
 
-const seenVersion = () => String(getValue(UPDATES_SEEN_KEY, '') || '');
+/** GM storage is synchronous and this is read on every rail badge refresh. */
+let seenCache = null;
+const seenVersion = () => {
+  seenCache ??= String(getValue(UPDATES_SEEN_KEY, '') || '');
+  return seenCache;
+};
 
 /** `2026-11-22` → "22 Nov 2026" in the UI language; UTC keeps the day stable. */
 function formatDate(date) {
@@ -63,7 +68,11 @@ function render() {
 
   // Reading the page counts as seeing every released version. The upcoming
   // block is deliberately not stored, so it still gets its dot when it ships.
-  setValue(UPDATES_SEEN_KEY, newestVersion());
+  const newest = newestVersion();
+  if (seenVersion() !== newest) {
+    setValue(UPDATES_SEEN_KEY, newest);
+    seenCache = newest;
+  }
   return root;
 }
 

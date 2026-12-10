@@ -146,7 +146,27 @@ function placeButton(article, anchor, btn) {
 function ensureButton(article) {
   const anchor = fallbackAnchor(article);
   const selector = `[${ATTR.button}]`;
-  const btn = findExistingButton(article, anchor, getToolbar, selector) || createButton();
+  const existing = findExistingButton(article, anchor, getToolbar, selector);
+  // Already mounted in a header row: a full re-place would resolve the slot
+  // (ancestor walk + style reads), drop duplicates and move the row on every
+  // scan. Keep the cheap repair path instead; Translate may mount later, so
+  // still make sure our wrapper follows its button.
+  const mountedWrap = existing?.isConnected ? existing.closest('.xp-header-action') : null;
+  if (mountedWrap) {
+    setButtonLabel(existing, ss('button'), { glyph: 'camera', loading: isLoading(existing) });
+    const row = mountedWrap.parentElement;
+    const translateWrap = row
+      ? [...row.querySelectorAll('.xp-header-action')].find(
+          (node) => node !== mountedWrap && node.querySelector('[data-xp-btn]'),
+        )
+      : null;
+    if (translateWrap && translateWrap.nextElementSibling !== mountedWrap) {
+      translateWrap.insertAdjacentElement('afterend', mountedWrap);
+    }
+    bindButton(existing, article);
+    return;
+  }
+  const btn = existing || createButton();
   removeDuplicates(article, btn);
   // Rescans also run after a locale change: refresh the label, keeping a
   // capture that is still in flight in its loading state.

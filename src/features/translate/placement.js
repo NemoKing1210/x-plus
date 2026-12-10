@@ -62,9 +62,9 @@ export function getToolbar(postEl) {
   return null;
 }
 
-export function getTranslateButton(postEl) {
-  const bar = getToolbar(postEl);
-  const inBar = bar?.querySelector(`[${ATTR.button}]`);
+export function getTranslateButton(postEl, bar = null) {
+  const toolbar = bar ?? getToolbar(postEl);
+  const inBar = toolbar?.querySelector(`[${ATTR.button}]`);
   if (inBar) return inBar;
 
   const scope = getQuoteCard(postEl) || getTweetArticle(postEl);

@@ -9,14 +9,36 @@ import { feedPhotoImages } from './photos.js';
 
 /** Whether any image still carries an upgrade that "default" has to undo. */
 let upgraded = false;
+/** Upgrading walks every post and media host; coalesce the scans of a burst. */
+const UPGRADE_EVERY_MS = 400;
+let lastUpgradeAt = 0;
+let upgradeTimer = 0;
 
 export function upgradeFeedImages() {
   const config = cfg();
   const quality = config.enabled ? config.feedImageQuality : 'default';
   if (quality === 'default') {
+    if (upgradeTimer) {
+      clearTimeout(upgradeTimer);
+      upgradeTimer = 0;
+    }
     restoreFeedImages();
     return;
   }
+
+  const now = performance.now();
+  if (now - lastUpgradeAt < UPGRADE_EVERY_MS) {
+    // A trailing run keeps the last batch of images from waiting forever on a
+    // quiet timeline (scans only happen on mutations).
+    if (!upgradeTimer) {
+      upgradeTimer = setTimeout(() => {
+        upgradeTimer = 0;
+        upgradeFeedImages();
+      }, UPGRADE_EVERY_MS - (now - lastUpgradeAt));
+    }
+    return;
+  }
+  lastUpgradeAt = now;
 
   for (const img of feedPhotoImages()) {
     if (img.getAttribute(ATTR.feedImage) === quality) continue;

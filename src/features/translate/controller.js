@@ -29,6 +29,7 @@ import {
 import {
   clearDisplay,
   forgetTranslation,
+  prunePeekBadges,
   setTranslatingBlur,
   showResult,
   syncToolbarVisibility,
@@ -473,6 +474,8 @@ function teardownPostUi(el) {
   el.removeAttribute(ATTR.autoEligible);
   el.removeAttribute(ATTR.autoRetry);
   el.removeAttribute(ATTR.contentSig);
+  el.removeAttribute(ATTR.skip);
+  el.removeAttribute(ATTR.skipSig);
   visiblePosts.delete(el);
   try {
     visibilityObserver?.unobserve(el);
@@ -490,7 +493,23 @@ function contentIsStale(el) {
   return String(el.textContent.length) !== signature;
 }
 
+/** Remember a post that has nothing to translate (or is blocked) for later scans. */
+function markSkipped(el) {
+  el.setAttribute(ATTR.skip, '1');
+  el.setAttribute(ATTR.skipSig, String(el.textContent.length));
+}
+
 function enhancePost(el, recheck = false) {
+  // The last scan found nothing to do here. X can still load the text later, so
+  // re-check only when the content length changed (a cheap textContent read
+  // instead of a clone plus three selector walks on every pass).
+  if (!recheck && el.getAttribute(ATTR.skip) === '1') {
+    const sig = el.getAttribute(ATTR.skipSig);
+    if (sig != null && String(el.textContent.length) === sig) return;
+  }
+  el.removeAttribute(ATTR.skip);
+  el.removeAttribute(ATTR.skipSig);
+
   const stale = !recheck && contentIsStale(el);
   if (stale) {
     forgetTranslation(el);
@@ -505,7 +524,7 @@ function enhancePost(el, recheck = false) {
     const bar = getToolbar(el);
     if (bar) bindToolbar(bar, el);
 
-    const btn = getTranslateButton(el);
+    const btn = getTranslateButton(el, bar);
     if (!btn) {
       ensureButton(el);
     } else {
@@ -525,11 +544,13 @@ function enhancePost(el, recheck = false) {
   const handle = resolvePostAuthorHandle(el);
   if (isAccountBlocked(handle) || shouldSkipForNativeAutoTranslate(el)) {
     teardownPostUi(el);
+    markSkipped(el);
     return;
   }
 
   if (!postHasTranslatableContent(el)) {
     teardownPostUi(el);
+    markSkipped(el);
     return;
   }
 
@@ -584,6 +605,7 @@ export function scanPosts(recheck = false) {
   if (!isAutoMode() && (visibilityObserver || autoQueue.length)) stopAutoTranslate();
 
   findPostTextRoots().forEach((el) => enhancePost(el, recheck));
+  prunePeekBadges();
 
   // Re-queue allowlisted posts that are on screen after settings / DOM rescans.
   // Posts off screen are left to the IntersectionObserver: X keeps a long tail

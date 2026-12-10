@@ -19,6 +19,7 @@ import legacy from './profiles/legacy.js';
 import modern from './profiles/modern.js';
 
 const PROFILES = [modern, legacy];
+const PROFILE_BY_ID = new Map(PROFILES.map((profile) => [profile.id, profile]));
 const report = createReport();
 let missesSinceDetect = 0;
 let redetected = false;
@@ -50,8 +51,12 @@ export const dom = Object.fromEntries(
   Object.keys(KINDS).map((key) => [key, (...args) => resolver.resolve(key, args)]),
 );
 
+/** CSS fragments depend only on the profiles, never on the page: build each key once. */
+const cssCache = new Map();
+
 export function cssFor(key) {
-  return combinedCss(PROFILES, key);
+  if (!cssCache.has(key)) cssCache.set(key, combinedCss(PROFILES, key));
+  return cssCache.get(key);
 }
 
 /**
@@ -61,9 +66,8 @@ export function cssFor(key) {
  * @returns {Record<string, string>}
  */
 export function getThemeTokens() {
-  const active = resolver.activeId();
-  const profile = PROFILES.find((candidate) => candidate.id === active) || PROFILES.find((candidate) => candidate.id === 'modern');
-  return profile?.tokens || {};
+  const active = PROFILE_BY_ID.get(resolver.activeId()) || PROFILE_BY_ID.get('modern');
+  return active?.tokens || {};
 }
 
 function forcedProfile() {

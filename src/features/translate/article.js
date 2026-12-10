@@ -1,6 +1,7 @@
 import { dom } from '../../core/compat/index.js';
 import { UI_ATTR } from '../../core/constants.js';
 import { Codes, logWarn } from '../../core/debug.js';
+import { scanNow } from '../../core/scan.js';
 import { getLocale, resolveTargetLang } from '../../i18n/index.js';
 import { fmt } from '../../utils/format.js';
 import { handleFromHref } from '../../utils/handle.js';
@@ -337,6 +338,18 @@ function clearPainted(state) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * A failed request is worth repeating only when the failure can be transient.
+ * A 4xx (bad key, unsupported language, blocked domain) will fail the same way
+ * on every attempt; a network error or a 429/5xx may recover.
+ */
+function isRetryable(error) {
+  if (!error || error.message === 'missing-config') return false;
+  const status = Number(error.status);
+  if (!Number.isFinite(status) || status === 0) return true;
+  return status === 408 || status === 425 || status === 429 || status >= 500;
+}
+
 async function translateBlock(extracted, targetLang) {
   const text = extracted.lines.map((line) => line.text).join('\n');
   for (let attempt = 1; ; attempt += 1) {
@@ -344,8 +357,7 @@ async function translateBlock(extracted, targetLang) {
       const result = await translateText(text, targetLang);
       return { result, html: renderTranslation(extracted, result.text) };
     } catch (error) {
-      // A missing API key will not fix itself; anything else may be throttling.
-      if (error?.message === 'missing-config' || attempt >= MAX_ATTEMPTS) throw error;
+      if (!isRetryable(error) || attempt >= MAX_ATTEMPTS) throw error;
       await sleep(700 * attempt * attempt);
     }
   }
@@ -515,6 +527,9 @@ function observeForAuto(state) {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       autoObserver.unobserve(entry.target);
+      // The mode can change while an entry is queued: do not translate a post
+      // the user just switched back to manual.
+      if (!isAutoMode()) continue;
       const owner = states.get(entry.target);
       if (!owner || owner.autoDone) continue;
       owner.autoDone = true;
@@ -522,6 +537,37 @@ function observeForAuto(state) {
     }
   });
   autoObserver.observe(state.root);
+}
+
+/** Auto-translate was switched off: no need to keep watching every article. */
+function stopAutoObserving() {
+  autoObserver?.disconnect();
+}
+
+/** Article roots whose blocks were empty recently (text can still load later). */
+const EMPTY_RECHECK_MS = 4_000;
+const emptyRoots = new WeakMap();
+/** Roots that already got their one delayed recheck: an image-only article must not spin scans. */
+const recheckedRoots = new WeakSet();
+const emptyTimers = new WeakMap();
+
+/**
+ * Remember an empty article and make sure it is looked at once more: scans are
+ * mutation-driven, so without a timer a text that loads quietly would leave the
+ * toolbar missing until the next unrelated change.
+ */
+function markEmpty(root) {
+  emptyRoots.set(root, performance.now());
+  if (recheckedRoots.has(root) || emptyTimers.has(root)) return;
+  emptyTimers.set(
+    root,
+    setTimeout(() => {
+      emptyTimers.delete(root);
+      emptyRoots.delete(root);
+      recheckedRoots.add(root);
+      if (root.isConnected) scanNow();
+    }, EMPTY_RECHECK_MS),
+  );
 }
 
 function removeState(root) {
@@ -552,11 +598,20 @@ export function scanArticles() {
   const body = dom.getArticleBody(document);
   const roots = body ? new Set([body]) : new Set();
   for (const root of [...states.keys()]) if (!roots.has(root) || !root.isConnected) removeState(root);
+  if (!isAutoMode()) stopAutoObserving();
 
   for (const root of roots) {
     let state = states.get(root);
     if (!state) {
-      if (!collectBlocks(root).some((block) => extractBlock(block))) continue;
+      // An image-only article has no translatable blocks. Re-walking its DOM on
+      // every scan is wasted work; text that loads later is picked up by the
+      // recheck after a short delay.
+      const emptyAt = emptyRoots.get(root);
+      if (emptyAt && performance.now() - emptyAt < EMPTY_RECHECK_MS) continue;
+      if (!collectBlocks(root).some((block) => extractBlock(block))) {
+        markEmpty(root);
+        continue;
+      }
       state = createBar(root);
     } else if (!state.bar.isConnected) {
       root.insertAdjacentElement('beforebegin', state.bar);

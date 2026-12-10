@@ -1,5 +1,6 @@
 import { NAVIGATION_POLL_MS, POST_PAGE_ATTR, SCAN_DEBOUNCE_MS, SCAN_MAX_WAIT_MS, UI_ATTR } from './constants.js';
 import { emit } from './bus.js';
+import { Codes, logError } from './debug.js';
 import { debounce } from '../utils/dom.js';
 
 /**
@@ -16,6 +17,8 @@ import { debounce } from '../utils/dom.js';
  */
 
 const subscribers = new Set();
+/** Consumers that need the raw records (declutter, filtering), not a debounced rescan. */
+const recordSubscribers = new Set();
 let observer = null;
 let navigationHooked = false;
 let lastUrl = '';
@@ -57,6 +60,15 @@ export function isRelevantMutation(mutations) {
 function ensureObserver() {
   if (observer) return;
   observer = new MutationObserver((mutations) => {
+    // Raw-record consumers run first and for every batch: they do their own
+    // filtering (a declaration rule may need a removal the scan itself ignores).
+    for (const subscriber of recordSubscribers) {
+      try {
+        subscriber(mutations);
+      } catch (error) {
+        logError(Codes.SCAN_SUBSCRIBER, 'a DOM mutation subscriber failed', { error });
+      }
+    }
     if (!isRelevantMutation(mutations)) return;
     // Iterate the Set directly: no array copy on every mutation batch.
     for (const subscriber of subscribers) subscriber.schedule();
@@ -78,6 +90,19 @@ export function onMutation(callback, wait = SCAN_DEBOUNCE_MS, maxWait = 0) {
     subscriber.schedule.cancel();
     subscribers.delete(subscriber);
   };
+}
+
+/**
+ * Subscribe to the raw mutation batches of the shared observer. Used by the
+ * features that must react synchronously (before paint) or that filter the
+ * records themselves; every other consumer should prefer `onMutation`.
+ * @param {(records: MutationRecord[]) => void} callback
+ * @returns {() => void} unsubscribe
+ */
+export function onRecords(callback) {
+  recordSubscribers.add(callback);
+  ensureObserver();
+  return () => recordSubscribers.delete(callback);
 }
 
 /* ------------------------------------------------------------------ */
@@ -171,6 +196,8 @@ export function startNavigationWatch() {
   syncPostPage();
 
   const check = () => {
+    // Nothing can be rendered while the tab is hidden; catch up on return.
+    if (document.hidden) return;
     syncPostPage();
     if (location.href === lastUrl) return;
     lastUrl = location.href;
@@ -184,6 +211,9 @@ export function startNavigationWatch() {
   };
 
   window.addEventListener('popstate', onPopState, true);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) check();
+  });
   patchHistory('pushState', notify);
   patchHistory('replaceState', notify);
   setInterval(check, NAVIGATION_POLL_MS);

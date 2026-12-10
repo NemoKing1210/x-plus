@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { neighbourPost, scrollToPost } from '../src/features/media/post-nav.js';
+import { neighbourPost, postNeighbours, scrollToPost } from '../src/features/media/post-nav.js';
 
 function photo(src) {
   return { currentSrc: src, src, alt: '' };
@@ -65,6 +65,27 @@ test('neighbourPost needs a document to look through', () => {
   const only = article([host('photo', 'main', [photo('a')])]);
 
   assert.equal(neighbourPost(only, 1, { root: null, api: apiFor([only]) }), null);
+});
+
+test('postNeighbours answers both directions in one pass', () => {
+  const first = article([host('photo', 'main', [photo('a')])]);
+  const textOnly = article();
+  const middle = article([host('photo', 'main', [photo('m')])]);
+  const last = article([host('photo', 'main', [photo('z')])]);
+  const api = apiFor([first, textOnly, middle, textOnly, last]);
+
+  const around = postNeighbours(middle, { root: {}, api });
+  assert.equal(around.prev.article, first);
+  assert.equal(around.next.article, last);
+});
+
+test('postNeighbours reports missing ends and unknown posts', () => {
+  const only = article([host('photo', 'main', [photo('a')])]);
+  const api = apiFor([only]);
+
+  assert.deepEqual(postNeighbours(only, { root: {}, api }), { prev: null, next: null });
+  assert.deepEqual(postNeighbours(article(), { root: {}, api }), { prev: null, next: null });
+  assert.deepEqual(postNeighbours(null, { root: {}, api }), { prev: null, next: null });
 });
 
 test('scrollToPost centres the post cell with a smooth scroll', () => {

@@ -143,6 +143,13 @@ function isWrapper(article) {
  * "X reposted" row, so its post is the article it nests.
  */
 function postRootOf(article) {
+  // Common case: a top-level timeline post. It has no article ancestor and no
+  // nested article, so neither a wrapper nor a quote can change the answer.
+  // Skipping the full walk here keeps `getArticles` cheap on a long feed.
+  const nested = article.querySelector
+    ? article.querySelector('article')
+    : article.querySelectorAll?.('article')?.[0];
+  if (!article.parentElement?.closest?.('article') && !nested) return article;
   let current = article;
   for (;;) {
     const parent = current.parentElement?.closest?.('article');
@@ -557,16 +564,21 @@ const api = {
     return null;
   },
 
+  getNavLogos(root) {
+    if (!root?.querySelectorAll) return [];
+    // The logo is an icon-only link home: a glyph and no label text. The Home
+    // row also links to /home but carries its label, so the text tells them
+    // apart. X keeps a second, hidden logo mounted for narrow windows and the
+    // glyph's `data-icon` name changes between builds, so return every
+    // candidate instead of picking one by icon name.
+    return [...root.querySelectorAll('a[href="/home"]')].filter(
+      (link) => link.querySelector?.('svg') && !(link.textContent || '').trim(),
+    );
+  },
+
   getNavItem(root, kind) {
     const nav = api.getNav(root) || root;
-    if (kind === 'logo') {
-      const findLogo = (scope) =>
-        [...scope.querySelectorAll('a[href="/home"]')].find((link) =>
-          link.querySelector('svg[data-icon="icon-logo-x"]'),
-        ) || null;
-      // The logo sits above the <nav> element on the home column, inside it on post pages.
-      return findLogo(root) || findLogo(nav);
-    }
+    if (kind === 'logo') return api.getNavLogos(root)[0] || null;
     if (kind === 'profile') {
       const avatar = [...nav.querySelectorAll('a[href]')].find((link) =>
         link.querySelector('img[src*="profile_images"]'),

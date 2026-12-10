@@ -64,3 +64,23 @@ test('releaseAll takes every mark back', () => {
   marks.reset();
   assert.equal(cell.attr, false);
 });
+
+test('a recycled cell drops claims whose post no longer lives in it', () => {
+  const marks = createCellMarks();
+  const cell = fakeCell();
+  const a = post('a');
+  marks.claim(a, cell);
+  // X recycled the cell for a different post: the old post is not inside it.
+  cell.contains = () => false;
+  marks.prune(cell);
+  assert.equal(cell.attr, false, 'a reused cell must become visible again');
+});
+
+test('a detached cell is forgotten with its marks', () => {
+  const marks = createCellMarks();
+  const cell = fakeCell();
+  marks.claim(post('a'), cell);
+  cell.isConnected = false;
+  marks.pruneDetached();
+  assert.equal(cell.attr, false);
+});

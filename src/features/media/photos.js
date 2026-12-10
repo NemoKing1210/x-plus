@@ -7,6 +7,10 @@ import { dom } from '../../core/compat/index.js';
  */
 export const PHOTO_IMG = 'img[src*="pbs.twimg.com/media/"]';
 
+/** A blur warning is revealed/removed rarely; walking every ancestor's computed style is expensive. */
+const BLUR_TTL_MS = 1000;
+const blurCheckedAt = new WeakMap();
+
 /**
  * Sensitive-content photos stay behind X's own warning: a blurred ancestor
  * means the photo must not be shown in the gallery.
@@ -14,10 +18,20 @@ export const PHOTO_IMG = 'img[src*="pbs.twimg.com/media/"]';
 export function isBlurred(img, host) {
   // Unit tests run without a layout engine.
   if (typeof getComputedStyle !== 'function') return false;
-  for (let node = img; node && node !== host.parentElement; node = node.parentElement) {
-    if (/blur/.test(getComputedStyle(node).filter)) return true;
+  const now = performance.now();
+  const cached = blurCheckedAt.get(img);
+  // The walk stops at `host`: the same image checked against another host is a
+  // different answer, so the cache only answers for the host it was built for.
+  if (cached && cached.host === host && now - cached.at < BLUR_TTL_MS) return cached.blurred;
+  let blurred = false;
+  for (let node = img; node && node !== host?.parentElement; node = node.parentElement) {
+    if (/blur/.test(getComputedStyle(node).filter)) {
+      blurred = true;
+      break;
+    }
   }
-  return false;
+  blurCheckedAt.set(img, { at: now, blurred, host });
+  return blurred;
 }
 
 /**

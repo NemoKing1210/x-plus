@@ -89,7 +89,7 @@ let ringShown = { progress: -1, paused: null };
 /** Cached cells / videos / bar geometry, so the rAF loop does not query the DOM every frame. */
 let cellsCached = [];
 let cellsCachedAt = 0;
-let holdCached = { cell: null, at: 0, videos: [] };
+let holdCached = { cell: null, at: 0, videos: [], quotes: new Map() };
 let barBox = { left: null, top: null, width: null };
 let chipBox = { left: null, top: null };
 
@@ -116,12 +116,20 @@ function holdingVideo(cells, now) {
     for (const cell of cells) {
       for (const video of cell.querySelectorAll('video')) videos.push(video);
     }
-    holdCached = { cell: key, at: now, videos };
+    holdCached = { cell: key, at: now, videos, quotes: new Map() };
   }
 
   let best = null;
   for (const video of holdCached.videos) {
-    if (!video.isConnected || video.loop || video.error || dom.getQuoteCard(video)) continue;
+    if (!video.isConnected || video.loop || video.error) continue;
+    // The compat probe walks the article tree: cache it for the same window as
+    // the video list instead of re-running it on every animation frame.
+    let quote = holdCached.quotes.get(video);
+    if (quote === undefined) {
+      quote = dom.getQuoteCard(video);
+      holdCached.quotes.set(video, quote);
+    }
+    if (quote) continue;
     const finite = Number.isFinite(video.duration) && video.duration > 0;
     const duration = finite ? video.duration : null;
     if (!best || (duration ?? 0) > (best.duration ?? 0)) best = { video, duration };
@@ -415,7 +423,7 @@ export function runAutoplay(handlers) {
   blockedAt = 0;
   cellsCached = [];
   cellsCachedAt = 0;
-  holdCached = { cell: null, at: 0, videos: [] };
+  holdCached = { cell: null, at: 0, videos: [], quotes: new Map() };
   // The pause is deliberately kept: it comes from storage and the user asked
   // for it to survive leaving the feed and reloads. A pause restored from
   // storage does not reach for the video: only a pause made now pauses it.
@@ -436,7 +444,7 @@ export function stopAutoplay() {
   wasUserPaused = false;
   cellsCached = [];
   cellsCachedAt = 0;
-  holdCached = { cell: null, at: 0, videos: [] };
+  holdCached = { cell: null, at: 0, videos: [], quotes: new Map() };
   barBox = { left: null, top: null, width: null };
   chipBox = { left: null, top: null };
   // Never leave a video paused by the countdown. A WeakSet is not iterable, so

@@ -499,8 +499,9 @@ export const RULES = [
   {
     group: 'nav',
     key: 'logo',
-    // The wrapper around the <h1> too, so no empty gap stays above the menu.
-    find: navItemMapped('logo', logoTarget),
+    // Every logo anchor: X keeps a hidden second logo for narrow windows, and
+    // marking only the first one left the visible logo on screen.
+    find: (root) => dom.getNavLogos(root).map(logoTarget),
   },
   { group: 'nav', key: 'home', find: navItem('home') },
   { group: 'nav', key: 'explore', find: navItem('explore') },

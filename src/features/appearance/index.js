@@ -1,4 +1,5 @@
 import { on } from '../../core/bus.js';
+import { getGeneration } from '../../core/compat/index.js';
 import { registerFeature } from '../../core/features.js';
 import { field } from '../../core/schema.js';
 import { getFeatureSettings } from '../../core/settings.js';
@@ -11,6 +12,9 @@ import {
   THEMES,
 } from './config.js';
 import { applyAppearance } from './engine.js';
+
+/** DOM generation the appearance was last applied for (see `navigate`). */
+let lastAppliedGeneration = null;
 
 /** Number of choices that differ from the neutral defaults. */
 function badge(draft) {
@@ -171,10 +175,16 @@ registerFeature({
 
   apply(cfg) {
     applyAppearance(cfg);
+    lastAppliedGeneration = getGeneration();
   },
 
   navigate() {
     // X may have swapped its design system (modern ↔ legacy) on navigation.
+    // Within the same generation the palette and the sheet are still valid;
+    // re-reading computed styles and rewriting it on every route was wasted work.
+    const generation = getGeneration();
+    if (generation === lastAppliedGeneration) return;
     applyAppearance(getFeatureSettings('appearance'));
+    lastAppliedGeneration = generation;
   },
 });

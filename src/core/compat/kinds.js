@@ -17,6 +17,9 @@ export const KINDS = Object.freeze({
   getUserCells: 'page-list',
   getViewerImages: 'page-list',
   getOverlayRoots: 'page-list',
+  // Every site-logo anchor: X keeps a second logo mounted for narrow windows,
+  // so hiding the first one leaves the visible logo in place.
+  getNavLogos: 'page-list',
 
   // page-single: active profile first, then the others; first non-empty.
   getNav: 'page-single',

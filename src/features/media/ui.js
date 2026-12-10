@@ -154,6 +154,11 @@ export function scanDownloadButtons() {
     removeAllButtons();
     return;
   }
+  // Nothing to draw: do not resolve media hosts for every post on every scan.
+  if (!config.showInActions && !config.showOnMedia) {
+    removeAllButtons();
+    return;
+  }
   for (const article of dom.getArticles(document)) enhanceArticle(article, config);
 }
 

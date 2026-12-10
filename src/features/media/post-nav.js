@@ -39,6 +39,36 @@ export function neighbourPost(article, step, { root, api = dom } = {}) {
 }
 
 /**
+ * Both neighbours of `article` in one pass over the page list. The gallery
+ * needs both to enable its two post buttons; asking twice re-collected the
+ * articles and re-read the photos of every candidate.
+ *
+ * @param {Element | null} article
+ * @param {{ root?: ParentNode, api?: object }} [options] injection for tests
+ * @returns {{ prev: { article: Element, images: HTMLImageElement[] } | null,
+ *   next: { article: Element, images: HTMLImageElement[] } | null }}
+ */
+export function postNeighbours(article, { root, api = dom } = {}) {
+  const empty = { prev: null, next: null };
+  if (!article) return empty;
+  const scope = root || (typeof document === 'undefined' ? null : document);
+  if (!scope) return empty;
+
+  const articles = api.getArticles(scope);
+  const start = articles.indexOf(article);
+  if (start < 0) return empty;
+
+  const find = (direction) => {
+    for (let i = start + direction; i >= 0 && i < articles.length; i += direction) {
+      const images = articlePhotoImages(articles[i], api);
+      if (images.length) return { article: articles[i], images };
+    }
+    return null;
+  };
+  return { prev: find(-1), next: find(1) };
+}
+
+/**
  * Bring a post to the middle of the page, so closing the gallery leaves the
  * timeline at the post whose photos were open. `smooth` is dropped when the
  * user asked for reduced motion.

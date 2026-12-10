@@ -16,6 +16,8 @@ export const Codes = {
   SETTINGS_IMPORT: 'XP-1003',
   /** A feature hook (init/apply/scan/navigate) threw. */
   FEATURE_HOOK: 'XP-1010',
+  /** A DOM mutation subscriber threw while handling a batch. */
+  SCAN_SUBSCRIBER: 'XP-1011',
   /** A translation provider request failed. */
   TRANSLATE_REQUEST: 'XP-1110',
   /** Translating one post failed. */

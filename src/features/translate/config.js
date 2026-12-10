@@ -33,6 +33,10 @@ export const ATTR = Object.freeze({
   translatedHtml: 'data-xp-translated-html',
   sourceLang: 'data-xp-source-lang',
   contentSig: 'data-xp-content-sig',
+  /** Set when the post can never (or not yet) be translated; avoids re-cloning it on every scan. */
+  skip: 'data-xp-skip',
+  /** Text length at the moment the skip was decided (re-evaluate when X changes the content). */
+  skipSig: 'data-xp-skip-sig',
   peekBound: 'data-xp-peek-bound',
 });
 

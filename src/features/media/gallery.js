@@ -12,7 +12,7 @@ import { downloadFile } from './download.js';
 import { buildFileName } from './filename.js';
 import { pauseVideos } from './pause-videos.js';
 import { PHOTO_IMG, isBlurred, photoAt } from './photos.js';
-import { neighbourPost, scrollToPost } from './post-nav.js';
+import { postNeighbours, scrollToPost } from './post-nav.js';
 import { getMediaHosts } from './tweet.js';
 
 /**
@@ -279,14 +279,30 @@ function createView({ slides, index, post, article = null, label = '', onClose =
   }
 
   /** Size of the photo as drawn at scale 1 (the <img> box is larger: object-fit: contain). */
+  let fitCache = null;
   function fitSize() {
-    const boxW = img.offsetWidth;
-    const boxH = img.offsetHeight;
     const natW = img.naturalWidth;
     const natH = img.naturalHeight;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (
+      fitCache &&
+      fitCache.img === img &&
+      fitCache.natW === natW &&
+      fitCache.natH === natH &&
+      fitCache.vw === vw &&
+      fitCache.vh === vh
+    ) {
+      return fitCache.size;
+    }
+    const boxW = img.offsetWidth;
+    const boxH = img.offsetHeight;
     if (!natW || !natH) return { width: boxW, height: boxH };
     const ratio = Math.min(boxW / natW, boxH / natH);
-    return { width: natW * ratio, height: natH * ratio };
+    const size = { width: natW * ratio, height: natH * ratio };
+    // Do not remember a zero box (the image was not laid out yet).
+    if (boxW && boxH) fitCache = { img, natW, natH, vw, vh, size };
+    return size;
   }
 
   /** Keep the photo from leaving the stage; a photo smaller than the stage stays centred. */
@@ -451,7 +467,8 @@ function createView({ slides, index, post, article = null, label = '', onClose =
    */
   function goPost(step) {
     if (!cfg().photoPostNav) return false;
-    const next = neighbourPost(state.article, step);
+    const around = postNeighbours(state.article);
+    const next = step < 0 ? around.prev : around.next;
     if (!next) return false;
     state.article = next.article;
     state.slides = next.images.map(slideOf);
@@ -472,8 +489,11 @@ function createView({ slides, index, post, article = null, label = '', onClose =
     const on = Boolean(state.article) && cfg().photoPostNav;
     postnav.hidden = !on;
     if (!on) return;
-    postPrev.disabled = !neighbourPost(state.article, -1);
-    postNext.disabled = !neighbourPost(state.article, 1);
+    // One pass for both buttons: each scan reads the page list and the photos
+    // of the candidates, so asking twice doubled that work.
+    const around = postNeighbours(state.article);
+    postPrev.disabled = !around.prev;
+    postNext.disabled = !around.next;
   }
 
   /* ---- download / copy ---- */

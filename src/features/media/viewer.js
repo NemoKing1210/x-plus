@@ -23,6 +23,8 @@ const DOUBLE_CLICK_SCALE = 2.5;
 const KEY_STEP = 1.4;
 const DRAG_THRESHOLD = 4;
 const EDIT_TARGET = 'input, textarea, select, [contenteditable="true"]';
+/** A composer/media dialog has an editable field; the full-screen photo view does not. */
+const COMPOSER_TARGET = 'textarea, [contenteditable="true"]';
 
 const state = {
   img: null,
@@ -46,6 +48,8 @@ let pill = null;
 let pillLabel = null;
 /** Whether the last scan saw an open photo viewer (kept for the input gate). */
 let viewerPresent = false;
+/** The layer our non-passive wheel listener is attached to, if any. */
+let wheelLayer = null;
 
 /* ------------------------------------------------------------------ */
 /* Geometry                                                            */
@@ -55,8 +59,54 @@ const enabled = () => cfg().photoZoom;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+/** The photo viewer's images; cached briefly so one zoom gesture is one query. */
+let imagesCache = { at: 0, list: null };
+
 function viewerImages() {
-  return dom.getViewerImages(document);
+  const now = performance.now();
+  if (imagesCache.list && now - imagesCache.at < 250) return imagesCache.list;
+  // X's modal surfaces also host the composer. A dialog with an editable field
+  // is not the photo viewer, even if it shows large images.
+  const list = dom.getViewerImages(document).filter((img) => {
+    const dialog = img.closest?.('[role="dialog"]');
+    return !dialog || !dialog.querySelector(COMPOSER_TARGET);
+  });
+  imagesCache = { at: now, list };
+  return list;
+}
+
+/** Wheel is non-passive: attach it to the viewer only, never to the whole page. */
+function attachWheel(layer) {
+  if (!layer || wheelLayer === layer) return;
+  detachWheel();
+  layer.addEventListener('wheel', onWheel, { capture: true, passive: false });
+  wheelLayer = layer;
+}
+
+function detachWheel() {
+  if (!wheelLayer) return;
+  wheelLayer.removeEventListener('wheel', onWheel, { capture: true });
+  wheelLayer = null;
+}
+
+/** The URL of the sharper rendition already probed for the adopted photo. */
+let sharperFor = '';
+/** Cached stage rect (the viewer is fixed; it only changes with the viewport). */
+let layerRectCache = null;
+
+function stageRect() {
+  if (!state.layer) return null;
+  if (
+    layerRectCache &&
+    layerRectCache.el === state.layer &&
+    layerRectCache.vw === window.innerWidth &&
+    layerRectCache.vh === window.innerHeight
+  ) {
+    return layerRectCache.rect;
+  }
+  const rect = state.layer.getBoundingClientRect();
+  layerRectCache = { el: state.layer, vw: window.innerWidth, vh: window.innerHeight, rect };
+  return rect;
 }
 
 /**
@@ -83,9 +133,13 @@ function adopt(img) {
   if (state.img === img && state.src === img.src) return;
   clearImage(state.node);
   state.layer?.removeAttribute(GRID_ATTR);
+  detachWheel();
   state.img = img;
   state.node = transformTarget(img);
   state.layer = dom.getViewerStage(img);
+  sharperFor = '';
+  layerRectCache = null;
+  attachWheel(state.layer);
   syncGrid();
   state.src = img.src;
   state.scale = 1;
@@ -179,11 +233,17 @@ function loadSharper(img) {
   if (url.searchParams.get('name') === 'orig' || !url.searchParams.has('name')) return;
   url.searchParams.set('name', 'orig');
   const next = url.href;
+  // Zooming fires this on every wheel step; probe each rendition once.
+  if (sharperFor === next) return;
+  sharperFor = next;
   const probe = new Image();
   probe.onload = () => {
     if (state.img !== img || img.src === next) return;
     img.src = next;
     state.src = img.src;
+  };
+  probe.onerror = () => {
+    if (sharperFor === next) sharperFor = '';
   };
   probe.src = next;
 }
@@ -232,13 +292,16 @@ function renderPill() {
   if (!visible && !pill) return;
   ensurePill();
   pill.classList.toggle('is-visible', visible);
-  if (visible && state.layer) {
+  if (!visible) return;
+  pillLabel.textContent = `${Math.round(state.scale * 100)}%`;
+  // Reading the stage rect per render (once per wheel event / drag frame) forces
+  // a layout; the viewer is fixed, so the cached box is fresh enough.
+  const rect = stageRect();
+  if (rect) {
     // Centre on the photo stage (the grid element) and keep clear of X's action bar.
-    const rect = state.layer.getBoundingClientRect();
     pill.style.left = `${rect.left + rect.width / 2}px`;
     pill.style.bottom = `${Math.max(0, window.innerHeight - rect.bottom) + 88}px`;
   }
-  if (visible) pillLabel.textContent = `${Math.round(state.scale * 100)}%`;
 }
 
 function stepZoom(factor) {
@@ -278,6 +341,11 @@ function onPointerDown(event) {
   const img = imageAt(event.clientX, event.clientY);
   if (!img) return;
   adopt(img);
+  if (!state.pointers.size) {
+    // Pan/pinch is the only consumer of pointermove: attach it for the gesture
+    // instead of keeping a non-passive listener on the whole document.
+    document.addEventListener('pointermove', onPointerMove, { capture: true, passive: false });
+  }
   state.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   state.dragMoved = false;
   if (state.pointers.size === 2) state.pinchDistance = pinchDistance();
@@ -324,14 +392,18 @@ function onPointerMove(event) {
 function onPointerEnd(event) {
   if (!state.pointers.delete(event.pointerId)) return;
   state.pinchDistance = 0;
-  if (state.dragMoved) {
+  const dragged = state.dragMoved;
+  if (!state.pointers.size) {
+    state.dragMoved = false;
+    document.removeEventListener('pointermove', onPointerMove, { capture: true });
+  }
+  if (dragged) {
     // The click that follows a drag must not close the viewer.
     state.suppressClick = true;
     setTimeout(() => {
       state.suppressClick = false;
     }, 0);
   }
-  if (!state.pointers.size) state.dragMoved = false;
   if (state.img) render();
 }
 
@@ -383,9 +455,9 @@ function install() {
   if (installed) return;
   installed = true;
   const capture = { capture: true };
-  document.addEventListener('wheel', onWheel, { capture: true, passive: false });
+  // The wheel listener is non-passive and belongs to the viewer, not the page:
+  // see attachWheel. pointermove is attached only while a drag is in progress.
   document.addEventListener('pointerdown', onPointerDown, capture);
-  document.addEventListener('pointermove', onPointerMove, { capture: true, passive: false });
   document.addEventListener('pointerup', onPointerEnd, capture);
   document.addEventListener('pointercancel', onPointerEnd, capture);
   document.addEventListener('click', onClick, capture);
@@ -401,11 +473,22 @@ function install() {
 export function syncPhotoViewer() {
   const on = enabled();
   if (on) install();
+  else {
+    detachWheel();
+    imagesCache = { at: 0, list: null };
+  }
   const images = on ? viewerImages() : [];
   viewerPresent = images.length > 0;
   if (on && !state.img) {
     const first = images.find((node) => node.getBoundingClientRect().width > 40);
     if (first) adopt(first);
+  }
+  // X can re-render the viewer around the same photo: move the wheel listener
+  // to the new stage instead of leaving it on a detached node.
+  if (on && state.img && (!state.layer || !state.layer.isConnected)) {
+    state.layer = dom.getViewerStage(state.img);
+    layerRectCache = null;
+    attachWheel(state.layer);
   }
   syncGrid();
   const img = state.img;
@@ -414,6 +497,9 @@ export function syncPhotoViewer() {
   if (gone || (state.src !== img.src && !img.src.includes(state.src.split('?')[0]))) {
     clearImage(state.node);
     state.layer?.removeAttribute(GRID_ATTR);
+    detachWheel();
+    layerRectCache = null;
+    document.removeEventListener('pointermove', onPointerMove, { capture: true });
     state.layer = null;
     state.img = null;
     state.node = null;

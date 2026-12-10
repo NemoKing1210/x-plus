@@ -2,6 +2,7 @@ import { Codes, logWarn } from '../../core/debug.js';
 import { dom, getGeneration } from '../../core/compat/index.js';
 import { UI_ATTR } from '../../core/constants.js';
 import { getFeatureSettings } from '../../core/settings.js';
+import { onRecords } from '../../core/scan.js';
 import { POSTS_PEEK_ATTR, postsCss } from './posts.js';
 import { pageMayNeedRefresh } from './page-refresh.js';
 import { ruleApplies } from './rule-applies.js';
@@ -9,10 +10,13 @@ import { RULES, findStickyFeedHeaders, ruleId } from './rules.js';
 import {
   CENTER_CSS,
   FEED_TABS_STATIC_CSS,
+  LEFT_NAV,
   MENU_CENTER_CSS,
   MENU_HIDE_CSS,
   MENU_LEFT_CSS,
   PEEK_ATTR,
+  PRIMARY_COLUMN,
+  SIDEBAR,
   SIDEBAR_HIDE_CSS,
   SIDEBAR_RIGHT_CSS,
   STICKY_ATTR,
@@ -195,16 +199,19 @@ export function peekRule(ruleKey) {
   return targets.filter(isOnScreen).length;
 }
 
+/** Run `querySelectorAll` only when the compat fragment exists on this build. */
+const selectAll = (selector) => (selector ? [...document.querySelectorAll(selector)] : []);
+
 /** Layout option → the page elements it moves or resizes (outlined while previewing). */
 const LAYOUT_TARGETS = {
-  contentWidth: () => document.querySelectorAll(PRIMARY),
-  centerContent: () => document.querySelectorAll(PRIMARY),
-  menuLeft: () => document.querySelectorAll(LEFT_NAV),
-  menuCenter: () => document.querySelectorAll(LEFT_NAV),
-  menuHide: () => document.querySelectorAll(LEFT_NAV),
-  sidebarRight: () => document.querySelectorAll(SIDEBAR),
-  sidebarHide: () => document.querySelectorAll(SIDEBAR),
-  feedTabsStatic: () => document.querySelectorAll(`[${STICKY_ATTR}]`),
+  contentWidth: () => selectAll(PRIMARY_COLUMN),
+  centerContent: () => selectAll(PRIMARY_COLUMN),
+  menuLeft: () => selectAll(LEFT_NAV),
+  menuCenter: () => selectAll(LEFT_NAV),
+  menuHide: () => selectAll(LEFT_NAV),
+  sidebarRight: () => selectAll(SIDEBAR),
+  sidebarHide: () => selectAll(SIDEBAR),
+  feedTabsStatic: () => selectAll(`[${STICKY_ATTR}]`),
 };
 
 /**
@@ -236,7 +243,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
 let articleRules = [];
 let pageRules = [];
 let stickyNeeded = false;
-let observer = null;
+let unsubscribe = null;
 /** Posts that appeared or changed and still wait for their rules. */
 const dirty = new Set();
 let frame = 0;
@@ -305,7 +312,9 @@ function flush() {
 /** Remember which wrappers float (they stop being `sticky` once un-stuck by us). */
 function markSticky() {
   try {
-    for (const node of findStickyFeedHeaders(document)) node.setAttribute(STICKY_ATTR, '');
+    for (const node of findStickyFeedHeaders(document)) {
+      if (!node.hasAttribute(STICKY_ATTR)) node.setAttribute(STICKY_ATTR, '');
+    }
   } catch (error) {
     logWarn(Codes.DECLUTTER_RULE, 'sticky feed header lookup failed', { error });
   }
@@ -349,6 +358,9 @@ function schedulePage() {
 function onMutations(records) {
   let page = false;
   for (const record of records) {
+    // Our own chrome: X never owns it and it never affects page-level rules.
+    const target = record.target?.nodeType === 1 ? record.target : record.target?.parentElement;
+    if (target?.closest?.(`[${UI_ATTR}]`)) continue;
     // A cell that is emptied out (X recycles timeline cells) may hold a page-level mark.
     // Removals inside a post only invalidate that post, not the page-wide finders.
     if (pageMayNeedRefresh(record, (node) => dom.getPostArticle(node))) page = true;
@@ -371,13 +383,25 @@ function onMutations(records) {
 }
 
 function setObserving(on) {
-  if (on && !observer) {
-    observer = new MutationObserver(onMutations);
-    observer.observe(document.documentElement, { childList: true, subtree: true });
-  } else if (!on && observer) {
-    observer.disconnect();
-    observer = null;
+  if (on && !unsubscribe) {
+    unsubscribe = onRecords(onMutations);
+  } else if (!on && unsubscribe) {
+    unsubscribe();
+    unsubscribe = null;
     dirty.clear();
+  }
+}
+
+/** Rule sets from the previous sync, so a value-only settings change skips the full pass. */
+let lastRuleKey = '';
+
+/** Forget marks of rules that are no longer enabled (a disabled rule never clears them itself). */
+function dropDisabledPageMarks() {
+  const active = new Set(pageRules.map(ruleId));
+  for (const [id, nodes] of pageApplied) {
+    if (active.has(id)) continue;
+    for (const node of nodes) removeToken(node, id);
+    pageApplied.delete(id);
   }
 }
 
@@ -391,7 +415,15 @@ export function syncRules() {
   articleRules = enabled.filter((rule) => rule.inArticle);
   pageRules = enabled.filter((rule) => rule.find);
   stickyNeeded = Boolean(cfg.enabled && cfg.feedTabsStatic);
+  // A setting that only changes CSS values (content width, post appearance) has
+  // already been written by `applyRuleStyles`; re-checking every post and page
+  // target would repeat the same finders for nothing.
+  const nextKey = `${articleRules.map(ruleId).join(',')}|${pageRules.map(ruleId).join(',')}|${stickyNeeded}`;
+  const rulesChanged = nextKey !== lastRuleKey;
+  lastRuleKey = nextKey;
   setObserving(articleRules.length > 0 || pageRules.length > 0 || stickyNeeded);
+  dropDisabledPageMarks();
+  if (!rulesChanged) return;
   if (articleRules.length) {
     for (const article of dom.getArticles(document)) dirty.add(article);
     if (!frame) flush();

@@ -37,8 +37,9 @@ export function contentWidthCss(width) {
 }
 
 /** Column / chrome selectors as `:is(legacy, modern)` unions. */
-const LEFT_NAV = cssFor('leftNav');
-const SIDEBAR = cssFor('sidebarColumn');
+export const PRIMARY_COLUMN = cssFor('primaryColumn');
+export const LEFT_NAV = cssFor('leftNav');
+export const SIDEBAR = cssFor('sidebarColumn');
 
 /** Pin the left navigation to the screen edge instead of next to the feed. */
 export const MENU_LEFT_CSS = [

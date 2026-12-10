@@ -17,6 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Appearance: the palette now applies to X itself whenever the tab is on, so the “Apply colors to X” switch is gone
 - Settings: on a narrow window the panel now spans the whole screen instead of squeezing the page into a sliver next to it; the page waits behind it, and the panel keeps the docked, page-previewing layout whenever there is room beside it
 
+## [0.17.6] - 2026-12-11
+
+### Fixed
+
+- “Hide the site logo” hides the logo on the current X build again: the logo glyph no longer carries the `data-icon` name the rule looked for, and X keeps a second, hidden logo mounted for narrow windows, so only that invisible copy was marked; every logo anchor is marked now
+- Cancel and Save in the docked settings panel no longer undo changes made from the page while it was open (a quick action from a post menu, for example), and Save writes only the sections actually edited
+- Media downloads retry after X answers with an empty result instead of reusing it until the page is reloaded
+
 ## [0.17.5] - 2026-12-10
 
 ### Fixed
@@ -332,6 +340,7 @@ First release.
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
 [Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.4...HEAD
+[0.17.6]: https://github.com/NemoKing1210/x-plus/compare/v0.17.5...v0.17.6
 [0.17.5]: https://github.com/NemoKing1210/x-plus/compare/v0.17.4...v0.17.5
 [0.17.4]: https://github.com/NemoKing1210/x-plus/compare/v0.17.3...v0.17.4
 [0.17.3]: https://github.com/NemoKing1210/x-plus/compare/v0.17.2...v0.17.3

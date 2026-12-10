@@ -24,12 +24,22 @@ let settings = null;
  */
 let persisted = null;
 
+/** Feature id → schema fields. Features register once at startup; build the map once. */
+let fieldsCache = null;
+let fieldsCacheCount = -1;
+
 function featureFields() {
+  const features = getFeatures();
+  // The length check makes a late `registerFeature` (tests, future plugins)
+  // rebuild the map without importing the registry here.
+  if (fieldsCache && fieldsCacheCount === features.length) return fieldsCache;
   const map = {};
-  for (const feature of getFeatures()) {
+  for (const feature of features) {
     // Features without settings (e.g. the settings UI itself) own no section.
     if (Object.keys(feature.fields).length) map[feature.id] = feature.fields;
   }
+  fieldsCache = map;
+  fieldsCacheCount = features.length;
   return map;
 }
 
@@ -109,10 +119,20 @@ export function saveSettings(next) {
  * The caller keeps a snapshot of the persisted settings and hands it back here
  * to undo the preview (Cancel / close); Save calls `saveSettings`, which
  * persists what is already applied and announces nothing new.
+ *
+ * @param {Record<string, any>} next
+ * @param {Set<string> | null} [dirty] feature ids edited in this preview; the
+ *   other sections are reused by identity, so normalizing and announcing them
+ *   is skipped (a draft clone changes every section's identity).
  */
-export function previewSettings(next) {
+export function previewSettings(next, dirty = null) {
   const prev = getSettings();
-  settings = normalizeSettings(next);
+  const out = {};
+  for (const [id, fields] of Object.entries(featureFields())) {
+    if (dirty && !dirty.has(id) && prev?.[id]) out[id] = prev[id];
+    else out[id] = normalizeFields(fields, next?.[id]);
+  }
+  settings = out;
   announce(prev, settings);
   return settings;
 }
@@ -120,6 +140,14 @@ export function previewSettings(next) {
 /** A detached copy of the live settings, for restoring after a preview. */
 export function snapshotSettings() {
   return JSON.parse(JSON.stringify(getSettings()));
+}
+
+/**
+ * A detached copy of what is actually stored. The settings dock keeps a preview
+ * in `settings`, so cancelling and merging must use this, not the live object.
+ */
+export function persistedSettings() {
+  return JSON.parse(JSON.stringify(persisted ?? getSettings()));
 }
 
 /**
@@ -132,7 +160,11 @@ export function snapshotSettings() {
  */
 export function updateFeatureSettings(id, patch) {
   const base = persisted ?? getSettings();
-  const next = normalizeSettings(mergeFeaturePatch(base, id, patch));
+  const merged = mergeFeaturePatch(base, id, patch);
+  const fields = featureFields()[id];
+  // Only the patched section can change: normalizing every feature again on a
+  // quick action (menu item, Shorts switch) is wasted work.
+  const next = fields ? { ...base, [id]: normalizeFields(fields, merged[id]) } : merged;
   const live = getSettings();
   persisted = next;
   persist();

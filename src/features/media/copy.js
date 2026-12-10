@@ -30,6 +30,9 @@ function loadImage(src) {
   });
 }
 
+/** A 4K photo would allocate ~67 MB for the canvas; 2560 px is plenty for a paste. */
+const MAX_COPY_DIMENSION = 2560;
+
 /** Decode any image blob and encode it as PNG (the only type browsers paste). */
 async function toPng(blob) {
   if (blob.type === 'image/png') return blob;
@@ -40,12 +43,15 @@ async function toPng(blob) {
     const height = image.naturalHeight || image.height;
     if (!width || !height) throw fail(Codes.MEDIA_COPY, 'image has no size');
 
+    const scale = Math.min(1, MAX_COPY_DIMENSION / Math.max(width, height));
+    const targetW = Math.max(1, Math.round(width * scale));
+    const targetH = Math.max(1, Math.round(height * scale));
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = targetW;
+    canvas.height = targetH;
     const context = canvas.getContext('2d');
     if (!context) throw fail(Codes.MEDIA_COPY, 'canvas is unavailable');
-    context.drawImage(image, 0, 0);
+    context.drawImage(image, 0, 0, targetW, targetH);
 
     const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!png) throw fail(Codes.MEDIA_COPY, 'png encoding returned no data');

@@ -90,7 +90,16 @@ function ensure(handlers) {
   (document.body || document.documentElement).appendChild(box);
 }
 
-function place() {
+/** Geometry is re-read at most this often; the columns move on resize or load, not on every frame. */
+const PLACE_EVERY_MS = 500;
+let lastPlaceAt = 0;
+let lastViewport = 0;
+
+function place(force = false) {
+  const now = performance.now();
+  if (!force && now - lastPlaceAt < PLACE_EVERY_MS && window.innerWidth === lastViewport) return;
+  lastPlaceAt = now;
+  lastViewport = window.innerWidth;
   const column = dom.getPrimaryColumn(document)?.getBoundingClientRect();
   if (!column?.width) return;
   const side = dom.getSidebarColumn(document)?.getBoundingClientRect();
@@ -132,13 +141,14 @@ function syncAutoButton(mode) {
 export function syncNav(state, handlers) {
   if (!state.visible && !box) return;
   ensure(handlers);
+  const wasHidden = box.hidden;
   box.hidden = !state.visible;
   if (!state.visible) {
     hovered = false;
     return;
   }
 
-  place();
+  place(wasHidden);
   prev.disabled = !state.canPrev;
   next.disabled = !state.canNext;
   const cfg = getFeatureSettings('shorts');

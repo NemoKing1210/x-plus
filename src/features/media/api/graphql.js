@@ -49,6 +49,9 @@ const FEATURES = {
 };
 
 let discoveredQueryId = null;
+/** After a failed probe, do not fetch up to four bundles again for every click. */
+const DISCOVERY_RETRY_MS = 5 * 60 * 1000;
+let discoveryFailedAt = 0;
 
 function readCookie(name) {
   const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`));
@@ -58,6 +61,7 @@ function readCookie(name) {
 /** Find the TweetResultByRestId query id in X's own bundles. */
 async function discoverQueryId() {
   if (discoveredQueryId) return discoveredQueryId;
+  if (discoveryFailedAt && Date.now() - discoveryFailedAt < DISCOVERY_RETRY_MS) return null;
   const scripts = [...document.querySelectorAll('script[src]')]
     .map((script) => script.src)
     .filter((src) => /abs\.twimg\.com\/responsive-web\/client-web/.test(src))
@@ -72,6 +76,7 @@ async function discoverQueryId() {
       const match = /queryId:"([^"]+)",operationName:"TweetResultByRestId"/.exec(String(text));
       if (match) {
         discoveredQueryId = match[1];
+        discoveryFailedAt = 0;
         logInfo('media', 'discovered TweetResultByRestId query id', discoveredQueryId);
         return discoveredQueryId;
       }
@@ -79,6 +84,7 @@ async function discoverQueryId() {
       /* try the next bundle */
     }
   }
+  discoveryFailedAt = Date.now();
   return null;
 }
 

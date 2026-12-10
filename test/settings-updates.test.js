@@ -82,7 +82,9 @@ test('every highlight key exists in English', () => {
 test('opening the tab stores the newest version it listed', () => {
   // The dot is driven by unseenReleases(seen); render() must record the top
   // version, or the dot would come back on every open.
-  assert.match(tabSource, /setValue\(UPDATES_SEEN_KEY,\s*newestVersion\(\)\)/);
+  assert.match(tabSource, /const newest = newestVersion\(\);/);
+  assert.match(tabSource, /if \(seenVersion\(\) !== newest\) \{/);
+  assert.match(tabSource, /setValue\(UPDATES_SEEN_KEY, newest\)/);
   assert.match(tabSource, /navBadge:\s*\(\)\s*=>\s*\(unseenReleases\(seenVersion\(\)\)/);
 });
 

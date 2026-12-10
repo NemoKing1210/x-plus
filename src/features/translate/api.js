@@ -1,4 +1,4 @@
-import { getCached, setCached } from './cache.js';
+import { cacheTtlMs, getCached, setCached } from './cache.js';
 import { cfg } from './config.js';
 import { translateWithDeepL } from './providers/deepl.js';
 import { translateWithGoogle } from './providers/google.js';
@@ -85,10 +85,11 @@ export async function prefetchTranslation(text, targetLang) {
   const key = cacheKey(currentProvider(), trimmed, targetLang);
   if (inflight.has(key)) return;
   try {
-    // translateText stores into the persistent cache itself (when it is on) and
-    // consumes warm entries, so keep the result for exactly one later use.
+    // translateText stores into the persistent cache itself (when it is on), so
+    // a warm copy would just duplicate the entry until its TTL. Keep the warm
+    // map for the cache-off case, where it is the only place the result lives.
     const result = await translateText(trimmed, targetLang);
-    rememberWarm(key, result);
+    if (cacheTtlMs() === 0) rememberWarm(key, result);
   } catch {
     /* the real request will report its own error */
   }

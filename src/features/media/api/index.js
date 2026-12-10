@@ -56,7 +56,13 @@ export function resolveTweetMedia(id) {
   }
   const promise = resolve(id);
   memo.set(id, { at: Date.now(), promise });
-  // Do not keep failures: the next click should retry.
-  promise.catch(() => memo.delete(id));
+  // Do not keep failures or empty results: the next click should retry (GraphQL
+  // can fail silently and still return an empty model).
+  promise.then(
+    (model) => {
+      if (!model?.items?.length) memo.delete(id);
+    },
+    () => memo.delete(id),
+  );
   return promise;
 }

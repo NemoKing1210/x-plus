@@ -42,7 +42,31 @@ function classify(value, owned) {
  */
 export function dedupeElements(list) {
   const unique = [...new Set(list)];
-  return unique.filter((el) => !unique.some((other) => other !== el && other.contains?.(el)));
+  if (unique.length < 2) return unique;
+  const known = new Set(unique);
+  const nested = new Set();
+  for (const el of unique) {
+    // Walk the ancestor chain (O(depth)) instead of comparing every pair (O(n²)).
+    // `parentElement` is undefined on minimal DOM doubles: fall back to contains.
+    if (el.parentElement === undefined) {
+      for (const other of unique) {
+        if (other !== el && other.contains?.(el)) {
+          nested.add(el);
+          break;
+        }
+      }
+      continue;
+    }
+    let parent = el.parentElement;
+    while (parent) {
+      if (known.has(parent)) {
+        nested.add(el);
+        break;
+      }
+      parent = parent.parentElement;
+    }
+  }
+  return nested.size ? unique.filter((el) => !nested.has(el)) : unique;
 }
 
 /**
@@ -92,6 +116,21 @@ export function createResolver({ profiles, report, logger = {}, epoch }) {
   let owners = new WeakMap();
   let cache = new WeakMap();
   let activeId = profiles[0].id;
+  // The fallback order only depends on (active profile, owner), so build it once.
+  const orderCache = new Map();
+
+  function orderFor(ownedId) {
+    const key = `${activeId}|${ownedId || ''}`;
+    let order = orderCache.get(key);
+    if (!order) {
+      const owner = ownedId ? profileById.get(ownedId) : null;
+      order = owner
+        ? [owner, ...profiles.filter((profile) => profile.id !== owner.id)]
+        : [profileById.get(activeId), ...profiles.filter((profile) => profile.id !== activeId)];
+      orderCache.set(key, order);
+    }
+    return order;
+  }
 
   /*
    * Per-scan memo. The shared scan runs as an "epoch": every feature asking
@@ -133,7 +172,9 @@ export function createResolver({ profiles, report, logger = {}, epoch }) {
 
   function setActive(id) {
     if (!profileById.has(id)) throw new Error(`unknown profile: ${id}`);
+    if (activeId === id) return;
     activeId = id;
+    orderCache.clear();
   }
 
   function activeIdValue() {
@@ -274,9 +315,7 @@ export function createResolver({ profiles, report, logger = {}, epoch }) {
       }
     }
 
-    const owner = ownedId ? profileById.get(ownedId) : null;
-    const others = profiles.filter((profile) => profile.id !== activeId);
-    const order = owner ? [owner, ...profiles.filter((profile) => profile.id !== owner.id)] : [profileById.get(activeId), ...others];
+    const order = orderFor(ownedId);
 
     if (kind === 'predicate') {
       return resolvePredicate(key, args, order, ownedId);
@@ -286,7 +325,7 @@ export function createResolver({ profiles, report, logger = {}, epoch }) {
     // How many profiles contributed to a page-list. Duplicates can only come
     // from a union; a single querySelectorAll is already unique and not nested.
     let contributors = 0;
-    let owned = Boolean(owner);
+    let owned = Boolean(ownedId && profileById.has(ownedId));
 
     for (const profile of order) {
       const ownedForThis = owned && profile.id === ownedId;
