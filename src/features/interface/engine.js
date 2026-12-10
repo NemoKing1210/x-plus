@@ -73,7 +73,7 @@ export function applyRuleStyles() {
     .flatMap(selectorsOf)
     .map((selector) => `${selector}:not([${PEEK_ATTR}])${HIDE}`)
     .join('\n');
-  ensureStyle().textContent = [rules, contentWidthCss(cfg.contentWidth), cfg.menuLeft ? MENU_LEFT_CSS : '',
+  const css = [rules, contentWidthCss(cfg.contentWidth), cfg.menuLeft ? MENU_LEFT_CSS : '',
     cfg.menuCenter ? MENU_CENTER_CSS : '',
     cfg.enabled && cfg.feedTabsStatic ? FEED_TABS_STATIC_CSS : '',
     cfg.enabled && cfg.sidebarHide ? SIDEBAR_HIDE_CSS : '',
@@ -81,6 +81,10 @@ export function applyRuleStyles() {
     cfg.sidebarRight || cfg.centerContent ? SIDEBAR_RIGHT_CSS : '',
     cfg.centerContent ? CENTER_CSS : '',
     postsCss(cfg.postView)].filter(Boolean).join('\n');
+  // Settings apply often, but the sheet usually did not change (a theme flip, the
+  // locale, a switch of another feature): skip the re-parse and style recalc.
+  const style = ensureStyle();
+  if (style.textContent !== css) style.textContent = css;
 }
 
 /* ------------------------------------------------------------------ */

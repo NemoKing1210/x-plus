@@ -1,4 +1,4 @@
-import { NAVIGATION_POLL_MS, SCAN_DEBOUNCE_MS, SCAN_MAX_WAIT_MS, UI_ATTR } from './constants.js';
+import { NAVIGATION_POLL_MS, POST_PAGE_ATTR, SCAN_DEBOUNCE_MS, SCAN_MAX_WAIT_MS, UI_ATTR } from './constants.js';
 import { emit } from './bus.js';
 import { debounce } from '../utils/dom.js';
 
@@ -123,9 +123,44 @@ function patchHistory(type, notify) {
   if (typeof original !== 'function') return;
   history[type] = function patched(...args) {
     const result = original.apply(this, args);
+    // Before X renders the new route: the opened post must match its rules on
+    // the first frame, not after the debounced scan.
+    syncPostPage();
     notify();
     return result;
   };
+}
+
+const POST_PATH = /\/status\/\d+(?:[/?#]|$)/;
+
+/**
+ * Whether `pathname` is a single-post page. Exported for tests.
+ * @param {string} [pathname]
+ * @returns {boolean}
+ */
+export function isPostPage(pathname = typeof location === 'undefined' ? '' : location.pathname) {
+  return POST_PATH.test(pathname || '');
+}
+
+/**
+ * Keep `<html data-xp-post-page>` in sync with the URL. The opened post is
+ * rendered outside a timeline cell — first directly under the column, then in a
+ * list — so the post-appearance rules key off this marker instead of the cell.
+ * Called at document-start and synchronously from the History API hooks, before
+ * X renders the route, so the focus rules match the first painted frame.
+ *
+ * @param {Element} [root]       defaults to `<html>`
+ * @param {string} [pathname]    defaults to `location.pathname`
+ * @returns {boolean} whether the marker is on
+ */
+export function syncPostPage(root, pathname) {
+  const target = root || (typeof document === 'undefined' ? null : document.documentElement);
+  if (!target) return false;
+  const on = isPostPage(pathname);
+  const has = target.hasAttribute(POST_PAGE_ATTR);
+  if (on && !has) target.setAttribute(POST_PAGE_ATTR, '');
+  else if (!on && has) target.removeAttribute(POST_PAGE_ATTR);
+  return on;
 }
 
 /** X is a client-side SPA: combine History API hooks, popstate and URL polling. */
@@ -133,16 +168,22 @@ export function startNavigationWatch() {
   if (navigationHooked) return;
   navigationHooked = true;
   lastUrl = location.href;
+  syncPostPage();
 
   const check = () => {
+    syncPostPage();
     if (location.href === lastUrl) return;
     lastUrl = location.href;
     emit('navigate', lastUrl);
     runScan(document);
   };
   const notify = debounce(check, 80);
+  const onPopState = () => {
+    syncPostPage();
+    notify();
+  };
 
-  window.addEventListener('popstate', notify, true);
+  window.addEventListener('popstate', onPopState, true);
   patchHistory('pushState', notify);
   patchHistory('replaceState', notify);
   setInterval(check, NAVIGATION_POLL_MS);

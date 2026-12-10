@@ -420,6 +420,16 @@ Speed rules of thumb, fastest first:
 The feature has no `scan` hook on purpose: the shared debounced scan would be
 starved by X's constant DOM churn and walks the whole page.
 
+Post appearance (`posts.js`) is pure CSS as well: cards, gap, inner padding,
+text scale and avatar shape are emitted for the timeline cell **and** for the
+post opened at `/status/<id>`. The opened post is not in a timeline cell — X
+renders it directly under the column first, then moves it into a list — so
+those rules are scoped to `<html data-xp-post-page>` (set at document-start and
+synchronously from the History API hooks, before X paints the route) and use
+the `focalPost` / `focalPostSurface` fragments. The modern surface fragment
+follows the article's direct parent, because the post page wraps the painted
+card block in a `display: contents` box.
+
 Rules take their selectors from the compat layer: `css` entries are built from
 `cssFor()` fragments, `inArticle` / `find` call `dom` capabilities. A rule whose
 target exists in one build of the site only (the new-posts pill, the floating

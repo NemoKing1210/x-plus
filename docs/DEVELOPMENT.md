@@ -237,11 +237,20 @@ positioned child sized `calc(100% + …)`, and a `static` header stops being its
 containing block — the backdrop then covers the whole viewport until a scroll.
 Post appearance uses
 `postSurface`: the article inside a timeline cell on the legacy build, the
-cell's own `div` on the modern one, which is the block X rounds and colours
-(the article inside it is narrower). Because that block is also the card, post
-spacing pads the legacy wrapper but *moves* the modern surface with margins:
-padding on the surface would sit inside the card and read as none. The same
-split is exposed to JS as `dom.getPostSurface(article)`, so effects that grow
+block that directly holds the article on the modern one, which is the block X
+rounds and colours (the article inside it is narrower). The post page inserts a
+`display: contents` wrapper between the cell and that block, so the modern
+fragment follows the article's direct parent (`div:has(> article)`) instead of
+`> div:has(article)`, which would select the unpainted wrapper. Because that
+block is also the card, post spacing pads the legacy wrapper but *moves* the
+modern surface with margins: padding on the surface would sit inside the card
+and read as none. The post opened at `/status/<id>` is rendered outside a cell
+(first directly under the column, then in a list), so `posts.js` emits the same
+rules for the `focalPost` / `focalPostSurface` fragments under
+`<html data-xp-post-page>`; `core/scan.js` sets that marker at document-start
+and synchronously from the History API hooks, before X paints the route, so the
+opened post never flashes without its card. The same split is exposed to JS as
+`dom.getPostSurface(article)`, so effects that grow
 or fade a whole post (Shorts' scale / blur / opacity) style the card rather
 than the narrower article.
 

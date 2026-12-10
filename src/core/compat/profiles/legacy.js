@@ -850,6 +850,12 @@ export default {
     postSurface: '[data-testid="cellInnerDiv"] article[data-testid="tweet"]',
     // The gap is padding around the article, inside the cell, so X keeps measuring cells.
     postGapPad: '[data-testid="cellInnerDiv"] div:has(> article[data-testid="tweet"])',
+    // The post opened at `/status/<id>` when this generation renders it outside
+    // a timeline cell; the article itself is the card.
+    focalPost:
+      'article[data-testid="tweet"]:not([data-testid="cellInnerDiv"] article[data-testid="tweet"]):not(li[data-index] article[data-testid="tweet"]):not([data-testid="quoteTweet"] article[data-testid="tweet"])',
+    focalPostSurface:
+      'article[data-testid="tweet"]:not([data-testid="cellInnerDiv"] article[data-testid="tweet"]):not(li[data-index] article[data-testid="tweet"]):not([data-testid="quoteTweet"] article[data-testid="tweet"])',
     tweetText: '[data-testid="tweetText"]',
     actionReply: '[data-testid="reply"]',
     actionGroup: '[role="group"]:has(> div > [data-testid="reply"])',

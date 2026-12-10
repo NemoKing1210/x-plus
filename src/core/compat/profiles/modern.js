@@ -879,10 +879,21 @@ export default {
   css: {
     article: 'article',
     cell: 'li[data-index]',
-    // The rounded, hoverable block around the article; X's own separators and padding sit here.
-    postSurface: 'li[data-index] > div:has(article)',
+    // The rounded, hoverable block that *directly* holds the article. The post
+    // page puts a `display: contents` wrapper between the cell and this block,
+    // so `> div:has(article)` would select the unpainted wrapper there.
+    postSurface:
+      'li[data-index] div:has(> article):not([data-slot="embedded-tweet-frame"]):not([data-testid="quoteTweet"])',
     // The same block carries the card, so the gap moves it with margins (X re-measures).
-    postGapMargin: 'li[data-index] > div:has(article)',
+    postGapMargin:
+      'li[data-index] div:has(> article):not([data-slot="embedded-tweet-frame"]):not([data-testid="quoteTweet"])',
+    // The post opened at `/status/<id>`: X renders it outside a timeline cell
+    // (first directly under the column, then in a list). Quoted and embedded
+    // posts inside it are not the opened post.
+    focalPost:
+      'article:not(li[data-index] article):not([data-testid="cellInnerDiv"] article):not([data-slot="embedded-tweet-frame"] article):not([data-testid="quoteTweet"] article)',
+    focalPostSurface:
+      'div:has(> article:not(li[data-index] article):not([data-testid="cellInnerDiv"] article):not([data-slot="embedded-tweet-frame"] article):not([data-testid="quoteTweet"] article))',
     tweetText: '[dir="auto"].whitespace-pre-wrap',
     actionReply: '[data-engagement-action="reply"]',
     actionGroup: '[role="group"]:has(> [data-engagement-action="reply"])',

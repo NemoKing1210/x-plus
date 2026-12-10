@@ -41,6 +41,14 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Keep the post appearance on the opened post ~2h #interface @NemoKing1210 2026-12-10 ✓ 2026-12-10
+  - [x] Reported: opening a post from the timeline drops the card / gap / padding / text scale applied to the feed, sometimes for a moment (a flash) and sometimes for good
+  - [x] Cause: every `postView` rule is scoped to the timeline cell (`li[data-index]`) and the modern surface fragment `li[data-index] > div:has(article)`; the opened post is first rendered directly under the column (no cell), and once X settles it into a list the extra `div.contents` wrapper makes that fragment point at a `display: contents` box that paints nothing (confirmed live: `pushState` lands ~274 ms before the article exists, and the settled wrapper measures 0×0)
+  - [x] Fix with CSS only: a `<html data-xp-post-page>` route marker set at document-start and synchronously on History API / popstate navigation, profile `focalPost` / `focalPostSurface` fragments, and a modern surface fragment that follows the article's direct parent
+  - [x] Covered with tests: `postsCss` emits the focal rules only under the marker (and not for the peek preview), the modern surface skips the `contents` wrapper, no nested `:has()`, and `isPostPage` / `syncPostPage` track `/status/<id>` and its sub-routes
+  - [x] Checked on real x.com with the generated CSS injected: the focal card, tint, 16 px radius and 8 px margins are already there at 50 ms (before the list settles) and unchanged at 1.6 s; feed cells still paint 8 surfaces, none on a `contents` box
+  - [x] `npm run ci` green (378 tests) and the root artifacts rebuilt at 0.17.5; a pass with the installed build stays in the Todo column above
+
 - [x] Stretch the settings panel to the full screen on narrow windows ~1h #settings @NemoKing1210 2026-12-03
   - [x] Reported: on a narrow window the docked rail squeezed the page into an unusable sliver, so the settings panel should take the whole screen
   - [x] `dock.js` gained `DOCK_FULL` (720) and `useFullDock()`; below it the panel spans the viewport (`is-full`: width 100% of the fixed dock, no page shift, no resizer) instead of narrowing further

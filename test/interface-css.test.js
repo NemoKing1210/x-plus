@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CENTER_CSS, FEED_TABS_STATIC_CSS, MENU_CENTER_CSS, contentWidthCss } from '../src/features/interface/layout-css.js';
+import { postsCss } from '../src/features/interface/posts.js';
 import { ACTION_BAR_CSS, drawerCss } from '../src/features/interface/rules.js';
 
 /**
@@ -46,6 +47,23 @@ test('generated wrapper selectors never nest :has()', () => {
 
   for (const selector of selectors) {
     const flat = selectorOf(selector);
+    assert.equal(hasNestedHas(flat), false, `nested :has() in ${flat}`);
+  }
+});
+
+test('post appearance selectors never nest :has()', () => {
+  const css = postsCss({
+    cards: true,
+    cardStyle: 'filled',
+    cardOpacity: 50,
+    gap: 10,
+    padding: 8,
+    textScale: 120,
+    avatarShape: 'square',
+  });
+  for (const rule of css.split('\n')) {
+    const flat = selectorOf(rule);
+    if (!flat) continue;
     assert.equal(hasNestedHas(flat), false, `nested :has() in ${flat}`);
   }
 });

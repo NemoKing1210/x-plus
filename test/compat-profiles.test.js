@@ -690,7 +690,12 @@ test('modern getTimeLink uses the post permalink when the time carries no <time>
 
 test('css marks the post surface X rounds and colours', () => {
   assert.equal(legacy.css.postSurface, '[data-testid="cellInnerDiv"] article[data-testid="tweet"]');
-  assert.equal(modern.css.postSurface, 'li[data-index] > div:has(article)');
+  // The post page inserts a `display: contents` wrapper between the cell and the
+  // padded block, so the surface must be the block that directly holds the article.
+  assert.equal(
+    modern.css.postSurface,
+    'li[data-index] div:has(> article):not([data-slot="embedded-tweet-frame"]):not([data-testid="quoteTweet"])',
+  );
 });
 
 test('getPostSurface returns the card, not the narrower article on the modern build', () => {
@@ -744,9 +749,23 @@ test('modern getNavItem finds the profile row that links to the account handle',
 
 test('css marks where the gap sits on each generation', () => {
   assert.equal(legacy.css.postGapPad, '[data-testid="cellInnerDiv"] div:has(> article[data-testid="tweet"])');
-  assert.equal(modern.css.postGapMargin, 'li[data-index] > div:has(article)');
+  assert.equal(
+    modern.css.postGapMargin,
+    'li[data-index] div:has(> article):not([data-slot="embedded-tweet-frame"]):not([data-testid="quoteTweet"])',
+  );
   assert.equal(legacy.css.postGapMargin, undefined);
   assert.equal(modern.css.postGapPad, undefined);
+});
+
+test('css marks the focal post X renders outside a timeline cell', () => {
+  // The opened post is route-scoped in the generated stylesheet; the profile
+  // fragments only describe its article and the block that paints the card.
+  for (const key of ['focalPost', 'focalPostSurface']) {
+    assert.match(modern.css[key], /article:not\(li\[data-index\] article\)/, key);
+    assert.match(legacy.css[key], /article\[data-testid="tweet"\]/, key);
+  }
+  assert.match(modern.css.focalPost, /embedded-tweet-frame/);
+  assert.match(modern.css.focalPostSurface, /^div:has\(> article/);
 });
 
 /* ------------------------------------------------------------------ */

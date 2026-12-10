@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Appearance: the palette now applies to X itself whenever the tab is on, so the “Apply colors to X” switch is gone
 - Settings: on a narrow window the panel now spans the whole screen instead of squeezing the page into a sliver next to it; the page waits behind it, and the panel keeps the docked, page-previewing layout whenever there is room beside it
 
+## [0.17.5] - 2026-12-10
+
+### Fixed
+
+- The post opened from the timeline keeps its post appearance — cards, gap, inner padding, text scale and avatar shape — from the first frame instead of losing it or flashing it in late: X renders the opened post outside a timeline cell and wraps the painted card block in a `display: contents` box, so the cell-scoped rules missed it or styled a box that paints nothing
+
 ## [0.17.4] - 2026-12-01
 
 ### Fixed
@@ -326,6 +332,7 @@ First release.
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
 [Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.4...HEAD
+[0.17.5]: https://github.com/NemoKing1210/x-plus/compare/v0.17.4...v0.17.5
 [0.17.4]: https://github.com/NemoKing1210/x-plus/compare/v0.17.3...v0.17.4
 [0.17.3]: https://github.com/NemoKing1210/x-plus/compare/v0.17.2...v0.17.3
 [0.17.2]: https://github.com/NemoKing1210/x-plus/compare/v0.17.1...v0.17.2

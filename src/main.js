@@ -14,7 +14,7 @@ import { emit, on } from './core/bus.js';
 import { getGeneration, initCompat, refreshCompat } from './core/compat/index.js';
 import { ROOT_ATTR } from './core/constants.js';
 import { getFeatures, runFeatureHook, runHook } from './core/features.js';
-import { startNavigationWatch, startScanning, scanNow } from './core/scan.js';
+import { startNavigationWatch, startScanning, scanNow, syncPostPage } from './core/scan.js';
 import { getFeatureSettings, loadSettings } from './core/settings.js';
 import { observePageTheme } from './core/theme.js';
 import { applyAppearance } from './features/appearance/engine.js';
@@ -43,6 +43,7 @@ function boot() {
   root.setAttribute(ROOT_ATTR, '1');
 
   initCompat();
+  syncPostPage();
   loadSettings();
   observePageTheme((theme) => emit('theme', theme));
 
@@ -91,6 +92,9 @@ const appearance = getFeatureSettings('appearance');
 applyAppearance(appearance);
 setBootIntroEnabled(getFeatureSettings('general').bootIntro && !appearance.reduceMotion);
 startBootVeil();
+// The opened-post rules key off this marker: set it before the first hide CSS
+// is injected, on both a hard post-page load and an SPA route.
+syncPostPage();
 if (document.documentElement) applyRuleStyles();
 
 whenReady(boot);

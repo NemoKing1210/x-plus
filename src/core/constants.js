@@ -51,6 +51,13 @@ export const SHORTS_SURFACE_ATTR = 'data-xp-shorts-surface';
 export const SHORTS_UNCLIP_ATTR = 'data-xp-shorts-unclip';
 /** Set on <html> with the detected X theme (light | dim | dark). */
 export const THEME_ATTR = 'data-xp-theme';
+/**
+ * Set on <html> while the URL is a single-post page (`/status/<id>`). The
+ * opened post is rendered outside a timeline cell, so its post-appearance rules
+ * are scoped to this marker instead of a cell; it is kept in sync before X
+ * renders the route (document-start and synchronously on History API changes).
+ */
+export const POST_PAGE_ATTR = 'data-xp-post-page';
 
 /* ------------------------------------------------------------------ */
 /* Timing / limits                                                     */
