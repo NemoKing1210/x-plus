@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Appearance: the palette now applies to X itself whenever the tab is on, so the “Apply colors to X” switch is gone
 - Settings: on a narrow window the panel now spans the whole screen instead of squeezing the page into a sliver next to it; the page waits behind it, and the panel keeps the docked, page-previewing layout whenever there is room beside it
 
+## [0.17.8] - 2026-12-14
+
+### Fixed
+
+- Shorts mode stays smooth on a long session: the engine now measures, marks and blurs only a window of posts around the current one instead of every cell X keeps in the DOM, clears settled marks from a tracked set instead of re-querying the document, and pauses videos from the marked window only, so stepping no longer gets heavier the further the feed is scrolled
+- Translation no longer aborts its post pass on every scan: the hover-peek badge cleanup iterated a `WeakMap` (which cannot be iterated), so the `TypeError` skipped the re-queue of on-screen posts and the button relabel that follow it
+
 ## [0.17.7] - 2026-12-14
 
 ### Changed
@@ -346,7 +353,8 @@ First release.
 - UI in 8 languages: English, Russian, Chinese, Spanish, Portuguese, German, French, Japanese
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
-[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.7...HEAD
+[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.8...HEAD
+[0.17.8]: https://github.com/NemoKing1210/x-plus/compare/v0.17.7...v0.17.8
 [0.17.7]: https://github.com/NemoKing1210/x-plus/compare/v0.17.6...v0.17.7
 [0.17.6]: https://github.com/NemoKing1210/x-plus/compare/v0.17.5...v0.17.6
 [0.17.5]: https://github.com/NemoKing1210/x-plus/compare/v0.17.4...v0.17.5

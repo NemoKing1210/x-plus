@@ -8,7 +8,7 @@
 // @name:fr            X Plus
 // @name:ja            X Plus
 // @namespace          https://github.com/NemoKing1210/x-plus
-// @version            0.17.7
+// @version            0.17.8
 // @author             NemoKing1210
 // @description        Translation, video download and many improvements for X (x.com)
 // @description:ru     Перевод, скачивание видео и множество улучшений для X (x.com)
@@ -5109,7 +5109,7 @@ html[data-xp-reduce-motion] [data-xp-ui] *::after {
       }
     });
   }
-  const version = "0.17.7";
+  const version = "0.17.8";
   const pkg = {
     version
   };
@@ -9002,7 +9002,7 @@ ${body.join("\n")}
     document.getElementById(PEEK_STYLE_ID$1)?.remove();
     document.documentElement.removeAttribute(POSTS_PEEK_ATTR);
   }
-  function peekPosts(postView) {
+  function peekPosts$1(postView) {
     endPeek$1();
     document.documentElement.setAttribute(POSTS_PEEK_ATTR, "");
     peekStyle().textContent = postsCss(postView, true);
@@ -16538,6 +16538,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     bar2.classList.toggle("xp-toolbar--quiet", hideBar);
   }
   const peekUiByPost = /* @__PURE__ */ new WeakMap();
+  const peekPosts = /* @__PURE__ */ new Set();
   function resolveSourceLangRow(code) {
     const c = normalizeLangCode(code);
     if (!c) return null;
@@ -16569,6 +16570,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     ui.badge.style.transform = "translate(-100%, -100%)";
   }
   function hideFloatingPeekBadge(postEl) {
+    peekPosts.delete(postEl);
     const ui = peekUiByPost.get(postEl);
     if (!ui) return;
     window.removeEventListener("scroll", ui.onMove, true);
@@ -16577,7 +16579,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     peekUiByPost.delete(postEl);
   }
   function prunePeekBadges() {
-    for (const postEl of [...peekUiByPost.keys()]) {
+    for (const postEl of peekPosts) {
       if (!postEl.isConnected) hideFloatingPeekBadge(postEl);
     }
   }
@@ -16594,6 +16596,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     document.body.appendChild(badge2);
     const onMove = () => syncFloatingPeekBadge(postEl);
     peekUiByPost.set(postEl, { badge: badge2, onMove });
+    peekPosts.add(postEl);
     syncFloatingPeekBadge(postEl);
     window.addEventListener("scroll", onMove, true);
     window.addEventListener("resize", onMove);
@@ -25065,8 +25068,11 @@ ${PEEK_HIGHLIGHT_CSS}`;
   function cellPosts(articles2) {
     return articles2;
   }
-  const NOT_ACTIVE_VIDEOS = `[${SHORTS_CELL_ATTR}]:not([${SHORTS_CELL_ATTR}="active"]) video`;
-  const ACTIVE_VIDEOS = `[${SHORTS_CELL_ATTR}="active"] video`;
+  function windowAround(index, total, size) {
+    if (!(total > 0)) return { from: 0, to: -1 };
+    const at = Math.min(Math.max(0, index), total - 1);
+    return { from: Math.max(0, at - size), to: Math.min(total - 1, at + size) };
+  }
   const pausedByUs = /* @__PURE__ */ new WeakSet();
   function holdBack(video) {
     if (video.paused || video.ended) return;
@@ -25079,14 +25085,20 @@ ${PEEK_HIGHLIGHT_CSS}`;
     const state2 = video.closest(`[${SHORTS_CELL_ATTR}]`)?.getAttribute(SHORTS_CELL_ATTR);
     if (state2 && state2 !== "active") holdBack(video);
   }
-  function syncVideos(resume = true) {
-    for (const video of document.querySelectorAll(NOT_ACTIVE_VIDEOS)) holdBack(video);
+  function syncVideos(cells, activeCells2, resume = true) {
+    const active2 = new Set(activeCells2);
+    for (const cell2 of cells) {
+      if (active2.has(cell2)) continue;
+      for (const video of cell2.querySelectorAll("video")) holdBack(video);
+    }
     if (!resume) return;
-    for (const video of document.querySelectorAll(ACTIVE_VIDEOS)) {
-      if (!pausedByUs.has(video)) continue;
-      pausedByUs.delete(video);
-      if (video.paused && !video.ended) video.play().catch(() => {
-      });
+    for (const cell2 of active2) {
+      for (const video of cell2.querySelectorAll("video")) {
+        if (!pausedByUs.has(video)) continue;
+        pausedByUs.delete(video);
+        if (video.paused && !video.ended) video.play().catch(() => {
+        });
+      }
     }
   }
   function startVideos() {
@@ -25112,6 +25124,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
   const RECENTRE_AFTER_MS = 350;
   const RECENTRE_MIN = 6;
   const CLIP_PAD = 4;
+  const WINDOW_CELLS = 20;
   const SPEED = { slow: 1.7, normal: 1, fast: 0.55, instant: 0 };
   const FADE_SECONDS = 0.5;
   const KEY_STEP = { ArrowDown: 1, ArrowUp: -1, [STEP_KEY.next]: 1, [STEP_KEY.prev]: -1 };
@@ -25139,6 +25152,10 @@ ${PEEK_HIGHLIGHT_CSS}`;
   let settleTarget = null;
   let settleTimer = 0;
   let settleFired = false;
+  const settledCells = /* @__PURE__ */ new Set();
+  let anchorCell = null;
+  let anchorIndex = -1;
+  let activeCells = [];
   const linesCache = /* @__PURE__ */ new WeakMap();
   let unclipNodes = [];
   let unclipBleed = "";
@@ -25238,11 +25255,10 @@ ${PEEK_HIGHLIGHT_CSS}`;
     if (lower.index !== upper.index + 1) return false;
     return threadLines(upper.cell, upper.rect).below || threadLines(lower.cell, lower.rect).above;
   }
-  function collect() {
-    const column2 = dom.getPrimaryColumn(document);
-    if (!column2) return [];
+  function collectRange(cells, from, to) {
     const boxes = [];
-    for (const cell2 of dom.getPostCells(column2)) {
+    for (let i = from; i <= to; i += 1) {
+      const cell2 = cells[i];
       const rect = cell2.getBoundingClientRect();
       if (!rect.height) continue;
       boxes.push({ cell: cell2, rect, post: dom.getArticles(cell2).length > 0 });
@@ -25271,6 +25287,36 @@ ${PEEK_HIGHLIGHT_CSS}`;
       run2.push(entry);
     }
     flush2();
+    return units2;
+  }
+  function remember(units2, cells) {
+    const current2 = pickActive(units2);
+    if (current2) {
+      anchorCell = current2.cell;
+      anchorIndex = cells.indexOf(current2.cell);
+    }
+    return units2;
+  }
+  function collect() {
+    const column2 = dom.getPrimaryColumn(document);
+    if (!column2) return [];
+    const cells = dom.getPostCells(column2);
+    if (!cells.length) return [];
+    const all = () => remember(collectRange(cells, 0, cells.length - 1), cells);
+    let anchor = anchorCell ? cells.indexOf(anchorCell) : -1;
+    if (anchor < 0) anchor = anchorIndex;
+    if (anchor < 0 || anchor >= cells.length) return all();
+    const { from, to } = windowAround(anchor, cells.length, WINDOW_CELLS);
+    if (from === 0 && to === cells.length - 1) return all();
+    const units2 = collectRange(cells, from, to);
+    const current2 = pickActive(units2);
+    if (!current2) return all();
+    const middle = window.innerHeight / 2;
+    const covered = current2.rect.top <= middle && current2.rect.bottom >= middle;
+    const at = units2.indexOf(current2);
+    if (!covered && (at === 0 || at === units2.length - 1)) return all();
+    anchorCell = current2.cell;
+    anchorIndex = cells.indexOf(current2.cell);
     return units2;
   }
   const surfaceCache = /* @__PURE__ */ new WeakMap();
@@ -25346,12 +25392,14 @@ ${PEEK_HIGHLIGHT_CSS}`;
     settleTimer = 0;
     settleTarget = null;
     settleFired = false;
-    for (const cell2 of document.querySelectorAll(`[${SHORTS_SETTLED_ATTR}]`)) cell2.removeAttribute(SHORTS_SETTLED_ATTR);
+    for (const cell2 of settledCells) cell2.removeAttribute(SHORTS_SETTLED_ATTR);
+    settledCells.clear();
   }
   function settleCells(cells) {
     for (const cell2 of cells) {
       if (!cell2.isConnected || cell2.hasAttribute(SHORTS_SETTLED_ATTR)) continue;
       cell2.setAttribute(SHORTS_SETTLED_ATTR, "");
+      settledCells.add(cell2);
       emit("shorts:settled", cell2);
     }
   }
@@ -25385,6 +25433,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     lastUpdateAt = performance.now();
     const list = Array.isArray(units2) ? units2 : collect();
     const current2 = pickActive(list);
+    activeCells = current2?.cells ?? [];
     const cfg2 = getFeatureSettings("shorts");
     const at = list.indexOf(current2);
     const clip = measureClip(current2 ? surfaceOf(current2.cell) : null, cfg2.scale / 100);
@@ -25431,7 +25480,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     for (const cell2 of seen) markedCells.add(cell2);
     for (const surface2 of surfaces) markedSurfaces.add(surface2);
     applyClip(clip);
-    syncVideos(!tween);
+    syncVideos(seen, current2?.cells ?? [], !tween);
     trackSettled(current2, cfg2.translateOnlyCurrent);
   }
   function schedule() {
@@ -25463,6 +25512,9 @@ ${PEEK_HIGHLIGHT_CSS}`;
     }
     unclipNodes = [];
     unclipBleed = "";
+    anchorCell = null;
+    anchorIndex = -1;
+    activeCells = [];
     document.documentElement.style.removeProperty("--xp-shorts-bleed");
   }
   function maxScroll() {
@@ -25675,7 +25727,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     hideNav();
   }
   const AUTOPLAY_API = {
-    cells: () => [...document.querySelectorAll(`[${CELL_ATTR}="active"]`)],
+    cells: () => activeCells,
     moving: animating,
     blocked: overlayOpen,
     step: () => step(1),
@@ -25892,7 +25944,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     enter: (section, value) => peekLayout(key, key === "contentWidth" ? value : true),
     leave: endPeek$1
   });
-  const postPeek = { enter: (section) => peekPosts(section.postView), leave: endPeek$1 };
+  const postPeek = { enter: (section) => peekPosts$1(section.postView), leave: endPeek$1 };
   const withCards = (section) => section.postView.cards;
   const postControl = (type, key, extra = {}) => ({
     type,

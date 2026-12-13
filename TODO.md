@@ -50,6 +50,16 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Clear the hover-peek badges from a real iterable ~15m #translate @NemoKing1210 2026-12-14 ✓ 2026-12-14
+  - [x] `translate/display.js` declares `peekUiByPost` as a `WeakMap`, but `prunePeekBadges()` iterated `peekUiByPost.keys()` — a `WeakMap` has no `keys()`, so every scan threw a `TypeError` and the rest of `scanPosts()` (the auto-queue re-check and the button relabel) was skipped; seen on the harness with 10 posts (`__errs`)
+  - [x] The weak registry stays, and a tracked `Set` of the posts with an open badge gives `prunePeekBadges()` something to iterate; showing adds and hiding removes, so the set only holds posts whose badge is open
+  - [x] `test/translate-peek.test.js` pins the iterable and the add / delete symmetry; the harness reports no `peekUiByPost` error at boot or after 400 cells are added, and `npm run ci` is green
+- [x] Keep Shorts mode smooth after a long scroll ~1h #shorts @NemoKing1210 2026-12-14 ✓ 2026-12-14
+  - [x] Reported: after scrolling through the feed in Shorts mode for a while, stepping became laggy; X keeps a long tail of posts in the DOM, and every ~10 Hz update measured, marked and blurred all of them
+  - [x] `collect()` now measures and marks only `WINDOW_CELLS` cells around the active one (`windowAround` in `units.js`); the window slides with the active post, and a native jump (scrollbar, PageDown) or a recycled anchor falls back to the full list because the window no longer covers the screen middle
+  - [x] Settled cells are cleared from a tracked `Set` instead of `document.querySelectorAll` on every change of the current post
+  - [x] `syncVideos()` walks the cells `update()` currently marks, not `document.querySelectorAll`; the `play` guard is unchanged
+  - [x] `test/shorts-units.test.js` covers the window bounds and `test/shorts-window.test.js` pins the bounded collect, the set-based settle clear and the windowed video sync; `npm run ci` green, version 0.17.8
 - [x] Keep the post appearance on the opened post ~2h #interface @NemoKing1210 2026-12-10 ✓ 2026-12-10
   - [x] Reported: opening a post from the timeline drops the card / gap / padding / text scale applied to the feed, sometimes for a moment (a flash) and sometimes for good
   - [x] Cause: every `postView` rule is scoped to the timeline cell (`li[data-index]`) and the modern surface fragment `li[data-index] > div:has(article)`; the opened post is first rendered directly under the column (no cell), and once X settles it into a list the extra `div.contents` wrapper makes that fragment point at a `display: contents` box that paints nothing (confirmed live: `pushState` lands ~274 ms before the article exists, and the settled wrapper measures 0×0)

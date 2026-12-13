@@ -62,6 +62,14 @@ export function syncToolbarVisibility(postEl) {
 
 /** @type {WeakMap<HTMLElement, { badge: HTMLElement, onMove: () => void }>} */
 const peekUiByPost = new WeakMap();
+/**
+ * Posts that currently carry a badge. A `WeakMap` cannot be iterated, and
+ * `prunePeekBadges()` must find the badges left behind when X drops a post
+ * from the DOM. Only posts with an open badge are kept, and hiding removes
+ * them, so this set cannot grow with the feed.
+ * @type {Set<HTMLElement>}
+ */
+const peekPosts = new Set();
 
 function resolveSourceLangRow(code) {
   const c = normalizeLangCode(code);
@@ -105,6 +113,7 @@ function syncFloatingPeekBadge(postEl) {
 }
 
 function hideFloatingPeekBadge(postEl) {
+  peekPosts.delete(postEl);
   const ui = peekUiByPost.get(postEl);
   if (!ui) return;
   window.removeEventListener('scroll', ui.onMove, true);
@@ -115,7 +124,7 @@ function hideFloatingPeekBadge(postEl) {
 
 /** Drop badges whose post X removed from the page (the listeners would leak otherwise). */
 export function prunePeekBadges() {
-  for (const postEl of [...peekUiByPost.keys()]) {
+  for (const postEl of peekPosts) {
     if (!postEl.isConnected) hideFloatingPeekBadge(postEl);
   }
 }
@@ -135,6 +144,7 @@ function showFloatingPeekBadge(postEl, code) {
 
   const onMove = () => syncFloatingPeekBadge(postEl);
   peekUiByPost.set(postEl, { badge, onMove });
+  peekPosts.add(postEl);
   syncFloatingPeekBadge(postEl);
   window.addEventListener('scroll', onMove, true);
   window.addEventListener('resize', onMove);

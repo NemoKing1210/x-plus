@@ -7,7 +7,7 @@ import { isVisible } from '../../utils/dom.js';
 import { isAutoPaused, runAutoplay, setAutoPaused, stopAutoplay } from './autoplay.js';
 import { hideNav, pulseNav, syncNav } from './nav.js';
 import { STEP_KEY } from './keys.js';
-import { cellPosts } from './units.js';
+import { cellPosts, windowAround } from './units.js';
 import { startVideos, stopVideos, syncVideos } from './videos.js';
 
 /**
@@ -63,6 +63,14 @@ const RECENTRE_AFTER_MS = 350;
 const RECENTRE_MIN = 6;
 /** Spare pixels on top of the growth when widening a clip wrapper (scale rounding). */
 const CLIP_PAD = 4;
+/**
+ * How many cells around the active one are measured and marked. X keeps a long
+ * tail of posts in the DOM as the feed is scrolled; measuring, marking and
+ * blurring all of them on every scroll tick made the mode heavier the further
+ * the user went. The active post always sits inside this window, so stepping
+ * still finds its neighbours, and everything outside it is off screen.
+ */
+const WINDOW_CELLS = 20;
 
 /** Duration multiplier of the transitions (scroll and grow / blur) per `speed` setting. */
 const SPEED = { slow: 1.7, normal: 1, fast: 0.55, instant: 0 };
@@ -110,6 +118,17 @@ let overlayTimer = 0;
 let settleTarget = null;
 let settleTimer = 0;
 let settleFired = false;
+/** Cells carrying the settled mark, so clearing them does not query the whole document. */
+const settledCells = new Set();
+/**
+ * Cell the measured window is built around, and its index in the cell list at
+ * the last collect. X recycles cells, so a missing node falls back to the index
+ * (validated against the viewport) instead of re-measuring the whole feed.
+ */
+let anchorCell = null;
+let anchorIndex = -1;
+/** Cells of the current unit, handed to the auto-scroll loop instead of a document query. */
+let activeCells = [];
 const linesCache = new WeakMap();
 /** Wrappers currently widened for the grown post, and the margin written for them. */
 let unclipNodes = [];
@@ -267,14 +286,19 @@ function linked(upper, lower) {
   return threadLines(upper.cell, upper.rect).below || threadLines(lower.cell, lower.rect).above;
 }
 
-/** Posts of the timeline, top to bottom; threads merged into one unit. @returns {Unit[]} */
-function collect() {
-  const column = dom.getPrimaryColumn(document);
-  if (!column) return [];
+/**
+ * Posts of `cells[from..to]`, top to bottom; threads merged into one unit.
+ * @param {Element[]} cells
+ * @param {number} from
+ * @param {number} to
+ * @returns {Unit[]}
+ */
+function collectRange(cells, from, to) {
   // Every cell that takes room, so two posts with something else between them
   // ("show more replies", a suggestion) are not mistaken for neighbours.
   const boxes = [];
-  for (const cell of dom.getPostCells(column)) {
+  for (let i = from; i <= to; i += 1) {
+    const cell = cells[i];
     // Hidden posts (clean-up rules, collapsed or not yet laid out) have no box
     // to centre on; as a target they would send the scroll anywhere.
     const rect = cell.getBoundingClientRect();
@@ -307,6 +331,58 @@ function collect() {
     run.push(entry);
   }
   flush();
+  return units;
+}
+
+/** Remember the unit the next window is built around. */
+function remember(units, cells) {
+  const current = pickActive(units);
+  if (current) {
+    anchorCell = current.cell;
+    anchorIndex = cells.indexOf(current.cell);
+  }
+  return units;
+}
+
+/**
+ * Posts of the timeline, top to bottom; threads merged into one unit.
+ *
+ * Only a window of cells around the active one is measured: X keeps a long
+ * tail of posts in the DOM, and walking all of them on every ~10 Hz update
+ * made the mode slower the longer the feed was scrolled. The window slides
+ * with the active post; a native jump (scrollbar, PageDown) or a recycled
+ * anchor leaves the window away from the viewport, and that one update falls
+ * back to the full list.
+ * @returns {Unit[]}
+ */
+function collect() {
+  const column = dom.getPrimaryColumn(document);
+  if (!column) return [];
+  const cells = dom.getPostCells(column);
+  if (!cells.length) return [];
+  const all = () => remember(collectRange(cells, 0, cells.length - 1), cells);
+
+  // The active cell, or (when X recycled the node) its last known index. A
+  // stale index is caught by the viewport check below.
+  let anchor = anchorCell ? cells.indexOf(anchorCell) : -1;
+  if (anchor < 0) anchor = anchorIndex;
+  if (anchor < 0 || anchor >= cells.length) return all();
+
+  const { from, to } = windowAround(anchor, cells.length, WINDOW_CELLS);
+  if (from === 0 && to === cells.length - 1) return all();
+  const units = collectRange(cells, from, to);
+  const current = pickActive(units);
+  if (!current) return all();
+  // The active post must cover the middle of the screen. When it cannot be
+  // found inside the window, or only at its edge, the real one may be just
+  // outside: measure everything once and re-centre the window.
+  const middle = window.innerHeight / 2;
+  const covered = current.rect.top <= middle && current.rect.bottom >= middle;
+  const at = units.indexOf(current);
+  if (!covered && (at === 0 || at === units.length - 1)) return all();
+
+  anchorCell = current.cell;
+  anchorIndex = cells.indexOf(current.cell);
   return units;
 }
 
@@ -419,7 +495,10 @@ function clearSettled() {
   settleTimer = 0;
   settleTarget = null;
   settleFired = false;
-  for (const cell of document.querySelectorAll(`[${SHORTS_SETTLED_ATTR}]`)) cell.removeAttribute(SHORTS_SETTLED_ATTR);
+  // Tracked in a Set instead of re-querying the document (which grows with the
+  // feed) on every change of the current post.
+  for (const cell of settledCells) cell.removeAttribute(SHORTS_SETTLED_ATTR);
+  settledCells.clear();
 }
 
 /** Mark the cells (once each) and tell the other features. */
@@ -427,6 +506,7 @@ function settleCells(cells) {
   for (const cell of cells) {
     if (!cell.isConnected || cell.hasAttribute(SHORTS_SETTLED_ATTR)) continue;
     cell.setAttribute(SHORTS_SETTLED_ATTR, '');
+    settledCells.add(cell);
     emit('shorts:settled', cell);
   }
 }
@@ -478,6 +558,7 @@ function update(units = null) {
   // `requestAnimationFrame` hands in a timestamp: only a real list is used.
   const list = Array.isArray(units) ? units : collect();
   const current = pickActive(list);
+  activeCells = current?.cells ?? [];
   const cfg = getFeatureSettings('shorts');
   const at = list.indexOf(current);
   // Read before anything is written: the grown post may hang over a wrapper X clips.
@@ -536,7 +617,9 @@ function update(units = null) {
   for (const cell of seen) markedCells.add(cell);
   for (const surface of surfaces) markedSurfaces.add(surface);
   applyClip(clip);
-  syncVideos(!tween);
+  // Only the posts the mode currently marks can play (or must be silenced);
+  // walking the whole document picked up the long tail X keeps in the DOM too.
+  syncVideos(seen, current?.cells ?? [], !tween);
   trackSettled(current, cfg.translateOnlyCurrent);
 }
 
@@ -575,6 +658,9 @@ function clearMarks() {
   }
   unclipNodes = [];
   unclipBleed = '';
+  anchorCell = null;
+  anchorIndex = -1;
+  activeCells = [];
   document.documentElement.style.removeProperty('--xp-shorts-bleed');
 }
 
@@ -864,7 +950,7 @@ function stop() {
 }
 
 const AUTOPLAY_API = {
-  cells: () => [...document.querySelectorAll(`[${CELL_ATTR}="active"]`)],
+  cells: () => activeCells,
   moving: animating,
   blocked: overlayOpen,
   step: () => step(1),
