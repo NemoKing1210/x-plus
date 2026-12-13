@@ -53,12 +53,17 @@ npm run ci   # syntax + i18n + READMEs + tests + build + artifact verification
 
 1. Create a branch from `main` (`feat/…`, `fix/…`, `docs/…`, `chore/…`).
 2. Edit files under `src/` only. **Never hand-edit** the generated
-   `x-plus.user.js` / `x-plus.meta.js` — they are build output.
+   `x-plus.user.js` / `x-plus.user.min.js` / `x-plus.meta.js` — they are build
+   output.
 3. Build and verify after every change:
    ```bash
-   npm run build              # regenerates the root .user.js / .meta.js
+   npm run build              # readable .user.js + minified .user.min.js
    npm run verify:artifacts   # dist/ and root artifacts must match
    ```
+   `x-plus.user.js` is the readable build published to Greasy Fork (which
+   rejects minified code); `x-plus.user.min.js` is its minified companion for
+   direct installs. Both share `@name` / `@namespace`, so installing one
+   replaces the other.
 4. Test your change:
    ```bash
    npm run harness            # mock x.com page at http://localhost:5179/
@@ -146,8 +151,8 @@ native speaker can review it.
 ## Testing checklist
 
 - [ ] `npm run ci` passes.
-- [ ] Root `x-plus.user.js` / `x-plus.meta.js` regenerated
-      (`npm run verify:artifacts` green).
+- [ ] Root `x-plus.user.js` / `x-plus.user.min.js` / `x-plus.meta.js`
+      regenerated (`npm run verify:artifacts` green).
 - [ ] Settings panel: changes persist across reload; tabs switch and search
       finds the new controls.
 - [ ] The change works on real `x.com` and does not break navigation, the

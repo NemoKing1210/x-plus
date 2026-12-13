@@ -10,7 +10,7 @@ Node.js 22 (see `.nvmrc`).
 ```bash
 npm install
 npm run dev               # userscript dev server (dev: prefix)
-npm run build             # build + refresh root x-plus.user.js / x-plus.meta.js
+npm run build             # readable + minified builds + root artifacts
 npm run check:syntax      # every source module parses (node --check)
 npm run check:i18n        # every used key must exist in every locale
 npm run check:readmes     # localized READMEs stay in sync with README.md
@@ -21,8 +21,27 @@ npm run ci                # syntax + i18n + readmes + tests + build + verify (CI
 npm run harness           # local mock of x.com for manual testing (see below)
 ```
 
-Edit files under `src/` and rebuild — the root `.user.js` / `.meta.js` are
-generated, never hand-edited.
+Edit files under `src/` and rebuild — the root `.user.js` / `.user.min.js` /
+`.meta.js` are generated, never hand-edited.
+
+## Build artifacts
+
+`npm run build` runs Vite twice and copies three files to the repository root:
+
+| File | Build | Purpose |
+|------|-------|---------|
+| `x-plus.user.js` | `vite build` (`minify: false`, `cssMinify: false`) | Readable, bundled build. This is the file published to Greasy Fork, which rejects minified code. |
+| `x-plus.user.min.js` | `vite build --mode min` (`minify: 'terser'`) | Minified companion for direct installs. Never upload it to Greasy Fork. |
+| `x-plus.meta.js` | `vite build` | Shared userscript metadata for update checks. |
+
+The min pass runs second with `emptyOutDir: false`, so it adds to `dist/`
+instead of deleting the readable build, and it does not emit a meta file.
+Each build sets its own `@updateURL` / `@downloadURL` (`x-plus.user.js` or
+`x-plus.user.min.js`); `@name`, `@namespace` and `@version` are identical, so
+installing one variant replaces the other. `src/` must not branch on the Vite
+mode — `--mode min` only changes minification. `npm run verify:artifacts`
+checks the three files match `dist/`, the readable file is not minified, the
+min file is smaller and both headers agree.
 
 ## Tests
 
@@ -288,7 +307,8 @@ in every translation, then run `npm run readmes` and `npm run check:readmes`.
 
 1. Set `version` in `package.json` (SemVer): a patch with a user-visible fix
    (`0.16.0` → `0.16.1`), a minor/major once per feature release.
-2. `npm run ci` — builds and refreshes the root `x-plus.user.js` / `.meta.js`.
+2. `npm run ci` — builds and refreshes the root `x-plus.user.js` /
+   `x-plus.user.min.js` / `.meta.js`.
 3. Add the notes to `CHANGELOG.md`: the fix under its new patch version, a
    feature under `[Unreleased]` until its release; keep the comparison links at
    the bottom in step.

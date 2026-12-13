@@ -42,6 +42,7 @@ jobs:
           name: x-plus-${{ github.sha }}
           path: |
             dist/x-plus.user.js
+            dist/x-plus.user.min.js
             dist/x-plus.meta.js
           if-no-files-found: ignore
           retention-days: 14

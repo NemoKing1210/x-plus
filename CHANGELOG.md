@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Appearance: the palette now applies to X itself whenever the tab is on, so the “Apply colors to X” switch is gone
 - Settings: on a narrow window the panel now spans the whole screen instead of squeezing the page into a sliver next to it; the page waits behind it, and the panel keeps the docked, page-previewing layout whenever there is room beside it
 
+## [0.17.7] - 2026-12-14
+
+### Changed
+
+- The published userscript is readable rather than minified, so Greasy Fork accepts it: `x-plus.user.js` still bundles the sources but keeps its whitespace and names, and a separate `x-plus.user.min.js` is built for direct installs — both share `@name` and `@namespace`, so installing one replaces the other; only `x-plus.user.js` belongs on Greasy Fork
+
 ## [0.17.6] - 2026-12-11
 
 ### Fixed
@@ -340,7 +346,8 @@ First release.
 - UI in 8 languages: English, Russian, Chinese, Spanish, Portuguese, German, French, Japanese
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
-[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.4...HEAD
+[Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.7...HEAD
+[0.17.7]: https://github.com/NemoKing1210/x-plus/compare/v0.17.6...v0.17.7
 [0.17.6]: https://github.com/NemoKing1210/x-plus/compare/v0.17.5...v0.17.6
 [0.17.5]: https://github.com/NemoKing1210/x-plus/compare/v0.17.4...v0.17.5
 [0.17.4]: https://github.com/NemoKing1210/x-plus/compare/v0.17.3...v0.17.4

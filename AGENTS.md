@@ -13,8 +13,11 @@ reference for architecture and conventions.
 
 - Source entry point: `src/main.js`
 - Version source of truth: `package.json`
-- Generated install artifacts (committed): `x-plus.user.js`, `x-plus.meta.js`
-  — produced only by `npm run build`; never hand-edit them
+- Generated install artifacts (committed): `x-plus.user.js` (readable build,
+  the one published to Greasy Fork), `x-plus.user.min.js` (minified companion)
+  and `x-plus.meta.js` — produced only by `npm run build`; never hand-edit them.
+  Both scripts share `@name` and `@namespace`, so installing one replaces the
+  other; only the readable file may go to Greasy Fork.
 - Project website sources: `site/` (Eleventy). It builds the GitHub Pages
   site — `/{locale}/` landing and `/{locale}/docs/` generated from the
   localized READMEs — with `cd site && npm run build`; `.github/workflows/pages.yml`
@@ -160,6 +163,10 @@ Release steps:
 4. Update `README.md` wherever the change is user-visible (`npm run readmes`
    refreshes the generated badges and language switcher), and
    `docs/ARCHITECTURE.md` when structure changes.
+5. Publish only the readable `x-plus.user.js` to Greasy Fork; it rejects
+   minified code. `x-plus.user.min.js` is for direct installs and is never
+   uploaded there. Both carry the same `@name` / `@namespace`, so installing
+   one replaces the other.
 
 ## Commits
 
@@ -178,11 +185,11 @@ Release steps:
   first). It must describe everything that is staged, including changes you
   did not make yourself; split unrelated changes into separate commits.
 - Rebuild (`npm run build`) before committing source changes so the committed
-  `x-plus.user.js` / `x-plus.meta.js` match `src/`.
+  `x-plus.user.js` / `x-plus.user.min.js` / `x-plus.meta.js` match `src/`.
 
 ## Do not
 
-- Hand-edit `x-plus.user.js` / `x-plus.meta.js`.
+- Hand-edit `x-plus.user.js` / `x-plus.user.min.js` / `x-plus.meta.js`.
 - Add a frontend framework or TypeScript unless explicitly requested.
 - Bypass the schema (unvalidated settings) or create UI outside `el()`.
 - Put an X selector in a feature: add it to a profile (or add a capability)

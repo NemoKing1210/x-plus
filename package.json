@@ -1,6 +1,6 @@
 {
   "name": "x-plus",
-  "version": "0.17.6",
+  "version": "0.17.7",
   "private": true,
   "type": "module",
   "description": "Userscript that adds translation, video download and many quality-of-life improvements to X (x.com)",
@@ -19,7 +19,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/copy-dist.mjs",
+    "build": "vite build && vite build --mode min && node scripts/copy-dist.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:readmes": "node scripts/sync-readmes.mjs --check",
     "check:syntax": "node scripts/check-syntax.mjs",

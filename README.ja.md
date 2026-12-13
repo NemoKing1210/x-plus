@@ -13,7 +13,7 @@
 [![サイト](https://img.shields.io/badge/website-nemoking1210.github.io-1d9bf0?style=for-the-badge&labelColor=0f1419)](https://nemoking1210.github.io/x-plus/)
 [![ユーザースクリプトをインストール](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![ライセンス: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![バージョン](https://img.shields.io/badge/version-0.17.6-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![バージョン](https://img.shields.io/badge/version-0.17.7-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -302,7 +302,7 @@ X Plus を、そして必要なら X 本体も、好みの見た目にできま�
 
 ```bash
 npm install
-npm run build      # ビルド + ルートの x-plus.user.js / x-plus.meta.js を更新
+npm run build      # ビルド + ルートの x-plus.user.js / x-plus.user.min.js / x-plus.meta.js を更新
 npm run ci         # i18n と README のチェック + ビルド + 成果物の検証
 npm run harness    # 手動テスト用の x.com モックページ
 ```

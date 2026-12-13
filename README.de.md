@@ -13,7 +13,7 @@
 [![Website](https://img.shields.io/badge/website-nemoking1210.github.io-1d9bf0?style=for-the-badge&labelColor=0f1419)](https://nemoking1210.github.io/x-plus/)
 [![Userscript installieren](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-0.17.6-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.17.7-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -341,7 +341,7 @@ Derselbe Ansatz – ein Einstellungsfenster, dasselbe Aussehen – für andere W
 
 ```bash
 npm install
-npm run build      # Build + Aktualisierung von x-plus.user.js / x-plus.meta.js im Wurzelverzeichnis
+npm run build      # Build + Aktualisierung von x-plus.user.js / x-plus.user.min.js / x-plus.meta.js im Wurzelverzeichnis
 npm run ci         # i18n- und README-Prüfung + Build + Artefakt-Prüfung
 npm run harness    # nachgebaute x.com-Seite für manuelle Tests
 ```

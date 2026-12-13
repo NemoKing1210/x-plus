@@ -13,7 +13,7 @@
 [![网站](https://img.shields.io/badge/website-nemoking1210.github.io-1d9bf0?style=for-the-badge&labelColor=0f1419)](https://nemoking1210.github.io/x-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-0f1419?style=for-the-badge&labelColor=1d9bf0)](https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/LICENSE)
-[![版本](https://img.shields.io/badge/version-0.17.6-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
+[![版本](https://img.shields.io/badge/version-0.17.7-green?style=for-the-badge)](https://github.com/NemoKing1210/x-plus/blob/main/CHANGELOG.md)
 
 </p>
 
@@ -259,7 +259,7 @@ https://raw.githubusercontent.com/NemoKing1210/x-plus/main/x-plus.user.js
 
 ```bash
 npm install
-npm run build      # 构建并刷新根目录的 x-plus.user.js / x-plus.meta.js
+npm run build      # 构建并刷新根目录的 x-plus.user.js / x-plus.user.min.js / x-plus.meta.js
 npm run ci         # i18n 与 README 检查 + 构建 + 产物校验
 npm run harness    # 用于手动测试的 x.com 模拟页面
 ```
