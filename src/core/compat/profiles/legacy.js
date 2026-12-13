@@ -750,6 +750,20 @@ const api = {
     return root.querySelector(SEL.primaryColumn);
   },
 
+  /**
+   * The legacy column has no page header element to sit after consistently, so
+   * page-level chrome goes right after the column's title block. Inserting
+   * before the first child would put it above X's own heading.
+   */
+  getPageLeadSlot(root) {
+    const column = root.querySelector(SEL.primaryColumn);
+    if (!column) return undefined;
+    const heading = column.querySelector('[role="heading"]');
+    const block = heading?.parentElement;
+    if (block && block !== column) return { row: column, before: block.nextElementSibling };
+    return { row: column, before: column.firstElementChild };
+  },
+
   getSidebarColumn(root) {
     return root.querySelector(SEL.sidebar);
   },

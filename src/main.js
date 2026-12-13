@@ -7,6 +7,7 @@ import './styles/gallery.css';
 import './styles/shorts.css';
 import './styles/settings.css';
 import './styles/filter.css';
+import './styles/history.css';
 import './styles/motion.css';
 import './styles/appearance.css';
 
@@ -35,6 +36,7 @@ import './features/media/index.js';
 import './features/shorts/index.js';
 import './features/interface/index.js';
 import './features/filter/index.js';
+import './features/history/index.js';
 import './features/settings/index.js';
 
 function boot() {

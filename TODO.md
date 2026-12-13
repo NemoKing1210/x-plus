@@ -39,6 +39,15 @@ you are about to work on here.
 
 ### In Progress
 
+- [ ] Add a filter block to the History pages ~4h #history @NemoKing1210 2026-12-12
+  - [ ] Why: `x.com/i/history` and `x.com/i/history/likes` are plain post lists with no way to narrow them; a long bookmark / like history cannot be searched by date or content
+  - [ ] Outcome: a compact, collapsible filter card between the page header and the list; filters by post date (presets and a custom range), media (photos / videos / any media / none), attachments (links, polls, quotes, articles) and free text over post text or author; shows the match count, remembers filters, resets in one click, works in all themes and locales
+  - [ ] Where: new `src/features/history/` (`config.js`, `filter.js`, `bar.js`, `engine.js`, `index.js`), `src/styles/history.css`, a `getPageLeadSlot` capability in both compat profiles, i18n locales, `scripts/check-i18n.mjs`, the harness routes, tests and docs
+  - [ ] Post date comes from the status snowflake id (`Math.floor(id / 2 ** 22) + 1288834974657` — a plain division, never a bitwise shift, which truncates a 19-digit id to 32 bits), because the modern page has no `<time>` element; a legacy `<time datetime>` is preferred when present; pre-2010, malformed and future ids and posts without a permalink have no reliable date and never match a date range; a repost is dated by the original post
+  - [ ] Hide the whole timeline cell with `data-xp-history-hidden`, reuse `readPost` (`filter/facts.js`) and `createCellMarks` (`filter/cell-marks.js`), and process added posts before paint through the shared `onRecords`
+  - [ ] Only observe and count while a filter is active; clear marks, disconnect and remove the bar when leaving the routes or turning the feature off
+  - [ ] Done when: `npm run ci` is green, the harness pages exercise every control in light / dim / dark and at phone width, and the slot + post structure are confirmed on real x.com with all eight locales present
+
 ### Done ✓
 
 - [x] Keep the post appearance on the opened post ~2h #interface @NemoKing1210 2026-12-10 ✓ 2026-12-10

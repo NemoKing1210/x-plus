@@ -260,13 +260,35 @@ de la limpieza de la interfaz.
   sin dejar huecos; la publicación destacada en su página nunca se oculta
 - Interruptor general y un interruptor por regla
 
+### Filtros del historial
+
+Una tarjeta de filtros en tus páginas de **Guardados** (`x.com/i/history`) y
+**Me gusta** (`x.com/i/history/likes`), entre la cabecera y la lista.
+
+- **Fecha:** cualquier momento, hoy, los últimos 7 / 30 / 90 días, este año o
+  un intervalo personalizado Desde–Hasta (inclusive, en tu calendario local)
+- **Multimedia:** fotos, vídeo, cualquier multimedia o publicaciones sin
+  multimedia
+- **Contiene:** enlaces, encuestas, citas o artículos — se conserva lo que
+  coincida con cualquiera de los tipos elegidos
+- **Búsqueda:** cada término debe aparecer en el texto, el nombre del autor o
+  el @usuario
+- La tarjeta indica cuántas publicaciones cargadas se muestran del total, se
+  contrae a su cabecera y **Restablecer** borra todos los filtros con un clic;
+  los filtros se mantienen hasta que los cambies, y la función tiene su propio
+  interruptor en Ajustes → Historial
+- Las fechas salen de la propia publicación: la página actual no muestra hora,
+  así que la tarjeta lee la fecha de creación codificada en el id de X; las
+  publicaciones anteriores a 2010 no tienen esa fecha y un filtro de fecha las
+  omite
+
 ### Ajustes
 
 - Ábrelos y ciérralos con **Ctrl + M** (un recordatorio tenue aparece en la
   esquina inferior izquierda; se desactiva en General), desde la entrada del
   menú izquierdo o desde el menú del gestor de userscripts
 - Pestañas: **General · Apariencia · Traducción (incl. proveedor) · Captura ·
-  Multimedia · Shorts · Interfaz · Filtrado · Caché · Copia de seguridad ·
+  Multimedia · Shorts · Interfaz · Filtrado · Historial · Caché · Copia de seguridad ·
   Novedades · Acerca de**; el panel se acopla a la derecha y desplaza la página,
   así que cada cambio se ve al instante — **Guardar** lo conserva y **Cancelar**
   restaura lo anterior; en una ventana estrecha el panel ocupa toda la pantalla

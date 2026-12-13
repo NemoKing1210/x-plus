@@ -269,13 +269,34 @@ getrennt vom Aufräumen der Oberfläche.
   Beitragsseite wird nie ausgeblendet
 - Hauptschalter und ein Schalter pro Regel
 
+### Verlaufsfilter
+
+Eine Filterkarte auf deinen Seiten **Lesezeichen** (`x.com/i/history`) und
+**Gefällt mir** (`x.com/i/history/likes`), zwischen Seitenkopf und Liste.
+
+- **Datum:** jederzeit, heute, die letzten 7 / 30 / 90 Tage, dieses Jahr oder
+  ein eigener Von–Bis-Bereich (einschließlich, nach deinem lokalen Kalender)
+- **Medien:** Fotos, Video, beliebige Medien oder Beiträge ohne Medien
+- **Enthält:** Links, Umfragen, Zitate oder Artikel — bleibt, was auf
+  mindestens eine gewählte Art passt
+- **Suche:** Jeder Begriff muss im Beitragstext, im Autornamen oder im
+  @Benutzernamen vorkommen
+- Die Karte zeigt, wie viele geladene Beiträge von allen sichtbar sind, klappt
+  bis zu ihrer Kopfzeile ein, und **Zurücksetzen** löscht alle Filter mit einem
+  Klick; Filter bleiben bis zur nächsten Änderung, und die Funktion hat ihren
+  eigenen Schalter unter Einstellungen → Verlauf
+- Die Daten stammen aus dem Beitrag selbst: Die aktuelle Seite zeigt keine
+  Uhrzeit, daher liest die Karte die im X-Beitrags-id kodierte Erstellungszeit;
+  Beiträge von vor 2010 haben kein solches Datum und werden von einem
+  Datumsfilter ausgelassen
+
 ### Einstellungen
 
 - Öffnen und schließen mit **Ctrl + M** (unten links steht ein dezenter Hinweis;
   abschaltbar unter Allgemein), über den Eintrag im linken Menü oder das Menü des
   Userscript-Managers
 - Tabs: **Allgemein · Darstellung · Übersetzung (inkl. Anbieter) · Screenshot ·
-  Medien · Shorts · Oberfläche · Filterung · Cache · Sicherung · Neuerungen ·
+  Medien · Shorts · Oberfläche · Filterung · Verlauf · Cache · Sicherung · Neuerungen ·
   Über**; das Panel dockt rechts an und schiebt die Seite, sodass jede Änderung
   sofort sichtbar ist — **Speichern** behält sie, **Abbrechen** stellt den alten
   Stand wieder her; in einem schmalen Fenster nimmt das Panel den ganzen

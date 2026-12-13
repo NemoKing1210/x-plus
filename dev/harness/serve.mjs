@@ -40,7 +40,11 @@ const server = createServer(async (req, res) => {
     // The modern fixture is the home timeline: serve it on the real path too, so
     // the rules that are home-only (`feed tabs`) can be exercised.
     url.pathname === '/home' ||
-    url.pathname.startsWith('/home/')
+    url.pathname.startsWith('/home/') ||
+    // The History routes: the same posts, so the filter card can be exercised
+    // without a real signed-in session.
+    url.pathname === '/i/history' ||
+    url.pathname.startsWith('/i/history/')
   ) {
     res.setHeader('content-type', 'text/html; charset=utf-8');
     res.end(readFileSync(join(here, 'modern.html')));

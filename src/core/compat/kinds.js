@@ -33,6 +33,8 @@ export const KINDS = Object.freeze({
   getPrimaryColumn: 'page-single',
   getSidebarColumn: 'page-single',
   getLeftNav: 'page-single',
+  /** Where page-level injected UI (e.g. the History filter card) belongs: `{ row, before }`. */
+  getPageLeadSlot: 'page-single',
 
   // element-single: the owner profile is authoritative.
   getPostText: 'element-single',

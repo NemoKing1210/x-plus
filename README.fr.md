@@ -265,13 +265,34 @@ séparé du nettoyage de l’interface.
   masqué
 - Interrupteur principal et un interrupteur par règle
 
+### Filtres de l’historique
+
+Une carte de filtres sur vos pages **Signets** (`x.com/i/history`) et
+**J’aime** (`x.com/i/history/likes`), entre l’en-tête et la liste.
+
+- **Date :** toute la période, aujourd’hui, les 7 / 30 / 90 derniers jours,
+  cette année, ou une plage personnalisée Du–Au (incluse, selon votre
+  calendrier local)
+- **Médias :** photos, vidéo, tous les médias, ou les posts sans média
+- **Contient :** liens, sondages, citations ou articles — le post est conservé
+  s’il correspond à l’un des types choisis
+- **Recherche :** chaque terme doit apparaître dans le texte, le nom de
+  l’auteur ou le @nom d’utilisateur
+- La carte indique combien de posts chargés sont affichés sur le total, se
+  replie jusqu’à son en-tête, et **Réinitialiser** efface tous les filtres en un
+  clic ; les filtres restent jusqu’à modification, et la fonction a son propre
+  interrupteur dans Réglages → Historique
+- Les dates viennent du post lui-même : la page actuelle n’affiche pas d’heure,
+  la carte lit donc la date de création encodée dans l’id du post X ; les posts
+  d’avant 2010 n’ont pas cette date et un filtre de date les exclut
+
 ### Réglages
 
 - Ouvrez-les et fermez-les avec **Ctrl + M** (un rappel discret se trouve en bas
   à gauche ; désactivable dans Général), depuis l’entrée du menu de gauche ou le
   menu du gestionnaire de userscripts
 - Onglets : **Général · Apparence · Traduction (fournisseur inclus) · Capture ·
-  Médias · Shorts · Interface · Filtrage · Cache · Sauvegarde · Nouveautés ·
+  Médias · Shorts · Interface · Filtrage · Historique · Cache · Sauvegarde · Nouveautés ·
   À propos** ; le panneau s’ancre à droite et décale la page, chaque modification
   se voit donc aussitôt — **Enregistrer** la garde, **Annuler** rétablit les
   réglages précédents ; dans une fenêtre étroite, le panneau occupe tout l’écran

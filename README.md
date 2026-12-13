@@ -204,12 +204,32 @@ Interface clean-up.
   empty gap stays behind; the focal post on a post page is never hidden
 - Master switch and a switch per rule
 
+### History filters
+
+A filter card on your **Bookmarks** (`x.com/i/history`) and **Likes**
+(`x.com/i/history/likes`) pages, between the page header and the list.
+
+- **Date:** any time, today, the last 7 / 30 / 90 days, this year, or a custom
+  From–To range (inclusive, in your local calendar)
+- **Media:** photos, video, any media, or posts without media
+- **Contains:** links, polls, quotes or articles — a post matching any selected
+  kind is kept
+- **Search:** every term must appear in the post text, the author name or the
+  @handle
+- The card counts the loaded posts it is showing out of the total, collapses to
+  its header, and **Reset** clears every filter in one click; filters persist
+  until you change them, and the feature has its own switch in Settings →
+  History
+- Dates come from the post itself: the current page shows no timestamp, so the
+  card reads the creation time encoded in X's post id; posts from before 2010
+  have no such date and a date filter leaves them out
+
 ### Settings
 
 - Open / close them with **Ctrl + M** (a faint reminder sits in the bottom left corner;
   switch it off in General), the left-menu entry or the userscript manager menu
 - Tabs: **General · Appearance · Translation (incl. provider) · Screenshot ·
-  Media · Shorts · Interface · Filtering · Cache · Backup · Updates · About**;
+  Media · Shorts · Interface · Filtering · History · Cache · Backup · Updates · About**;
   the panel docks on the right and pushes the page aside, so every change shows
   up at once — **Save** keeps it and **Cancel** restores what you had; on a
   narrow window the panel takes the whole screen instead of squeezing the page

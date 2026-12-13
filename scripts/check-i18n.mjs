@@ -15,7 +15,7 @@ const src = join(root, 'src');
 const NAMESPACES = [
   'panel', 'toast', 'general', 'about', 'backup', 'nav', 'menu', 'list', 'common',
   'appearance', 'translate', 'media', 'interface', 'shorts', 'hotkey', 'peek', 'filter',
-  'screenshot', 'updates',
+  'screenshot', 'updates', 'history',
 ];
 
 function* walk(dir) {

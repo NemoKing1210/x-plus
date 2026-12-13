@@ -132,6 +132,50 @@ test('legacy getPrimaryColumn uses primaryColumn', () => {
   assert.ok(root.calls.includes('[data-testid="primaryColumn"]'));
 });
 
+test('modern getPageLeadSlot sits after the page header', () => {
+  const row = { id: 'column' };
+  const before = { id: 'content' };
+  const header = { parentElement: row, nextElementSibling: before };
+  const main = {
+    querySelector: (selector) => {
+      if (selector === '[data-testid="primaryColumn"]') return null;
+      assert.equal(selector, 'header[data-page-header]');
+      return header;
+    },
+  };
+  const root = { querySelector: (selector) => (selector === 'main' ? main : null) };
+  assert.deepEqual(modern.api.getPageLeadSlot(root), { row, before });
+});
+
+test('modern getPageLeadSlot answers undefined without a page header', () => {
+  const main = { querySelector: () => null };
+  const root = { querySelector: (selector) => (selector === 'main' ? main : null) };
+  assert.equal(modern.api.getPageLeadSlot(root), undefined);
+});
+
+test('legacy getPageLeadSlot sits after the title block', () => {
+  const before = { id: 'content' };
+  const block = { id: 'title-row', nextElementSibling: before };
+  const heading = { parentElement: block };
+  const column = { firstElementChild: { id: 'first-block' }, querySelector: () => heading };
+  block.parentElement = column;
+  const root = { querySelector: () => column };
+  assert.deepEqual(legacy.api.getPageLeadSlot(root), { row: column, before });
+});
+
+test('legacy getPageLeadSlot falls back to the column start', () => {
+  const first = { id: 'first-block' };
+  const column = { firstElementChild: first, querySelector: () => null };
+  const root = { querySelector: () => column };
+  assert.deepEqual(legacy.api.getPageLeadSlot(root), { row: column, before: first });
+});
+
+test('getPageLeadSlot answers undefined without the build column', () => {
+  const root = { querySelector: () => null };
+  assert.equal(modern.api.getPageLeadSlot(root), undefined);
+  assert.equal(legacy.api.getPageLeadSlot(root), undefined);
+});
+
 test('legacy getOverlayRoots finds dialogs', () => {
   const root = recordingRoot();
   legacy.api.getOverlayRoots(root);

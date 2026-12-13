@@ -35,10 +35,11 @@ src/
 │   ├── shorts/              # Shorts mode: one post at a time (wheel / arrows), focus + blur
 │   ├── interface/           # Declarative clean-up rules (ads, suggestions, menu entries)
 │   ├── filter/              # Post filtering: condition catalog, matcher, post facts, engine, tab
+│   ├── history/             # Filter card on the Bookmarks / Likes history pages
 │   └── settings/            # Settings panel, spec renderer, nav button, Cache / Backup / Updates / About tabs
 ├── ui/                      # icons, toast, popup menu, scroll lock, bottom-left dock, boot intro
 ├── utils/                   # dom, html, format, handle, lists, linked-text
-└── styles/                  # tokens, base, translate, media, settings, filter, appearance (xp- prefix)
+└── styles/                  # tokens, base, translate, media, settings, filter, history, appearance (xp- prefix)
 ```
 
 ## Boot sequence
@@ -480,6 +481,42 @@ locally, while text edits only update the draft so typing keeps focus.
 type behind the rule and condition lists: it normalizes and caps nested
 objects, generates stable ids where needed, and runs its per-item sanitizer
 after normalization.
+
+### history
+
+`config.js` is the catalog: `DATE_RANGES` (presets plus `custom`), `MEDIA_MODES`
+(`any`, `photo`, `video`, `media` = a photo or a video, `none`), `CONTENT_TYPES`
+(links, polls, quotes, articles — selected ones match as **any of**),
+`filterDefaults()`, the schema (`filterFields`) and the literal i18n key maps
+that drive the chips. `filter.js` is the pure half: `isHistoryPage` (exact
+`/i/history` or a `/i/history/…` child), `statusTimestamp`, `linkTimestamp`,
+`parseIsoDate` / `dateWindow` (inclusive **local** calendar days, open-ended
+custom bounds, inverted bounds swapped), `normalizeState`, `isActive`,
+`compileState` and `matchesFacts`.
+
+**Dates.** The modern History page renders no `<time>` element, so a post's
+date comes from its status id. A status id is a snowflake whose top 41 bits are
+milliseconds since 2010-11-04; decode it with a division (`Math.floor(id /
+2 ** 22)`), never a bitwise shift, which would truncate a 19-digit id to 32
+bits. Ids from the pre-snowflake era, malformed ids, ids dated in the future
+and posts without a permalink report an unknown date — and a date filter hides
+unknown dates rather than guessing. A legacy `<time datetime>` is preferred
+when present. A repost links to the original post, so filtering is by the
+original's date.
+
+`bar.js` is the card inserted after the page header (`getPageLeadSlot` returns
+`{ row, before }`): search, date chips and From/To inputs, media chips and
+Contains chips, plus the shown/total count and an empty hint. It is built once
+and patched in place, so typing and chip presses never lose focus; the search
+is committed after a short debounce. `engine.js` is the same model as the post
+filter: only while a filter is active it observes the page, marks the whole
+cell (`data-xp-history-hidden`) through `createCellMarks`, reads posts with the
+shared `readPost` facts, and hides matching cells with one generated
+stylesheet. With no filter it disconnects, clears the marks and leaves the card
+alone, so an ordinary History visit costs nothing beyond the card.
+
+`index.js` registers the feature and its minimal settings tab (enable switch,
+explanation and Reset); the filter values themselves live in the card.
 
 ### screenshot
 

@@ -250,13 +250,33 @@ limpeza da interface.
   sem deixar espaço vazio; o post em destaque na página de post nunca é oculto
 - Interruptor geral e um interruptor por regra
 
+### Filtros do histórico
+
+Um cartão de filtros nas páginas de **Salvos** (`x.com/i/history`) e
+**Curtidas** (`x.com/i/history/likes`), entre o cabeçalho e a lista.
+
+- **Data:** qualquer data, hoje, os últimos 7 / 30 / 90 dias, este ano ou um
+  intervalo personalizado De–Até (inclusive, no seu calendário local)
+- **Mídia:** fotos, vídeo, qualquer mídia ou posts sem mídia
+- **Contém:** links, enquetes, citações ou artigos — fica o post que
+  corresponder a qualquer um dos tipos escolhidos
+- **Pesquisa:** cada termo precisa aparecer no texto, no nome do autor ou no
+  @identificador
+- O cartão mostra quantos posts carregados estão visíveis do total, recolhe até
+  o cabeçalho e **Redefinir** limpa todos os filtros com um clique; os filtros
+  permanecem até você mudá-los, e o recurso tem seu próprio interruptor em
+  Configurações → Histórico
+- As datas vêm do próprio post: a página atual não mostra hora, então o cartão
+  lê a data de criação codificada no id do X; posts anteriores a 2010 não têm
+  essa data e um filtro de data os deixa de fora
+
 ### Configurações
 
 - Abra e feche com **Ctrl + M** (um lembrete discreto fica no canto inferior
   esquerdo; pode ser desativado em Geral), pelo item do menu esquerdo ou pelo
   menu do gerenciador de userscripts
 - Abas: **Geral · Aparência · Tradução (incl. provedor) · Captura · Mídia ·
-  Shorts · Interface · Filtragem · Cache · Backup · Novidades · Sobre**; o painel
+  Shorts · Interface · Filtragem · Histórico · Cache · Backup · Novidades · Sobre**; o painel
   fica encaixado à direita e empurra a página, então cada mudança aparece na
   hora — **Salvar** mantém e **Cancelar** restaura o que você tinha; numa janela
   estreita o painel ocupa a tela inteira em vez de espremer a página

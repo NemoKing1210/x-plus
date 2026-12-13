@@ -35,6 +35,8 @@ const SIDEBAR_BLOCK = 'section, div[role="complementary"], aside, [role="region"
 const ARTICLE_BODY = '[data-testid="twitterArticleRichTextView"], .x-article-body';
 const ARTICLE_TITLE = '[data-testid="twitter-article-title"], h1';
 const VIEWER_LAYER = '[role="dialog"][data-slot="xds-modal-surface"], [role="dialog"][aria-modal="true"]';
+/** The sticky header of the current route (title, tabs and their search action). */
+const PAGE_HEADER = 'header[data-page-header]';
 
 /** Left-navigation hrefs of the modern nav (one path per row). */
 const NAV_HREFS = {
@@ -781,6 +783,19 @@ const api = {
     // profile own it instead.
     if (main.querySelector?.('[data-testid="primaryColumn"]')) return null;
     return main;
+  },
+
+  /**
+   * Page-level chrome goes between the sticky page header and the route
+   * content. The header element itself owns its fixed height and backdrop, so
+   * injected UI must be its next sibling, never a child.
+   */
+  getPageLeadSlot(root) {
+    const column = api.getPrimaryColumn(root) || root;
+    const header = column.querySelector(PAGE_HEADER);
+    const row = header?.parentElement;
+    if (!row) return undefined;
+    return { row, before: header.nextElementSibling };
   },
 
   getSidebarColumn(root) {

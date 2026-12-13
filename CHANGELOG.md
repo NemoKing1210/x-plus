@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- History filters: a card on `x.com/i/history` and `x.com/i/history/likes` narrows the list by post date (presets and a custom range), media (photos, video, any media or none), attachments (links, polls, quotes, articles) and free text over post text and author, with a live “shown of total” count and one-click reset
 - A project website at <https://nemoking1210.github.io/x-plus/>: a localized landing page and the full documentation in all eight languages
 
 ### Changed
