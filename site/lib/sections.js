@@ -9,6 +9,7 @@ export const README_SECTIONS = Object.freeze([
   { level: 3, id: 'interface', en: 'Interface' },
   { level: 3, id: 'appearance', en: 'Appearance' },
   { level: 3, id: 'filtering', en: 'Filtering' },
+  { level: 3, id: 'history-filters', en: 'History filters' },
   { level: 3, id: 'settings', en: 'Settings' },
   { level: 2, id: 'limitations', en: 'Limitations' },
   { level: 2, id: 'more-plus-scripts', en: 'More Plus scripts' },
