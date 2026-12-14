@@ -50,6 +50,13 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Fix Content width painting over the right column ~1h #interface @NemoKing1210 2026-12-14 ✓ 2026-12-14
+  - [x] Reported: increasing Content width makes the right column overlap the feed on the new X design
+  - [x] The column is a grid item in a track X sizes from `--x-main-column-width` (600px); setting `main`'s width left that track in place, so the extra width overflowed it and painted over the right column (reproduced live: 18px at 1000px, 418px at 1400px), and the 1280px app frame never grew to make room
+  - [x] `contentWidthCss` sizes the track (`minmax(0, width)`) and grows the app frame by the same amount (`width + 680px`), so the rail and the right column keep their room; the column is capped at `100%` of its parent instead of the viewport
+  - [x] The modern profile gained flat `contentRow` / `contentFrame` fragments (no nested `:has()`, no match on legacy markup); hiding the right column frees its track in the generated rules
+  - [x] Verified on real x.com at 750 / 1000 / 1200 / 1400 with the right column in flow, pinned and hidden: zero overlap and `scrollWidth` equal to the viewport; with the column hidden the feed reaches the full chosen width
+  - [x] Tests pin the track, the frame, the hidden-sidebar variant and the parent cap; docs, changelog and README badges updated; `npm run ci` green (418 tests) and the root artifacts rebuilt at 0.17.9
 - [x] Clear the hover-peek badges from a real iterable ~15m #translate @NemoKing1210 2026-12-14 ✓ 2026-12-14
   - [x] `translate/display.js` declares `peekUiByPost` as a `WeakMap`, but `prunePeekBadges()` iterated `peekUiByPost.keys()` — a `WeakMap` has no `keys()`, so every scan threw a `TypeError` and the rest of `scanPosts()` (the auto-queue re-check and the button relabel) was skipped; seen on the harness with 10 posts (`__errs`)
   - [x] The weak registry stays, and a tracked `Set` of the posts with an open badge gives `prunePeekBadges()` something to iterate; showing adds and hiding removes, so the set only holds posts whose badge is open

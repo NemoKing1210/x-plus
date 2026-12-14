@@ -77,7 +77,7 @@ export function applyRuleStyles() {
     .flatMap(selectorsOf)
     .map((selector) => `${selector}:not([${PEEK_ATTR}])${HIDE}`)
     .join('\n');
-  const css = [rules, contentWidthCss(cfg.contentWidth), cfg.menuLeft ? MENU_LEFT_CSS : '',
+  const css = [rules, contentWidthCss(cfg.contentWidth, { sidebar: !(cfg.enabled && cfg.sidebarHide) }), cfg.menuLeft ? MENU_LEFT_CSS : '',
     cfg.menuCenter ? MENU_CENTER_CSS : '',
     cfg.enabled && cfg.feedTabsStatic ? FEED_TABS_STATIC_CSS : '',
     cfg.enabled && cfg.sidebarHide ? SIDEBAR_HIDE_CSS : '',
@@ -101,7 +101,12 @@ const PEEK_HIGHLIGHT_CSS = `[${PEEK_ATTR}]{outline:2px solid var(--xp-accent,#1d
 
 /** Layout option → CSS it adds when switched on (`value` is the draft value). */
 const LAYOUT_PEEK = {
-  contentWidth: (value) => contentWidthCss(value),
+  // The preview shows the saved right-column state: the sidebar only gets a
+  // track in the generated width rules when it is visible.
+  contentWidth: (value) => {
+    const saved = getFeatureSettings('interface');
+    return contentWidthCss(value, { sidebar: !(saved.enabled && saved.sidebarHide) });
+  },
   menuLeft: () => MENU_LEFT_CSS,
   menuCenter: () => MENU_CENTER_CSS,
   feedTabsStatic: () => FEED_TABS_STATIC_CSS,

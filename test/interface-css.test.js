@@ -29,6 +29,14 @@ const selectorOf = (rule) => {
   return brace === -1 ? rule : rule.slice(0, brace);
 };
 
+/** Every selector prelude in generated CSS, looking inside `@media` too. */
+function preludesOf(css) {
+  return css.split('\n').flatMap((line) => {
+    const body = line.startsWith('@media') ? line.slice(line.indexOf('{') + 1) : line;
+    return body.split('}').map(selectorOf).filter(Boolean);
+  });
+}
+
 test('the nested-:has() detector catches the shape that broke the modern rules', () => {
   assert.equal(hasNestedHas('div:has(> :is(main:not(:has([data-testid="primaryColumn"]))))'), true);
   assert.equal(hasNestedHas('div:has(> :is([data-testid="primaryColumn"], main))'), false);
@@ -37,17 +45,16 @@ test('the nested-:has() detector catches the shape that broke the modern rules',
 
 test('generated wrapper selectors never nest :has()', () => {
   const selectors = [
-    ...contentWidthCss(600).split('\n'),
-    ...MENU_CENTER_CSS.split('\n'),
-    ...CENTER_CSS.split('\n'),
+    ...preludesOf(contentWidthCss(600)),
+    ...preludesOf(MENU_CENTER_CSS),
+    ...preludesOf(CENTER_CSS),
     ...ACTION_BAR_CSS,
     ...drawerCss('grokDrawer'),
     ...drawerCss('chatDrawer'),
-  ].filter(Boolean);
+  ];
 
   for (const selector of selectors) {
-    const flat = selectorOf(selector);
-    assert.equal(hasNestedHas(flat), false, `nested :has() in ${flat}`);
+    assert.equal(hasNestedHas(selector), false, `nested :has() in ${selector}`);
   }
 });
 
@@ -68,15 +75,36 @@ test('post appearance selectors never nest :has()', () => {
   }
 });
 
-test('content width sizes the modern column but never grows its parent', () => {
-  const css = contentWidthCss(600);
-  // The modern column is the `main` element and the row centres it with
-  // `justify-content`. Growing the box around `main` would absorb the row's free
-  // space and pull the feed out of the centre, so no wrapper rule may match that
-  // markup: the wrapper is a legacy-only fragment.
-  assert.match(css, /main:not\(:has\(\[data-testid="primaryColumn"\]\)\)[^{]*\{width:600px/);
-  assert.doesNotMatch(css, /:has\(> main\)/);
+test('content width sizes the modern column through its grid track', () => {
+  const css = contentWidthCss(1000);
+  // The column is a grid item inside a track X sizes from
+  // `--x-main-column-width` (600px). Sizing `main` alone leaves that track in
+  // place, so the extra width overflows it and paints over the right column:
+  // the rule must widen the track too.
+  assert.match(
+    css,
+    /@media \(min-width:1024px\)\{div:has\(> main:not\(\[role="main"\]\)\)\{grid-template-columns:minmax\(0,1000px\) minmax\(350px,1fr\)!important\}/,
+  );
+  // The app frame caps the layout at 1280px around a 600px column. A wider
+  // column needs the same extra room or the right column is squeezed out.
+  assert.match(
+    css,
+    /div:has\(> div > div > main:not\(\[role="main"\]\)\)\{--x-main-column-width:1000px!important;max-width:calc\(1000px \+ 680px\)!important\}/,
+  );
+  // The column may never exceed its parent (the modern track, the legacy
+  // wrapper). `100vw` would let it run under the right column again.
+  assert.match(css, /max-width:100%!important/);
+  assert.doesNotMatch(css, /max-width:100vw!important/);
+  // The legacy wrapper rules are untouched.
   assert.match(css, /div:has\(> \[data-testid="primaryColumn"\]\)\{width:auto/);
+});
+
+test('a hidden right column frees its modern grid track', () => {
+  const hidden = contentWidthCss(1000, { sidebar: false });
+  assert.match(hidden, /grid-template-columns:minmax\(0,1000px\) 0!important/);
+  assert.doesNotMatch(hidden, /minmax\(350px,1fr\)/);
+  // The legacy column is sized the same way either way.
+  assert.match(hidden, /width:1000px!important;max-width:100%!important/);
 });
 
 test('content width removes the cap inside the modern column too', () => {

@@ -238,18 +238,24 @@ left hides its whole section. Check the page you are on with
 
 Layout options follow the same split: `menuLeft`, `menuCenter`, `contentWidth`,
 `centerContent` and the column show/hide rules use the layout fragments
-(`leftNav`, `leftNavList` / `navCenter`, `primaryColumn`, `sidebarColumn`), and
-a modern fragment must never also match legacy markup. `contentWidth` widens
-the column and removes the timeline cap inside it (the legacy atomic class, the
-modern `--x-timeline-max-width` wrapper); without that, the posts stay at X's
-default 600px however wide the column gets. Rules that need to wrap
-a column in `:has()` use the dedicated wrapper fragments
-(`primaryColumnWrapper`, `primaryColumnWrapperDeep`, `grokDrawerWrapper`, …),
-because CSS forbids nesting `:has()` inside another `:has()` and silently drops
-that branch. Only the legacy profile defines the column wrappers: the modern
-column is the `main` element itself and its row centres it, so a wrapper rule
-would grow the box around the feed, take the row's free space and pull the
-content out of the centre. The “static feed tabs” rule un-sticks the marked
+(`leftNav`, `leftNavList` / `navCenter`, `primaryColumn`, `sidebarColumn`,
+`contentRow`, `contentFrame`), and a modern fragment must never also match
+legacy markup. `contentWidth` widens the column and removes the timeline cap
+inside it (the legacy atomic class, the modern `--x-timeline-max-width`
+wrapper); without that, the posts stay at X's default 600px however wide the
+column gets. On the modern build the column is a grid item in a track X sizes
+from `--x-main-column-width` (600px), so sizing `main` alone leaves that track
+in place and the extra width paints over the right column; the width rules
+widen the track (`contentRow`) and grow the 1280px app frame by the same amount
+(`contentFrame`), with a floor under the right column's track. The column is
+capped at `100%` of its parent rather than the viewport, so it never covers the
+side columns. Rules that need to wrap a column in `:has()` use the dedicated
+wrapper fragments (`primaryColumnWrapper`, `primaryColumnWrapperDeep`,
+`grokDrawerWrapper`, …), because CSS forbids nesting `:has()` inside another
+`:has()` and silently drops that branch. Only the legacy profile defines the
+column wrappers: the modern column is the `main` element itself, and a rule
+that grew a box around it would take the row's free space instead of widening
+the track. The “static feed tabs” rule un-sticks the marked
 element with `position: relative`, never `static`: on the modern build that
 element is X's page `<header>`, whose frosted backdrop is an absolutely
 positioned child sized `calc(100% + …)`, and a `static` header stops being its

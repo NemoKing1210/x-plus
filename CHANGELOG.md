@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Appearance: the palette now applies to X itself whenever the tab is on, so the “Apply colors to X” switch is gone
 - Settings: on a narrow window the panel now spans the whole screen instead of squeezing the page into a sliver next to it; the page waits behind it, and the panel keeps the docked, page-previewing layout whenever there is room beside it
 
+## [0.17.9] - 2026-12-14
+
+### Fixed
+
+- Content width no longer paints over the right column on the new X design: the column now grows inside the grid track X lays it in, and the 1280px app frame grows by the same amount, so the rail and the right column keep their room at every width; hiding the right column frees its track for the feed
+
 ## [0.17.8] - 2026-12-14
 
 ### Fixed
@@ -354,6 +360,7 @@ First release.
 - `npm run check:i18n` (all locales must contain every used key) and a local harness (`npm run harness`) for manual testing
 
 [Unreleased]: https://github.com/NemoKing1210/x-plus/compare/v0.17.8...HEAD
+[0.17.9]: https://github.com/NemoKing1210/x-plus/compare/v0.17.8...v0.17.9
 [0.17.8]: https://github.com/NemoKing1210/x-plus/compare/v0.17.7...v0.17.8
 [0.17.7]: https://github.com/NemoKing1210/x-plus/compare/v0.17.6...v0.17.7
 [0.17.6]: https://github.com/NemoKing1210/x-plus/compare/v0.17.5...v0.17.6

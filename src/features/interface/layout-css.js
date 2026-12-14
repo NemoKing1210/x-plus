@@ -14,8 +14,22 @@ export const PEEK_ATTR = 'data-xp-peek';
 /** Remembers a wrapper that was already un-stuck from the feed tabs. */
 export const STICKY_ATTR = 'data-xp-sticky';
 
-/** Widen the central column (and the wrappers that cap it) to `width` px. */
-export function contentWidthCss(width) {
+/** Width of the right column, in flow or pinned by {@link SIDEBAR_RIGHT_CSS}. */
+const SIDEBAR_WIDTH = 350;
+/**
+ * Room X keeps around a 600px column inside its 1280px app frame: the left
+ * rail and the right column. Growing the column grows the frame by as much.
+ */
+const FRAME_CHROME = 680;
+/** Where X's modern layout switches from one column to the grid with the right column. */
+const TWO_COLUMN_QUERY = '@media (min-width:1024px)';
+
+/**
+ * Widen the central column (and the wrappers that cap it) to `width` px.
+ * `sidebar` tells whether the right column is visible, so the modern grid keeps
+ * a track for it; a hidden right column frees that space for the feed.
+ */
+export function contentWidthCss(width, { sidebar = true } = {}) {
   if (!width) return '';
   const column = cssFor('primaryColumn');
   // X caps inner feed blocks with its own container: an atomic class on the
@@ -28,11 +42,28 @@ export function contentWidthCss(width) {
   // column fragment, which CSS drops.
   const wrapper = cssFor('primaryColumnWrapper');
   const wrapperDeep = cssFor('primaryColumnWrapperDeep');
+  // The modern column is a grid item sized by its track. Sizing `main` alone
+  // leaves the track at X's 600px, so the extra width overflows it and paints
+  // over the right column. `contentFrame` is legacy-empty; it grows the app
+  // frame around the column so the rail and right column keep their room.
+  const row = cssFor('contentRow');
+  const frame = cssFor('contentFrame');
+  const sidebarTrack = sidebar ? `minmax(${SIDEBAR_WIDTH}px,1fr)` : '0';
   return [
-    `${column}{width:${width}px!important;max-width:100vw!important;flex:none!important}`,
+    // `max-width:100%` caps the column by its parent (the legacy wrapper, the
+    // modern grid track), never by the viewport: the viewport includes chrome
+    // the column must not cover.
+    `${column}{width:${width}px!important;max-width:100%!important;flex:none!important}`,
     cap ? `${column} ${cap}{max-width:none!important}` : '',
     wrapper ? `${wrapper}{width:auto!important;max-width:none!important;flex-grow:1}` : '',
     wrapperDeep ? `${wrapperDeep}{width:auto!important;max-width:none!important;flex-grow:1}` : '',
+    // `minmax(0, width)` keeps the track from overflowing a window narrower
+    // than the chosen width; the right-column track has a floor so the two
+    // columns never cross.
+    row
+      ? `${TWO_COLUMN_QUERY}{${row}{grid-template-columns:minmax(0,${width}px) ${sidebarTrack}!important}}`
+      : '',
+    frame ? `${frame}{--x-main-column-width:${width}px!important;max-width:calc(${width}px + ${FRAME_CHROME}px)!important}` : '',
   ].filter(Boolean).join('\n');
 }
 
@@ -81,7 +112,7 @@ export const SIDEBAR_HIDE_CSS = `${SIDEBAR}:not([${PEEK_ATTR}]){display:none!imp
 export const FEED_TABS_STATIC_CSS = `[${STICKY_ATTR}]{position:relative!important}`;
 
 /** Pin the right column (search, trends, who to follow) to the screen edge. */
-export const SIDEBAR_RIGHT_CSS = `${SIDEBAR}{position:fixed!important;top:0;right:0;bottom:0;width:350px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}`;
+export const SIDEBAR_RIGHT_CSS = `${SIDEBAR}{position:fixed!important;top:0;right:0;bottom:0;width:${SIDEBAR_WIDTH}px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}`;
 
 /**
  * Centre the feed on the screen: both side columns leave the layout (menu

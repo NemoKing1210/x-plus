@@ -930,10 +930,21 @@ export default {
     // X caps the timeline inside the column with its own width variable, so
     // widening `main` alone leaves posts at the default 600px.
     contentCap: '[class*="x-timeline-max-width"]',
-    // No wrapper fragment: the modern column is the `main` element itself, and the
-    // row centres it with `justify-content`. A rule that grew the element around
-    // `main` would absorb the free space and pull the feed out of the centre, so
-    // the layout styles keep their wrapper rule legacy-only.
+    // The grid that lays the column out beside the right column. The column is
+    // a grid item, so a width set on `main` alone overflows the track X sized
+    // from `--x-main-column-width` and paints over the right column; the width
+    // rules resize the track instead. Legacy markup cannot match: its `<main>`
+    // carries `role="main"` and wraps the columns, so only the modern column is
+    // a direct child of this grid.
+    contentRow: 'div:has(> main:not([role="main"]))',
+    // The app frame that caps the whole layout at 1280px (600px column plus the
+    // rail and right column). It is the third ancestor of the modern column; a
+    // width rule grows it so the side columns keep their room.
+    contentFrame: 'div:has(> div > div > main:not([role="main"]))',
+    // No wrapper fragment: the modern column is the `main` element itself,
+    // placed by a grid track. A rule that grew an element around it would take
+    // the row's free space instead of widening the track, so the layout styles
+    // resize the track (`contentRow`) and keep wrapper rules legacy-only.
     sidebarColumn: 'aside:not([data-testid="sidebarColumn"] *):not([role="dialog"] *)',
     leftNav: 'nav[aria-label]:has(a[href="/home"]):not(header[role="banner"] *)',
     avatar: '[data-post-avatar]',

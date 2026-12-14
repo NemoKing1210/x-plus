@@ -8,7 +8,7 @@
 // @name:fr            X Plus
 // @name:ja            X Plus
 // @namespace          https://github.com/NemoKing1210/x-plus
-// @version            0.17.8
+// @version            0.17.9
 // @author             NemoKing1210
 // @description        Translation, video download and many improvements for X (x.com)
 // @description:ru     Перевод, скачивание видео и множество улучшений для X (x.com)
@@ -5109,7 +5109,7 @@ html[data-xp-reduce-motion] [data-xp-ui] *::after {
       }
     });
   }
-  const version = "0.17.8";
+  const version = "0.17.9";
   const pkg = {
     version
   };
@@ -7253,10 +7253,21 @@ html[data-xp-reduce-motion] [data-xp-ui] *::after {
       // X caps the timeline inside the column with its own width variable, so
       // widening `main` alone leaves posts at the default 600px.
       contentCap: '[class*="x-timeline-max-width"]',
-      // No wrapper fragment: the modern column is the `main` element itself, and the
-      // row centres it with `justify-content`. A rule that grew the element around
-      // `main` would absorb the free space and pull the feed out of the centre, so
-      // the layout styles keep their wrapper rule legacy-only.
+      // The grid that lays the column out beside the right column. The column is
+      // a grid item, so a width set on `main` alone overflows the track X sized
+      // from `--x-main-column-width` and paints over the right column; the width
+      // rules resize the track instead. Legacy markup cannot match: its `<main>`
+      // carries `role="main"` and wraps the columns, so only the modern column is
+      // a direct child of this grid.
+      contentRow: 'div:has(> main:not([role="main"]))',
+      // The app frame that caps the whole layout at 1280px (600px column plus the
+      // rail and right column). It is the third ancestor of the modern column; a
+      // width rule grows it so the side columns keep their room.
+      contentFrame: 'div:has(> div > div > main:not([role="main"]))',
+      // No wrapper fragment: the modern column is the `main` element itself,
+      // placed by a grid track. A rule that grew an element around it would take
+      // the row's free space instead of widening the track, so the layout styles
+      // resize the track (`contentRow`) and keep wrapper rules legacy-only.
       sidebarColumn: 'aside:not([data-testid="sidebarColumn"] *):not([role="dialog"] *)',
       leftNav: 'nav[aria-label]:has(a[href="/home"]):not(header[role="banner"] *)',
       avatar: "[data-post-avatar]",
@@ -8875,17 +8886,31 @@ ${body.join("\n")}
   const ruleLabelKey = (rule) => `interface.rule.${ruleId(rule)}`;
   const PEEK_ATTR$1 = "data-xp-peek";
   const STICKY_ATTR = "data-xp-sticky";
-  function contentWidthCss(width) {
+  const SIDEBAR_WIDTH = 350;
+  const FRAME_CHROME = 680;
+  const TWO_COLUMN_QUERY = "@media (min-width:1024px)";
+  function contentWidthCss(width, { sidebar = true } = {}) {
     if (!width) return "";
     const column2 = cssFor("primaryColumn");
     const cap = cssFor("contentCap");
     const wrapper = cssFor("primaryColumnWrapper");
     const wrapperDeep = cssFor("primaryColumnWrapperDeep");
+    const row = cssFor("contentRow");
+    const frame2 = cssFor("contentFrame");
+    const sidebarTrack = sidebar ? `minmax(${SIDEBAR_WIDTH}px,1fr)` : "0";
     return [
-      `${column2}{width:${width}px!important;max-width:100vw!important;flex:none!important}`,
+      // `max-width:100%` caps the column by its parent (the legacy wrapper, the
+      // modern grid track), never by the viewport: the viewport includes chrome
+      // the column must not cover.
+      `${column2}{width:${width}px!important;max-width:100%!important;flex:none!important}`,
       cap ? `${column2} ${cap}{max-width:none!important}` : "",
       wrapper ? `${wrapper}{width:auto!important;max-width:none!important;flex-grow:1}` : "",
-      wrapperDeep ? `${wrapperDeep}{width:auto!important;max-width:none!important;flex-grow:1}` : ""
+      wrapperDeep ? `${wrapperDeep}{width:auto!important;max-width:none!important;flex-grow:1}` : "",
+      // `minmax(0, width)` keeps the track from overflowing a window narrower
+      // than the chosen width; the right-column track has a floor so the two
+      // columns never cross.
+      row ? `${TWO_COLUMN_QUERY}{${row}{grid-template-columns:minmax(0,${width}px) ${sidebarTrack}!important}}` : "",
+      frame2 ? `${frame2}{--x-main-column-width:${width}px!important;max-width:calc(${width}px + ${FRAME_CHROME}px)!important}` : ""
     ].filter(Boolean).join("\n");
   }
   const PRIMARY_COLUMN = cssFor("primaryColumn");
@@ -8905,7 +8930,7 @@ ${body.join("\n")}
   const MENU_HIDE_CSS = `${LEFT_NAV}:not([${PEEK_ATTR$1}]){display:none!important}`;
   const SIDEBAR_HIDE_CSS = `${SIDEBAR}:not([${PEEK_ATTR$1}]){display:none!important}`;
   const FEED_TABS_STATIC_CSS = `[${STICKY_ATTR}]{position:relative!important}`;
-  const SIDEBAR_RIGHT_CSS = `${SIDEBAR}{position:fixed!important;top:0;right:0;bottom:0;width:350px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}`;
+  const SIDEBAR_RIGHT_CSS = `${SIDEBAR}{position:fixed!important;top:0;right:0;bottom:0;width:${SIDEBAR_WIDTH}px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}`;
   const CENTER_ROW = cssFor("mainRow");
   const CENTER_WRAPPER = cssFor("primaryColumnWrapper");
   const CENTER_CSS = [
@@ -8938,7 +8963,7 @@ ${body.join("\n")}
     const rules2 = RULES.filter((rule) => isRuleOn(cfg2, rule)).flatMap(selectorsOf).map((selector) => `${selector}:not([${PEEK_ATTR$1}])${HIDE}`).join("\n");
     const css = [
       rules2,
-      contentWidthCss(cfg2.contentWidth),
+      contentWidthCss(cfg2.contentWidth, { sidebar: !(cfg2.enabled && cfg2.sidebarHide) }),
       cfg2.menuLeft ? MENU_LEFT_CSS : "",
       cfg2.menuCenter ? MENU_CENTER_CSS : "",
       cfg2.enabled && cfg2.feedTabsStatic ? FEED_TABS_STATIC_CSS : "",
@@ -8955,7 +8980,12 @@ ${body.join("\n")}
 @keyframes xp-peek-pulse{from{outline-color:rgba(29,155,240,.5)}to{outline-color:var(--xp-accent,#1d9bf0)}}
 @media (prefers-reduced-motion:reduce){[${PEEK_ATTR$1}]{animation:none!important}}`;
   const LAYOUT_PEEK = {
-    contentWidth: (value) => contentWidthCss(value),
+    // The preview shows the saved right-column state: the sidebar only gets a
+    // track in the generated width rules when it is visible.
+    contentWidth: (value) => {
+      const saved = getFeatureSettings("interface");
+      return contentWidthCss(value, { sidebar: !(saved.enabled && saved.sidebarHide) });
+    },
     menuLeft: () => MENU_LEFT_CSS,
     menuCenter: () => MENU_CENTER_CSS,
     feedTabsStatic: () => FEED_TABS_STATIC_CSS,

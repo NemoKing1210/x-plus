@@ -162,8 +162,9 @@ as "no rule" rather than emit an empty selector. Fragments must never compose a
 browser drops that branch, so wrappers have their own fragments
 (`primaryColumnWrapper`, `grokDrawerWrapper`, …). A profile defines such a
 fragment only when its markup has the wrapper: the modern column is the `main`
-element itself, so it has no `primaryColumnWrapper` and the layout rules that
-grow it stay legacy-only.
+element itself, so it has no `primaryColumnWrapper`; the layout rules size its
+grid track (`contentRow`) and the app frame around it (`contentFrame`) instead
+of growing a box around the column.
 
 **Generations in features.** A clean-up rule whose target exists in one build
 only carries `generations: { modern: false }`: the engine skips it, its switch
