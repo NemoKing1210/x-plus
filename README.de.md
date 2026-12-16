@@ -151,6 +151,10 @@ Dieselbe Engine wie in [x-translator](https://github.com/NemoKing1210/x-translat
   Wischen, Zoom, Download, Kopieren in die Zwischenablage und Original
   öffnen; Videos auf der Seite pausieren, solange die Galerie offen ist
   (Strg / Cmd / Umschalt + Klick öffnet weiterhin X' Viewer)
+- Verlinkte Fotos (optional): Ein Foto in einem Link (Anzeigen- oder
+  Produktbeitrag) öffnet ebenfalls die Galerie, statt dem Link zu folgen; oben
+  erscheint eine Akzent-Schaltfläche mit der Zieldomain, die den Link öffnet.
+  Der Schalter ist standardmäßig an
 - Zoom im Foto-Viewer: Mausrad, Ziehen, Doppelklick, `+` / `-` / `0`, Pinch auf
   Touchscreens
 

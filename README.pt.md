@@ -141,6 +141,10 @@ O mesmo motor do [x-translator](https://github.com/NemoKing1210/x-translator):
   deslize, zoom, download, cópia para a área de transferência e
   abrir original; os vídeos da página pausam enquanto a galeria está aberta
   (Ctrl / Cmd / Shift + clique ainda abrem o visualizador do X)
+- Fotos com link (opcional): uma foto dentro de um link (post promovido ou de
+  produto) também abre na galeria em vez de seguir o link, e no topo aparece um
+  botão de destaque com o domínio de destino que abre o link; o interruptor
+  vem ativado por padrão
 - Zoom do visualizador de fotos: roda, arrastar, clique duplo, `+` / `-` / `0`,
   pinça em telas de toque
 

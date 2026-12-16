@@ -15,6 +15,13 @@ export const mediaTabs = [
           { type: 'switch', path: 'photoGallery', labelKey: 'media.photoGallery', hintKey: 'media.photoGalleryHint' },
           {
             type: 'switch',
+            path: 'photoGalleryLinks',
+            labelKey: 'media.photoGalleryLinks',
+            hintKey: 'media.photoGalleryLinksHint',
+            showIf: (s) => s.photoGallery,
+          },
+          {
+            type: 'switch',
             path: 'photoPostNav',
             labelKey: 'media.photoPostNav',
             hintKey: 'media.photoPostNavHint',

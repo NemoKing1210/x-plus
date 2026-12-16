@@ -125,6 +125,7 @@ Same engine as [x-translator](https://github.com/NemoKing1210/x-translator):
   and falls back to your session for posts it does not return
 - Optional larger photos while browsing the timeline; switching back to "default" (or turning media off) restores X's own renditions
 - Photo gallery (opt-in): a click on a post photo opens a fast full-screen gallery instead of X's photo page — no replies or timeline are loaded; all photos of the post with thumbnails (the strip scrolls with the wheel), `←` / `→` (also `↑` / `↓` or the buttons above the thumbnails for the previous / next post with photos, which the page follows with a smooth scroll), swipe, zoom, download, copy to the clipboard and open-original; videos behind the gallery pause while it is open (Ctrl / Cmd / Shift-click still opens X's viewer)
+- Linked photos (opt-in): a photo wrapped in a link (a promoted or product post) also opens in the gallery instead of following the link, and the top bar gets an accent button naming the destination site that opens the link; the switch is on by default
 - Photo viewer zoom: wheel, drag, double click, `+` / `-` / `0`, pinch on touch screens
 
 ### Shorts mode

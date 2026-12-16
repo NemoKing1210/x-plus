@@ -50,6 +50,16 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Open linked photos in the gallery with an accent link button ~2h #media @NemoKing1210 ✓ 2026-12-16
+  - [x] Reported: on <https://x.com/NiceCloudLLC/status/2133141612188602586> the promo photo is wrapped in an outbound link and has no media block, so the gallery never opened and a click sent the page to the destination site
+  - [x] Cause: `modern.getMediaHosts` falls back to reporting the `<img>` itself as the media host; `photoAt` / `collect` read photos with `host.querySelectorAll(PHOTO_IMG)`, which is empty for an `<img>` host, so no slide was collected
+  - [x] `photosOf(host)` (`photos.js`) accepts a host that is the photo, used by `photoAt`, `feedPhotoImages`, `articlePhotoImages` and the gallery's `collect`; `isBlurred` walks past the photo to the post when the host is the photo, so a sensitive-content blur on a wrapper is still honoured
+  - [x] `links.js` (`linkOf`, `PHOTO_PERMALINK`) resolves the outbound `http(s)` anchor per photo and skips X photo permalinks and X hostnames; each slide carries `link`
+  - [x] The gallery's top bar gained an accent `↗ host` pill (`.xp-gallery__link`, `--xp-accent` / `--xp-on-accent`, hidden when the slide has no link or the switch is off, `target=_blank rel=noopener`); `photoGalleryLinks` (default on) gates both the interception in `onClick` and the pill, so off leaves the click to X
+  - [x] `mediaHostAt` also accepts a click on the anchor wrapping an image host; three strings in all eight locales; settings switch under the gallery toggle; harness gained a linked-photo post and a plain photo post on both fixtures
+  - [x] Verified: harness (modern + legacy) opens the gallery with the pill and no navigation, ordinary photos show no pill, the switch off follows the link, the screenshot preview has no pill, phone width (390 px) fits; on real x.com the 0.17.10 build fails on that photo (the bug) while the built `linkOf`/`photosOf` logic resolves `nicecloud.com` and the photo host correctly; CSP blocks injecting the rebuilt bundle into x.com, so the live end-to-end click was confirmed on the harness only
+  - [x] `npm run ci` green (436 tests), root artifacts rebuilt at 0.17.10 with the new behaviour in `[Unreleased]`
+
 - [x] Fix post screenshots on the opened post page ~30m #screenshot @NemoKing1210 2026-12-16 ✓ 2026-12-16
   - [x] Reported: taking a screenshot of a post stopped working
   - [x] Cause: on the opened `/status/<id>` page X renders `li[data-index] > div.contents > card > article`; `getPostSurface` returned the cell's first child (`div.contents`, `display: contents`, 0×0), and `modern-screenshot` produced an empty 54-byte PNG (the menu opened, the preview stayed blank and the saved image was invalid); the timeline has no such wrapper, so captures there still worked

@@ -145,6 +145,10 @@ El mismo motor que [x-translator](https://github.com/NemoKing1210/x-translator):
   deslizamiento, zoom, descarga, copia al portapapeles y abrir original; los
   vídeos de la página se pausan mientras la galería está abierta (Ctrl /
   Cmd / Mayús + clic siguen abriendo el visor de X)
+- Fotos con enlace (opcional): una foto envuelta en un enlace (una publicación
+  promocionada o de producto) también se abre en la galería en lugar de seguir
+  el enlace, y arriba aparece un botón de acento con el dominio de destino que
+  abre el enlace; el interruptor está activado por defecto
 - Zoom del visor de fotos: rueda, arrastre, doble clic, `+` / `-` / `0`, pellizco
   en pantallas táctiles
 

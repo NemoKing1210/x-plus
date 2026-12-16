@@ -126,6 +126,55 @@
   margin-left: auto;
 }
 
+/* Outbound link wrapped around the photo: always the accent, never the
+   translucent black of the other controls (it is the one action that leaves). */
+.xp-gallery__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(240px, 40vw);
+  height: 36px;
+  margin-left: 4px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  background: var(--xp-accent, #1d9bf0);
+  color: var(--xp-on-accent, #fff);
+  font: 600 13px/1 var(--xp-font, system-ui, sans-serif);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.xp-gallery__link:hover {
+  background: var(--xp-accent-hover, #1a8cd8);
+  color: var(--xp-on-accent, #fff);
+  text-decoration: none;
+}
+
+.xp-gallery__link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.xp-gallery__link[hidden] {
+  display: none;
+}
+
+.xp-gallery__link .xp-icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+.xp-gallery__linkhost {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
 .xp-gallery__btn,
 .xp-gallery__nav {
   appearance: none;

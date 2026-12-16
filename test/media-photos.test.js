@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { articlePhotoImages, feedPhotoImages, PHOTO_IMG, photoAt } from '../src/features/media/photos.js';
+import { articlePhotoImages, feedPhotoImages, isBlurred, PHOTO_IMG, photoAt, photosOf } from '../src/features/media/photos.js';
 
 function image(id) {
   return { id };
@@ -81,4 +81,57 @@ test('articlePhotoImages keeps the post photos and drops videos and quotes', () 
 
   assert.deepEqual(articlePhotoImages(article, api), [first, second]);
   assert.deepEqual(articlePhotoImages(null, api), []);
+});
+
+test('photosOf keeps a host that is the photo itself', () => {
+  const linked = { own: true, matches: (selector) => selector === PHOTO_IMG, querySelectorAll: () => [] };
+
+  assert.deepEqual(photosOf(linked), [linked]);
+});
+
+test('photosOf lists a block host’s photos without repeating the host', () => {
+  const first = image('first');
+  const second = image('second');
+  const host = {
+    matches: () => false,
+    querySelectorAll: (selector) => (selector === PHOTO_IMG ? [first, second] : []),
+  };
+
+  assert.deepEqual(photosOf(host), [first, second]);
+  assert.deepEqual(photosOf(null), []);
+});
+
+test('a linked photo reported as its own media host opens in the gallery', () => {
+  // The modern build falls back to the <img> when a photo lost its media wrapper.
+  const linked = {
+    own: true,
+    matches: (selector) => selector === PHOTO_IMG,
+    querySelectorAll: () => [],
+    parentElement: null,
+  };
+
+  assert.equal(photoAt(linked, linked), linked, 'the click lands on the photo itself');
+  assert.deepEqual(feedPhotoImages({}, { getArticles: () => [{}], getMediaHosts: () => [{ el: linked, kind: 'photo', owner: 'main' }] }), [linked]);
+  assert.deepEqual(articlePhotoImages({}, { getMediaHosts: () => [{ el: linked, kind: 'photo', owner: 'main' }] }), [linked]);
+});
+
+test('a linked photo still sees a blur on the wrapper above it', () => {
+  // The photo is its own media host, so the walk must continue to the post
+  // instead of stopping at the <img> (where it would find nothing).
+  const filters = { article: 'none', wrapper: 'blur(24px)', img: 'none' };
+  const article = { tag: 'article' };
+  const wrapper = { tag: 'wrapper', parentElement: article };
+  const img = {
+    tag: 'img',
+    parentElement: wrapper,
+    closest: (selector) => (selector === 'article' ? article : null),
+  };
+  const saved = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = (node) => ({ filter: filters[node.tag] || 'none' });
+  try {
+    assert.equal(isBlurred(img, img), true, 'the walk leaves the photo when the host is the photo');
+  } finally {
+    if (saved) globalThis.getComputedStyle = saved;
+    else delete globalThis.getComputedStyle;
+  }
 });

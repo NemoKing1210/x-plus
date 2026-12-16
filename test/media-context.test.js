@@ -81,3 +81,28 @@ test('mediaHostAt ignores clicks outside any media host', () => {
 test('mediaHostAt needs a post article around the click', () => {
   assert.equal(mediaHostAt({}, { getPostArticle: () => null }), null);
 });
+
+test('mediaHostAt accepts a click on the anchor wrapping an image host', () => {
+  const article = {};
+  const img = { tag: 'img' };
+  const anchor = { tag: 'a', contains: (node) => node === img };
+  const overlay = { tag: 'span', closest: (selector) => (selector === 'a[href]' ? anchor : null) };
+  const photo = { el: img, kind: 'photo', owner: 'main' };
+  const api = {
+    getPostArticle: () => article,
+    getMediaHosts: () => [photo],
+  };
+
+  assert.deepEqual(mediaHostAt(overlay, api), { article, host: photo });
+});
+
+test('mediaHostAt keeps an anchor around a video host out of the photo fallback', () => {
+  const article = {};
+  const video = { tag: 'video' };
+  const anchor = { contains: (node) => node === video };
+  const overlay = { closest: (selector) => (selector === 'a[href]' ? anchor : null) };
+  const host = { el: video, kind: 'video', owner: 'main' };
+  const api = { getPostArticle: () => article, getMediaHosts: () => [host] };
+
+  assert.equal(mediaHostAt(overlay, api), null);
+});

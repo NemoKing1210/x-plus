@@ -10,8 +10,9 @@ import { mediaHostAt, postContext } from './context.js';
 import { canCopyImages, copyImage } from './copy.js';
 import { downloadFile } from './download.js';
 import { buildFileName } from './filename.js';
+import { linkOf } from './links.js';
 import { pauseVideos } from './pause-videos.js';
-import { PHOTO_IMG, isBlurred, photoAt } from './photos.js';
+import { isBlurred, photoAt, photosOf } from './photos.js';
 import { postNeighbours, scrollToPost } from './post-nav.js';
 import { getMediaHosts } from './tweet.js';
 
@@ -96,6 +97,8 @@ function slideOf(img) {
     view: sized(thumb, VIEW_SIZE),
     full: sized(thumb, FULL_SIZE),
     alt: img.alt || '',
+    /** Outbound link the photo is wrapped in, when the post has one. */
+    link: linkOf(img),
   };
 }
 
@@ -115,7 +118,7 @@ function collect(host, article, target) {
   let index = -1;
   for (const candidate of hosts) {
     if (candidate.owner !== clicked.owner) continue;
-    for (const img of candidate.el.querySelectorAll(PHOTO_IMG)) {
+    for (const img of photosOf(candidate.el)) {
       if (isBlurred(img, candidate.el)) {
         if (img === clickedPhoto) return null;
         continue;
@@ -201,10 +204,22 @@ function createView({ slides, index, post, article = null, label = '', onClose =
   copy.insertAdjacentHTML('beforeend', '<span class="xp-gallery__btnspin" aria-hidden="true"></span>');
   copy.hidden = !canCopyImages();
 
+  // The photo is wrapped in an outbound link (a promoted or product post): the
+  // click opened the gallery instead of following it, so the gallery carries
+  // the destination in an accent button at the top.
+  const linkButton = el('a', 'xp-gallery__link');
+  linkButton.target = '_blank';
+  linkButton.rel = 'noopener noreferrer';
+  linkButton.hidden = true;
+  const linkHost = el('span', 'xp-gallery__linkhost');
+  linkButton.insertAdjacentHTML('afterbegin', icon('external'));
+  linkButton.append(linkHost);
+  linkButton.addEventListener('click', (event) => event.stopPropagation());
+
   const bar = el('div', 'xp-gallery__bar');
   const actions = el('div', 'xp-gallery__actions');
   actions.append(open, save, copy);
-  bar.append(close, counter, actions);
+  bar.append(close, counter, linkButton, actions);
 
   const prev = iconButton('xp-gallery__nav xp-gallery__nav--prev', 'chevronLeft', tm('galleryPrev'), () => go(-1));
   const next = iconButton('xp-gallery__nav xp-gallery__nav--next', 'chevronRight', tm('galleryNext'), () => go(1));
@@ -446,6 +461,18 @@ function createView({ slides, index, post, article = null, label = '', onClose =
 
     counter.textContent = state.slides.length > 1 ? `${target + 1} / ${state.slides.length}` : '';
     open.href = slide.full;
+    const link = slide.link;
+    // The switch covers the whole behaviour: off, neither the click nor the pill.
+    linkButton.hidden = !link || !cfg().photoGalleryLinks;
+    if (link) {
+      linkButton.href = link.href;
+      linkHost.textContent = link.host;
+      const label = tm('galleryOpenLink', { host: link.host });
+      linkButton.title = label;
+      linkButton.setAttribute('aria-label', label);
+    } else {
+      linkButton.removeAttribute('href');
+    }
     prev.disabled = target === 0;
     next.disabled = target === state.slides.length - 1;
     thumbs.forEach((thumb, n) => {
@@ -837,8 +864,10 @@ export function closeGallery() {
  * screenshot preview renders a post to a blob and shows it here before saving.
  *
  * Slides accept an extra `blob` (already in memory, saved/copied without a
- * fetch) and `fileName` (a ready download name). `label` replaces the dialog's
- * accessible name, and `onClose` releases object URLs owned by the caller.
+ * fetch) and `fileName` (a ready download name). A slide may carry `link`
+ * (`{ href, host }`) to show the accent link button; callers that show plain
+ * images omit it. `label` replaces the dialog's accessible name, and `onClose`
+ * releases object URLs owned by the caller.
  *
  * @param {{ slides: object[], index?: number, post?: object, label?: string, onClose?: () => void }} options
  */
@@ -868,6 +897,8 @@ function onClick(event) {
 
   const data = collect(host.el, article, target);
   if (!data) return;
+  // Off: a linked photo keeps X's behaviour — the browser follows the link.
+  if (data.slides[data.index]?.link && !cfg().photoGalleryLinks) return;
 
   event.preventDefault();
   event.stopPropagation();

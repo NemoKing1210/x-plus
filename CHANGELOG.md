@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - History filters: a card on `x.com/i/history` and `x.com/i/history/likes` narrows the list by post date (presets and a custom range), media (photos, video, any media or none), attachments (links, polls, quotes, articles) and free text over post text and author, with a live “shown of total” count and one-click reset
 - A project website at <https://nemoking1210.github.io/x-plus/>: a localized landing page and the full documentation in all eight languages
+- Photo gallery: a photo wrapped in a link (a promoted or product post) opens in the gallery instead of following the link, with an accent button at the top that names the destination site and opens it; the new “Open linked photos in the gallery” switch (on by default) turns both the interception and the button off
 
 ### Changed
 

@@ -56,6 +56,19 @@ export function postContext(article, host, owner, api = dom) {
 }
 
 /**
+ * Whether a click landed on (or inside) a media host. A linked or promoted
+ * photo can be reported as its own `<img>` host, and the click may still land
+ * on the anchor or an overlay around the image, so the anchor counts too.
+ */
+function holdsClick(host, target) {
+  const el = host.el;
+  if (el === target || el.contains?.(target)) return true;
+  if (host.kind !== 'photo') return false;
+  const anchor = target?.closest?.('a[href]');
+  return Boolean(anchor && anchor.contains?.(el));
+}
+
+/**
  * The post article and the media host around a click, or null when the click
  * missed both (a click on the post text, the action bar, …).
  * @returns {{ article: Element, host: { el: Element, kind: string, owner: string } } | null}
@@ -63,8 +76,6 @@ export function postContext(article, host, owner, api = dom) {
 export function mediaHostAt(target, api = dom) {
   const article = api.getPostArticle(target);
   if (!article) return null;
-  const host = api
-    .getMediaHosts(article)
-    .find((candidate) => candidate.el === target || candidate.el.contains?.(target));
+  const host = api.getMediaHosts(article).find((candidate) => holdsClick(candidate, target));
   return host ? { article, host } : null;
 }

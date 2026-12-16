@@ -1656,6 +1656,55 @@ html:not([data-xp-theme]) .xp-toast--warning .xp-toast__icon {
   margin-left: auto;
 }
 
+/* Outbound link wrapped around the photo: always the accent, never the
+   translucent black of the other controls (it is the one action that leaves). */
+.xp-gallery__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(240px, 40vw);
+  height: 36px;
+  margin-left: 4px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  background: var(--xp-accent, #1d9bf0);
+  color: var(--xp-on-accent, #fff);
+  font: 600 13px/1 var(--xp-font, system-ui, sans-serif);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.xp-gallery__link:hover {
+  background: var(--xp-accent-hover, #1a8cd8);
+  color: var(--xp-on-accent, #fff);
+  text-decoration: none;
+}
+
+.xp-gallery__link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.xp-gallery__link[hidden] {
+  display: none;
+}
+
+.xp-gallery__link .xp-icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+.xp-gallery__linkhost {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
 .xp-gallery__btn,
 .xp-gallery__nav {
   appearance: none;
@@ -9621,6 +9670,8 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.zoomReset": "Zoom zurücksetzen",
     "media.photoGallery": "Fotos in der X-Plus-Galerie öffnen",
     "media.photoGalleryHint": "Ein Klick auf ein Beitragsfoto öffnet eine schlanke Galerie statt der Foto-Seite von X: Antworten und Timeline werden nicht geladen. Alle Fotos des Beitrags mit ← / →, Zoom mit dem Mausrad, Download oder Original öffnen. Strg/Cmd/Umschalt-Klick öffnet weiterhin den Viewer von X.",
+    "media.photoGalleryLinks": "Verlinkte Fotos in der Galerie öffnen",
+    "media.photoGalleryLinksHint": "Ein Foto, das in einem Link steckt (Anzeigen- oder Produktbeitrag), öffnet ebenfalls die Galerie; oben erscheint eine Akzent-Schaltfläche, die den Link öffnet. Aus: Ein Klick folgt dem Link, wie bei X.",
     "media.photoPostNav": "Vorheriger / nächster Beitrag mit ↑ / ↓",
     "media.photoPostNavHint": "In der Galerie öffnen ↑ und ↓ den vorherigen oder nächsten Beitrag mit Fotos, ohne die Ansicht zu schließen. ← / → blättern weiter durch den aktuellen Beitrag.",
     "media.gallery": "Fotogalerie",
@@ -9630,6 +9681,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.galleryDownload": "Dieses Foto herunterladen",
     "media.galleryCopy": "Dieses Foto in die Zwischenablage kopieren",
     "media.galleryOpenOriginal": "Original in neuem Tab öffnen",
+    "media.galleryOpenLink": "Link zu {host} öffnen",
     "media.galleryActualSize": "Originalgröße / einpassen",
     "media.galleryPhoto": "Foto {n}",
     "media.galleryPostNav": "Beitragsnavigation",
@@ -10327,6 +10379,8 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.zoomReset": "Reset zoom",
     "media.photoGallery": "Open photos in the X Plus gallery",
     "media.photoGalleryHint": "A click on a post photo opens a lightweight gallery instead of X’s photo page: no replies or timeline are loaded. Browse all photos of the post with ← / →, zoom with the wheel, download or open the original. Ctrl/Cmd/Shift-click still opens X’s own viewer.",
+    "media.photoGalleryLinks": "Open linked photos in the gallery",
+    "media.photoGalleryLinksHint": "A photo wrapped in a link (a promoted or product post) opens in the gallery too, with an accent button at the top that opens the link. Off: a click follows the link, as X does.",
     "media.photoPostNav": "Previous / next post with ↑ / ↓",
     "media.photoPostNavHint": "In the gallery, ↑ and ↓ open the previous or next post that has photos, without closing the viewer. ← / → still browse the current post.",
     "media.gallery": "Photo gallery",
@@ -10336,6 +10390,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.galleryDownload": "Download this photo",
     "media.galleryCopy": "Copy this photo to the clipboard",
     "media.galleryOpenOriginal": "Open the original in a new tab",
+    "media.galleryOpenLink": "Open the link to {host}",
     "media.galleryActualSize": "Actual size / fit",
     "media.galleryPhoto": "Photo {n}",
     "media.galleryPostNav": "Post navigation",
@@ -11033,6 +11088,8 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.zoomReset": "Restablecer zoom",
     "media.photoGallery": "Abrir fotos en la galería de X Plus",
     "media.photoGalleryHint": "Un clic en la foto de una publicación abre una galería ligera en lugar de la página de foto de X: no se cargan respuestas ni cronología. Recorre todas las fotos con ← / →, acerca con la rueda, descarga o abre el original. Ctrl/Cmd/Mayús + clic sigue abriendo el visor de X.",
+    "media.photoGalleryLinks": "Abrir fotos con enlace en la galería",
+    "media.photoGalleryLinksHint": "Una foto envuelta en un enlace (publicación promocionada o de producto) también se abre en la galería, con un botón de acento arriba que abre el enlace. Desactivado: el clic sigue el enlace, como en X.",
     "media.photoPostNav": "Publicación anterior / siguiente con ↑ / ↓",
     "media.photoPostNavHint": "En la galería, ↑ y ↓ abren la publicación anterior o siguiente que tenga fotos sin cerrar el visor. ← / → siguen recorriendo la publicación actual.",
     "media.gallery": "Galería de fotos",
@@ -11042,6 +11099,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.galleryDownload": "Descargar esta foto",
     "media.galleryCopy": "Copiar esta foto al portapapeles",
     "media.galleryOpenOriginal": "Abrir el original en una pestaña nueva",
+    "media.galleryOpenLink": "Abrir el enlace a {host}",
     "media.galleryActualSize": "Tamaño real / ajustar",
     "media.galleryPhoto": "Foto {n}",
     "media.galleryPostNav": "Navegación entre publicaciones",
@@ -11739,6 +11797,8 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.zoomReset": "Réinitialiser le zoom",
     "media.photoGallery": "Ouvrir les photos dans la galerie X Plus",
     "media.photoGalleryHint": "Un clic sur la photo d’un post ouvre une galerie légère au lieu de la page photo de X : ni réponses ni fil ne sont chargés. Parcourez toutes les photos avec ← / →, zoomez à la molette, téléchargez ou ouvrez l’original. Ctrl/Cmd/Maj + clic ouvre toujours la visionneuse de X.",
+    "media.photoGalleryLinks": "Ouvrir les photos liées dans la galerie",
+    "media.photoGalleryLinksHint": "Une photo placée dans un lien (post sponsorisé ou produit) s’ouvre aussi dans la galerie, avec un bouton d’accent en haut qui ouvre le lien. Désactivé : le clic suit le lien, comme sur X.",
     "media.photoPostNav": "Post précédent / suivant avec ↑ / ↓",
     "media.photoPostNavHint": "Dans la galerie, ↑ et ↓ ouvrent le post précédent ou suivant contenant des photos sans fermer la visionneuse. ← / → parcourent toujours le post actuel.",
     "media.gallery": "Galerie photo",
@@ -11748,6 +11808,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.galleryDownload": "Télécharger cette photo",
     "media.galleryCopy": "Copier cette photo dans le presse-papiers",
     "media.galleryOpenOriginal": "Ouvrir l’original dans un nouvel onglet",
+    "media.galleryOpenLink": "Ouvrir le lien vers {host}",
     "media.galleryActualSize": "Taille réelle / ajuster",
     "media.galleryPhoto": "Photo {n}",
     "media.galleryPostNav": "Navigation entre les posts",
@@ -12445,6 +12506,8 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.zoomReset": "ズームをリセット",
     "media.photoGallery": "X Plus ギャラリーで写真を開く",
     "media.photoGalleryHint": "投稿の写真をクリックすると、Xの写真ページではなく軽量なギャラリーが開きます。返信やタイムラインは読み込まれません。← / → で投稿内の全写真を閲覧、ホイールで拡大、ダウンロードや原寸表示も可能です。Ctrl/Cmd/Shift+クリックではXの標準ビューアが開きます。",
+    "media.photoGalleryLinks": "リンク付きの写真もギャラリーで開く",
+    "media.photoGalleryLinksHint": "リンクで囲まれた写真（広告・商品の投稿）もギャラリーで開き、上部にリンクを開くアクセント色のボタンを表示します。オフの場合は X と同じくクリックでリンクを開きます。",
     "media.photoPostNav": "↑ / ↓ で前後の投稿へ",
     "media.photoPostNavHint": "ギャラリーで ↑ / ↓ を押すと、ビューアを閉じずに写真のある前後の投稿を開きます。← / → は現在の投稿内の写真を切り替えます。",
     "media.gallery": "写真ギャラリー",
@@ -12454,6 +12517,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.galleryDownload": "この写真をダウンロード",
     "media.galleryCopy": "この写真をクリップボードにコピー",
     "media.galleryOpenOriginal": "原寸を新しいタブで開く",
+    "media.galleryOpenLink": "リンク先（{host}）を開く",
     "media.galleryActualSize": "実寸 / ウィンドウに合わせる",
     "media.galleryPhoto": "写真 {n}",
     "media.galleryPostNav": "投稿の移動",
@@ -13151,6 +13215,8 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.zoomReset": "Redefinir zoom",
     "media.photoGallery": "Abrir fotos na galeria do X Plus",
     "media.photoGalleryHint": "Um clique na foto de um post abre uma galeria leve em vez da página de foto do X: respostas e linha do tempo não são carregadas. Navegue por todas as fotos com ← / →, aproxime com a roda, baixe ou abra o original. Ctrl/Cmd/Shift + clique ainda abre o visualizador do X.",
+    "media.photoGalleryLinks": "Abrir fotos com link na galeria",
+    "media.photoGalleryLinksHint": "Uma foto dentro de um link (post promovido ou de produto) também abre na galeria, com um botão de destaque no topo que abre o link. Desligado: o clique segue o link, como no X.",
     "media.photoPostNav": "Post anterior / seguinte com ↑ / ↓",
     "media.photoPostNavHint": "Na galeria, ↑ e ↓ abrem o post anterior ou o próximo que tenha fotos sem fechar o visualizador. ← / → continuam navegando pelo post atual.",
     "media.gallery": "Galeria de fotos",
@@ -13160,6 +13226,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.galleryDownload": "Baixar esta foto",
     "media.galleryCopy": "Copiar esta foto para a área de transferência",
     "media.galleryOpenOriginal": "Abrir o original em nova aba",
+    "media.galleryOpenLink": "Abrir o link para {host}",
     "media.galleryActualSize": "Tamanho real / ajustar",
     "media.galleryPhoto": "Foto {n}",
     "media.galleryPostNav": "Navegação entre posts",
@@ -13857,6 +13924,8 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.zoomReset": "Сбросить масштаб",
     "media.photoGallery": "Открывать фото в галерее X Plus",
     "media.photoGalleryHint": "Клик по фото в посте открывает лёгкую галерею вместо страницы фото X: комментарии и лента не загружаются. Все фото поста листаются клавишами ← / →, колесо приближает, можно скачать или открыть оригинал. Ctrl/Cmd/Shift-клик по-прежнему открывает родной просмотр X.",
+    "media.photoGalleryLinks": "Открывать фото со ссылкой в галерее",
+    "media.photoGalleryLinksHint": "Фото, обёрнутое ссылкой (рекламный или товарный пост), тоже открывается в галерее, а сверху появляется акцентная кнопка перехода по ссылке. Выключено — клик ведёт по ссылке, как в X.",
     "media.photoPostNav": "Предыдущий / следующий пост клавишами ↑ / ↓",
     "media.photoPostNavHint": "В галерее ↑ и ↓ открывают предыдущий или следующий пост с фото, не закрывая просмотр. Клавиши ← / → по-прежнему листают фото текущего поста.",
     "media.gallery": "Галерея фото",
@@ -13866,6 +13935,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.galleryDownload": "Скачать это фото",
     "media.galleryCopy": "Скопировать фото в буфер обмена",
     "media.galleryOpenOriginal": "Открыть оригинал в новой вкладке",
+    "media.galleryOpenLink": "Перейти по ссылке на {host}",
     "media.galleryActualSize": "Реальный размер / по размеру окна",
     "media.galleryPhoto": "Фото {n}",
     "media.galleryPostNav": "Переход между постами",
@@ -14563,6 +14633,8 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.zoomReset": "重置缩放",
     "media.photoGallery": "在 X Plus 图库中打开图片",
     "media.photoGalleryHint": "点击帖子图片将打开轻量图库，而不是 X 的图片页面：不会加载回复或时间线。用 ← / → 浏览帖子的全部图片，滚轮缩放，可下载或打开原图。Ctrl/Cmd/Shift 点击仍会打开 X 自带的查看器。",
+    "media.photoGalleryLinks": "在图库中打开带链接的图片",
+    "media.photoGalleryLinksHint": "被链接包裹的图片（广告或商品帖）也会在图库中打开，并在顶部显示点击打开链接的强调色按钮。关闭后，点击会像 X 一样直接打开链接。",
     "media.photoPostNav": "用 ↑ / ↓ 切换上一条 / 下一条帖子",
     "media.photoPostNavHint": "在图库中，↑ 和 ↓ 可打开带图片的上一条或下一条帖子，无需关闭查看器。← / → 仍在当前帖子内切换图片。",
     "media.gallery": "图片图库",
@@ -14572,6 +14644,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     "media.galleryDownload": "下载此图片",
     "media.galleryCopy": "复制此图片到剪贴板",
     "media.galleryOpenOriginal": "在新标签页中打开原图",
+    "media.galleryOpenLink": "打开链接（{host}）",
     "media.galleryActualSize": "实际大小 / 适应窗口",
     "media.galleryPhoto": "图片 {n}",
     "media.galleryPostNav": "帖子导航",
@@ -20608,10 +20681,17 @@ ${PEEK_HIGHLIGHT_CSS}`;
       text: api2.getPostText(article2)?.textContent || ""
     };
   }
+  function holdsClick(host, target) {
+    const el2 = host.el;
+    if (el2 === target || el2.contains?.(target)) return true;
+    if (host.kind !== "photo") return false;
+    const anchor = target?.closest?.("a[href]");
+    return Boolean(anchor && anchor.contains?.(el2));
+  }
   function mediaHostAt(target, api2 = dom) {
     const article2 = api2.getPostArticle(target);
     if (!article2) return null;
-    const host = api2.getMediaHosts(article2).find((candidate) => candidate.el === target || candidate.el.contains?.(target));
+    const host = api2.getMediaHosts(article2).find((candidate) => holdsClick(candidate, target));
     return host ? { article: article2, host } : null;
   }
   function canCopyImages() {
@@ -20733,6 +20813,24 @@ ${PEEK_HIGHLIGHT_CSS}`;
     const expanded = String(template || "").replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
     return sanitizeFileName(expanded.replace(/[-_ ]{2,}/g, "-"), 120);
   }
+  const PHOTO_PERMALINK = /\/status\/\d+\/photo\/\d+/;
+  const X_HOST = /^(?:www\.)?(?:x|twitter)\.com$/i;
+  function currentBase() {
+    return typeof location === "undefined" ? "" : location.href;
+  }
+  function linkOf(image, base = currentBase()) {
+    const href = image?.closest?.("a[href]")?.getAttribute?.("href");
+    if (!href) return null;
+    try {
+      const url = new URL(href, base || void 0);
+      if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+      if (PHOTO_PERMALINK.test(url.pathname)) return null;
+      if (X_HOST.test(url.hostname)) return null;
+      return { href: url.href, host: url.host };
+    } catch {
+      return null;
+    }
+  }
   function pauseVideos(root = document, win = window) {
     const held = /* @__PURE__ */ new Set();
     const hold = (video) => {
@@ -20761,8 +20859,9 @@ ${PEEK_HIGHLIGHT_CSS}`;
     const now = performance.now();
     const cached = blurCheckedAt.get(img);
     if (cached && cached.host === host && now - cached.at < BLUR_TTL_MS) return cached.blurred;
+    const stop2 = host === img ? img.closest?.("article") || host : host;
     let blurred = false;
-    for (let node2 = img; node2 && node2 !== host?.parentElement; node2 = node2.parentElement) {
+    for (let node2 = img; node2 && node2 !== stop2?.parentElement; node2 = node2.parentElement) {
       if (/blur/.test(getComputedStyle(node2).filter)) {
         blurred = true;
         break;
@@ -20772,18 +20871,26 @@ ${PEEK_HIGHLIGHT_CSS}`;
     return blurred;
   }
   function photoAt(host, target) {
-    const images = [...host.querySelectorAll(PHOTO_IMG)];
+    const images = photosOf(host);
     if (images.length <= 1) return images[0] || null;
     return images.find(
       (img) => img === target || img.contains?.(target) || img.parentElement?.contains?.(target)
     ) || images[0];
+  }
+  function photosOf(host) {
+    if (!host) return [];
+    const own = host.matches?.(PHOTO_IMG) ? [host] : [];
+    const nested = [...host.querySelectorAll?.(PHOTO_IMG) || []].filter(
+      (img) => !own.includes(img)
+    );
+    return [...own, ...nested];
   }
   function feedPhotoImages(root = document, api2 = dom) {
     const images = /* @__PURE__ */ new Set();
     for (const article2 of api2.getArticles(root)) {
       for (const host of api2.getMediaHosts(article2)) {
         if (host.kind !== "photo") continue;
-        for (const img of host.el.querySelectorAll(PHOTO_IMG)) images.add(img);
+        for (const img of photosOf(host.el)) images.add(img);
       }
     }
     return [...images];
@@ -20793,7 +20900,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     const images = [];
     for (const host of api2.getMediaHosts(article2)) {
       if (host.kind !== "photo" || host.owner !== "main") continue;
-      for (const img of host.el.querySelectorAll(PHOTO_IMG)) {
+      for (const img of photosOf(host.el)) {
         if (!isBlurred(img, host.el)) images.push(img);
       }
     }
@@ -20895,7 +21002,9 @@ ${PEEK_HIGHLIGHT_CSS}`;
       thumb: sized(thumb, "small"),
       view: sized(thumb, VIEW_SIZE),
       full: sized(thumb, FULL_SIZE),
-      alt: img.alt || ""
+      alt: img.alt || "",
+      /** Outbound link the photo is wrapped in, when the post has one. */
+      link: linkOf(img)
     };
   }
   function collect$1(host, article2, target) {
@@ -20908,7 +21017,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     let index = -1;
     for (const candidate of hosts) {
       if (candidate.owner !== clicked.owner) continue;
-      for (const img of candidate.el.querySelectorAll(PHOTO_IMG)) {
+      for (const img of photosOf(candidate.el)) {
         if (isBlurred(img, candidate.el)) {
           if (img === clickedPhoto) return null;
           continue;
@@ -20982,10 +21091,18 @@ ${PEEK_HIGHLIGHT_CSS}`;
     const copy = iconButton("xp-gallery__btn", "copy", tm("galleryCopy"), () => copyCurrent());
     copy.insertAdjacentHTML("beforeend", '<span class="xp-gallery__btnspin" aria-hidden="true"></span>');
     copy.hidden = !canCopyImages();
+    const linkButton = el("a", "xp-gallery__link");
+    linkButton.target = "_blank";
+    linkButton.rel = "noopener noreferrer";
+    linkButton.hidden = true;
+    const linkHost = el("span", "xp-gallery__linkhost");
+    linkButton.insertAdjacentHTML("afterbegin", icon("external"));
+    linkButton.append(linkHost);
+    linkButton.addEventListener("click", (event) => event.stopPropagation());
     const bar2 = el("div", "xp-gallery__bar");
     const actions2 = el("div", "xp-gallery__actions");
     actions2.append(open, save2, copy);
-    bar2.append(close, counter, actions2);
+    bar2.append(close, counter, linkButton, actions2);
     const prev2 = iconButton("xp-gallery__nav xp-gallery__nav--prev", "chevronLeft", tm("galleryPrev"), () => go2(-1));
     const next2 = iconButton("xp-gallery__nav xp-gallery__nav--next", "chevronRight", tm("galleryNext"), () => go2(1));
     const postPrev = iconButton("xp-gallery__pbtn", "chevronUp", tm("galleryPostPrev"), () => goPost(-1));
@@ -21186,6 +21303,17 @@ ${PEEK_HIGHLIGHT_CSS}`;
       }
       counter.textContent = state2.slides.length > 1 ? `${target + 1} / ${state2.slides.length}` : "";
       open.href = slide.full;
+      const link2 = slide.link;
+      linkButton.hidden = !link2 || !cfg$1().photoGalleryLinks;
+      if (link2) {
+        linkButton.href = link2.href;
+        linkHost.textContent = link2.host;
+        const label3 = tm("galleryOpenLink", { host: link2.host });
+        linkButton.title = label3;
+        linkButton.setAttribute("aria-label", label3);
+      } else {
+        linkButton.removeAttribute("href");
+      }
       prev2.disabled = target === 0;
       next2.disabled = target === state2.slides.length - 1;
       thumbs.forEach((thumb, n) => {
@@ -21534,6 +21662,7 @@ ${PEEK_HIGHLIGHT_CSS}`;
     if (control && control !== host.el && host.el.contains(control)) return;
     const data = collect$1(host.el, article2, target);
     if (!data) return;
+    if (data.slides[data.index]?.link && !cfg$1().photoGalleryLinks) return;
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
@@ -23398,6 +23527,13 @@ ${PEEK_HIGHLIGHT_CSS}`;
             { type: "switch", path: "photoGallery", labelKey: "media.photoGallery", hintKey: "media.photoGalleryHint" },
             {
               type: "switch",
+              path: "photoGalleryLinks",
+              labelKey: "media.photoGalleryLinks",
+              hintKey: "media.photoGalleryLinksHint",
+              showIf: (s) => s.photoGallery
+            },
+            {
+              type: "switch",
               path: "photoPostNav",
               labelKey: "media.photoPostNav",
               hintKey: "media.photoPostNavHint",
@@ -24595,6 +24731,8 @@ ${PEEK_HIGHLIGHT_CSS}`;
       photoGrid: field.bool(true),
       /** Open post photos in our own gallery instead of X's photo page. */
       photoGallery: field.bool(false),
+      /** Photos wrapped in an outbound link open the gallery; it offers the link. */
+      photoGalleryLinks: field.bool(true),
       /** In the gallery, ↑ / ↓ open the previous / next post that has photos. */
       photoPostNav: field.bool(true)
     },

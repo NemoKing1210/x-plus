@@ -146,6 +146,10 @@ Le même moteur que [x-translator](https://github.com/NemoKing1210/x-translator)
   téléchargement, copie dans le presse-papiers et ouverture de l’original ; les
   vidéos de la page se mettent en pause tant que la galerie est ouverte (Ctrl /
   Cmd / Maj + clic ouvrent toujours la visionneuse de X)
+- Photos liées (en option) : une photo placée dans un lien (un post sponsorisé ou
+  produit) s’ouvre aussi dans la galerie au lieu de suivre le lien, et un bouton
+  d’accent avec le domaine de destination apparaît en haut pour ouvrir le lien ;
+  l’interrupteur est activé par défaut
 - Zoom de la visionneuse : molette, glisser, double clic, `+` / `-` / `0`,
   pincement sur écran tactile
 
