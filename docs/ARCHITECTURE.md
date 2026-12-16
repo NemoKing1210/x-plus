@@ -584,8 +584,10 @@ and non-fatal: if it fails the capture still renders, just with system fonts.
 The rendered element is `dom.getPostSurface(article)`: on the modern design the
 rounded card around the article carries the padding (the article inside it is
 narrower), so rendering the article alone lost the padding and put the text on
-the image edges; on the legacy design the article is the card. The optional
-action-row trim is measured from the same surface.
+the image edges; on the legacy design the article is the card. The opened post
+also keeps a `display: contents` wrapper between the cell and the card, and
+`getPostSurface` descends through it: the wrapper paints nothing and renders an
+empty image. The optional action-row trim is measured from the same surface.
 
 `capture.js` resolves the canvas background through `background.js`: `theme`
 (default) uses the first opaque page color from `<body>`/`<html>` or above the

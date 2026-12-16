@@ -50,6 +50,11 @@ you are about to work on here.
 
 ### Done ✓
 
+- [x] Fix post screenshots on the opened post page ~30m #screenshot @NemoKing1210 2026-12-16 ✓ 2026-12-16
+  - [x] Reported: taking a screenshot of a post stopped working
+  - [x] Cause: on the opened `/status/<id>` page X renders `li[data-index] > div.contents > card > article`; `getPostSurface` returned the cell's first child (`div.contents`, `display: contents`, 0×0), and `modern-screenshot` produced an empty 54-byte PNG (the menu opened, the preview stayed blank and the saved image was invalid); the timeline has no such wrapper, so captures there still worked
+  - [x] `modern.getPostSurface` now descends through `display: contents` wrappers to the painted card, matching the CSS `focalPostSurface` rule; `test/compat-profiles.test.js` pins the wrapped shape
+  - [x] Verified live on x.com: the opened post produced an empty 54-byte image before the fix; unwrapping the `contents` box produced a valid 1468×1798 PNG, and the rebuild carries the fix; `npm run ci` green (419 tests) and the root artifacts rebuilt at 0.17.10
 - [x] Fix Content width painting over the right column ~1h #interface @NemoKing1210 2026-12-14 ✓ 2026-12-14
   - [x] Reported: increasing Content width makes the right column overlap the feed on the new X design
   - [x] The column is a grid item in a track X sizes from `--x-main-column-width` (600px); setting `main`'s width left that track in place, so the extra width overflowed it and painted over the right column (reproduced live: 18px at 1000px, 418px at 1400px), and the 1280px app frame never grew to make room

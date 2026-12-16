@@ -182,6 +182,31 @@ function inAuthorBlock(link, avatar, article) {
 }
 
 /**
+ * The card is the child of `cell` that holds `article` and has a layout box.
+ * The opened post can keep a `display: contents` wrapper between the cell and
+ * the card; that wrapper paints nothing and measures 0×0, so the capture
+ * renderer would produce an empty image from it. Descend through such wrappers.
+ */
+function paintedChild(cell, article) {
+  let scope = cell;
+  for (let depth = 0; depth < 8; depth += 1) {
+    const child = [...(scope.children || [])].find((node) => node.contains?.(article));
+    if (!child) return null;
+    let contents = false;
+    if (typeof getComputedStyle === 'function') {
+      try {
+        contents = getComputedStyle(child).display === 'contents';
+      } catch {
+        contents = false;
+      }
+    }
+    if (!contents) return child;
+    scope = child;
+  }
+  return null;
+}
+
+/**
  * The sticky left column (`nav` → wrapper → column) that also holds the logo
  * spacer and the account switcher.
  */
@@ -234,18 +259,16 @@ const api = {
   },
 
   /**
-   * The rounded, hoverable card around the post: the cell's direct child that
-   * holds the article. The article inside it is narrower (the card carries the
-   * padding), so effects that grow or fade a whole post target the card.
+   * The rounded, hoverable card around the post: the cell's child that holds
+   * the article and paints a box. The article inside it is narrower (the card
+   * carries the padding), so effects that grow or fade a whole post target the
+   * card. A `display: contents` wrapper around the card is skipped.
    */
   getPostSurface(article) {
     if (!article) return null;
     const cell = api.getPostCell(article);
     if (!cell || cell === article) return article;
-    for (const child of cell.children) {
-      if (child.contains?.(article)) return child;
-    }
-    return article;
+    return paintedChild(cell, article) || article;
   },
 
   getPostCell(article) {

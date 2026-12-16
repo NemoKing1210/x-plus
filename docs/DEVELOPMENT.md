@@ -275,9 +275,10 @@ rules for the `focalPost` / `focalPostSurface` fragments under
 `<html data-xp-post-page>`; `core/scan.js` sets that marker at document-start
 and synchronously from the History API hooks, before X paints the route, so the
 opened post never flashes without its card. The same split is exposed to JS as
-`dom.getPostSurface(article)`, so effects that grow
-or fade a whole post (Shorts' scale / blur / opacity) style the card rather
-than the narrower article.
+`dom.getPostSurface(article)`, which descends through the `display: contents`
+wrapper to the painted card, so effects that grow or fade a whole post (Shorts'
+scale / blur / opacity) and the screenshot capture style the card rather than
+the narrower article or an empty wrapper.
 
 "Legacy only" is temporary: once the modern marker is known, add it as a
 `css` fragment to the modern profile and drop `generations` from the rule.

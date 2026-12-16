@@ -783,6 +783,25 @@ test('getPostSurface returns the card, not the narrower article on the modern bu
   assert.equal(modern.api.getPostSurface(null), null);
 });
 
+test('getPostSurface skips the display:contents wrapper around the opened post card', () => {
+  const article = {};
+  const card = { contains: (node) => node === article };
+  const contents = {
+    children: [card],
+    contains: (node) => node === article || node === card,
+  };
+  const cell = { children: [contents] };
+  article.closest = (selector) => (selector === 'li[data-index]' ? cell : null);
+  const previous = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = (node) => ({ display: node === contents ? 'contents' : 'block' });
+  try {
+    assert.equal(modern.api.getPostSurface(article), card);
+  } finally {
+    if (previous) globalThis.getComputedStyle = previous;
+    else delete globalThis.getComputedStyle;
+  }
+});
+
 test('modern getNavItem finds the account switcher below the nav', () => {
   const avatar = { getAttribute: (name) => (name === 'alt' ? '@jack' : null) };
   const button = {

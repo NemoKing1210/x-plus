@@ -8,7 +8,7 @@
 // @name:fr            X Plus
 // @name:ja            X Plus
 // @namespace          https://github.com/NemoKing1210/x-plus
-// @version            0.17.9
+// @version            0.17.10
 // @author             NemoKing1210
 // @description        Translation, video download and many improvements for X (x.com)
 // @description:ru     Перевод, скачивание видео и множество улучшений для X (x.com)
@@ -5109,7 +5109,7 @@ html[data-xp-reduce-motion] [data-xp-ui] *::after {
       }
     });
   }
-  const version = "0.17.9";
+  const version = "0.17.10";
   const pkg = {
     version
   };
@@ -6656,6 +6656,24 @@ html[data-xp-reduce-motion] [data-xp-ui] *::after {
     }
     return false;
   }
+  function paintedChild(cell2, article2) {
+    let scope = cell2;
+    for (let depth2 = 0; depth2 < 8; depth2 += 1) {
+      const child = [...scope.children || []].find((node2) => node2.contains?.(article2));
+      if (!child) return null;
+      let contents = false;
+      if (typeof getComputedStyle === "function") {
+        try {
+          contents = getComputedStyle(child).display === "contents";
+        } catch {
+          contents = false;
+        }
+      }
+      if (!contents) return child;
+      scope = child;
+    }
+    return null;
+  }
   function leftColumn(nav, root) {
     return nav?.parentElement?.parentElement || nav?.parentElement || root;
   }
@@ -6690,18 +6708,16 @@ html[data-xp-reduce-motion] [data-xp-ui] *::after {
       return article2 ? postRootOf(article2) : null;
     },
     /**
-     * The rounded, hoverable card around the post: the cell's direct child that
-     * holds the article. The article inside it is narrower (the card carries the
-     * padding), so effects that grow or fade a whole post target the card.
+     * The rounded, hoverable card around the post: the cell's child that holds
+     * the article and paints a box. The article inside it is narrower (the card
+     * carries the padding), so effects that grow or fade a whole post target the
+     * card. A `display: contents` wrapper around the card is skipped.
      */
     getPostSurface(article2) {
       if (!article2) return null;
       const cell2 = api$1.getPostCell(article2);
       if (!cell2 || cell2 === article2) return article2;
-      for (const child of cell2.children) {
-        if (child.contains?.(article2)) return child;
-      }
-      return article2;
+      return paintedChild(cell2, article2) || article2;
     },
     getPostCell(article2) {
       return article2?.closest?.("li[data-index]") || article2?.closest?.("[data-index]") || article2?.closest?.("li") || article2 || null;
